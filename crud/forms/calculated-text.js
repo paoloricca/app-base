@@ -516,10 +516,6 @@ async function save(options) {
                 }
             }
         }
-        if (dateFields.length) {
-            await new sql.Request(transaction).input('InstanceId', sql.Int, Number(options.instanceId))
-                .query('UPDATE dbo.TModelliIstanze SET DataIstanza = GETDATE() WHERE IDModelloIstanza = @InstanceId');
-        }
         for (const field of fields.values()) {
             if (!field.IsCalculated || Number(field.IDTipoDati) !== 1 ||
                 Number(field.IDClasse) !== Number(options.classId)) continue;
