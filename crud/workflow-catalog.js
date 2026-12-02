@@ -873,6 +873,27 @@ function deleteVersionGraphNode(IDVersioneWorkflow, IDAttore, IDEventoTransizion
                     AND IDEventoTransizione <> @IDEventoTransizione
             ) THROW 50001, 'Lo stato e usato come destinazione di un intervallo durata.', 1;
             DELETE dbo.TEventiTransizioniTiming WHERE IDEventoTransizione = @IDEventoTransizione;
+            DELETE AA
+            FROM dbo.TEventiTransizioniAzioniAttributi AA
+            JOIN dbo.TEventiTransizioniAzioni A ON A.IDEventoAzione = AA.IDEventoAzione
+            WHERE A.IDEventoTransizione = @IDEventoTransizione;
+            DELETE FROM dbo.TEventiTransizioniAzioniFilter
+            WHERE IDEventoTransizione = @IDEventoTransizione
+                OR IDEventoAzione IN (
+                    SELECT IDEventoAzione FROM dbo.TEventiTransizioniAzioni
+                    WHERE IDEventoTransizione = @IDEventoTransizione
+                );
+            DELETE FROM dbo.TEventiTransizioniFilter
+            WHERE IDEventoTransizione = @IDEventoTransizione
+                OR IDEventoDirezione IN (
+                    SELECT IDEventoDirezione FROM dbo.TEventiTransizioniDirezioni
+                    WHERE IDTransizioneStart = @IDEventoTransizione
+                        OR IDTransizioneEnd = @IDEventoTransizione
+                );
+            DELETE FROM dbo.TEventiTransizioniAzioni
+            WHERE IDEventoTransizione = @IDEventoTransizione;
+            DELETE FROM dbo.TEventiTransizioniVendor
+            WHERE IDEventoTransizione = @IDEventoTransizione;
             DELETE P FROM dbo.TEventiTransizioniDirezioniProfili P
             JOIN dbo.TEventiTransizioniDirezioni D ON D.IDEventoDirezione = P.IDEventoDirezione
             WHERE D.IDTransizioneStart = @IDEventoTransizione OR D.IDTransizioneEnd = @IDEventoTransizione;
@@ -902,6 +923,9 @@ function deleteVersionGraphTransition(IDVersioneWorkflow, IDAttore, IDEventoDire
         SET XACT_ABORT ON;
         BEGIN TRY
             BEGIN TRANSACTION;
+            DELETE F
+            FROM dbo.TEventiTransizioniFilter F
+            WHERE F.IDEventoDirezione = @IDEventoDirezione;
             DELETE P FROM dbo.TEventiTransizioniDirezioniProfili P
             JOIN dbo.TEventiTransizioniDirezioni D ON D.IDEventoDirezione = P.IDEventoDirezione
             JOIN dbo.TEventiTransizioni N ON N.IDEventoTransizione = D.IDTransizioneStart
@@ -996,6 +1020,48 @@ function deleteWorkflow(IdWorkflow) {
             JOIN dbo.TEventiTransizioni N ON N.IDEventoTransizione = O.IDEventoTransizione
             JOIN dbo.TWorkflowVersioni V ON V.IDVersioneWorkflow = N.IDVersioneWorkflow
             WHERE V.IDWorkflow = @IDWorkflow;
+            DELETE AA
+            FROM dbo.TEventiTransizioniAzioniAttributi AA
+            JOIN dbo.TEventiTransizioniAzioni A ON A.IDEventoAzione = AA.IDEventoAzione
+            JOIN dbo.TEventiTransizioni N ON N.IDEventoTransizione = A.IDEventoTransizione
+            JOIN dbo.TWorkflowVersioni V ON V.IDVersioneWorkflow = N.IDVersioneWorkflow
+            WHERE V.IDWorkflow = @IDWorkflow;
+            DELETE AF
+            FROM dbo.TEventiTransizioniAzioniFilter AF
+            JOIN dbo.TEventiTransizioni N ON N.IDEventoTransizione = AF.IDEventoTransizione
+                OR N.IDEventoTransizione IN (
+                    SELECT A.IDEventoTransizione
+                    FROM dbo.TEventiTransizioniAzioni A
+                    WHERE A.IDEventoAzione = AF.IDEventoAzione
+                )
+            JOIN dbo.TWorkflowVersioni V ON V.IDVersioneWorkflow = N.IDVersioneWorkflow
+            WHERE V.IDWorkflow = @IDWorkflow;
+            DELETE F
+            FROM dbo.TEventiTransizioniFilter F
+            JOIN dbo.TEventiTransizioni N ON N.IDEventoTransizione = F.IDEventoTransizione
+                OR F.IDEventoDirezione IN (
+                    SELECT D.IDEventoDirezione
+                    FROM dbo.TEventiTransizioniDirezioni D
+                    WHERE D.IDTransizioneStart = N.IDEventoTransizione
+                        OR D.IDTransizioneEnd = N.IDEventoTransizione
+                )
+            JOIN dbo.TWorkflowVersioni V ON V.IDVersioneWorkflow = N.IDVersioneWorkflow
+            WHERE V.IDWorkflow = @IDWorkflow;
+            DELETE A
+            FROM dbo.TEventiTransizioniAzioni A
+            JOIN dbo.TEventiTransizioni N ON N.IDEventoTransizione = A.IDEventoTransizione
+            JOIN dbo.TWorkflowVersioni V ON V.IDVersioneWorkflow = N.IDVersioneWorkflow
+            WHERE V.IDWorkflow = @IDWorkflow;
+            DELETE Vendor
+            FROM dbo.TEventiTransizioniVendor Vendor
+            JOIN dbo.TEventiTransizioni N ON N.IDEventoTransizione = Vendor.IDEventoTransizione
+            JOIN dbo.TWorkflowVersioni V ON V.IDVersioneWorkflow = N.IDVersioneWorkflow
+            WHERE V.IDWorkflow = @IDWorkflow;
+            DELETE Timing
+            FROM dbo.TEventiTransizioniTiming Timing
+            JOIN dbo.TEventiTransizioni N ON N.IDEventoTransizione = Timing.IDEventoTransizione
+            JOIN dbo.TWorkflowVersioni V ON V.IDVersioneWorkflow = N.IDVersioneWorkflow
+            WHERE V.IDWorkflow = @IDWorkflow;
             DELETE Direction
             FROM dbo.TEventiTransizioniDirezioni AS Direction
             INNER JOIN dbo.TEventiTransizioni AS Node
@@ -1023,10 +1089,17 @@ function deleteWorkflow(IdWorkflow) {
     });
 }
 
-function createVersion(IdWorkflow) {
+function createVersion(versionRequest) {
     return execute(`
-        EXEC dbo.SP_POST_WORKFLOW_VERSION @IDWorkflow = @IDWorkflow;
-    `, { IDWorkflow: intInput(IdWorkflow) }).then(function (result) {
+        EXEC dbo.SP_POST_WORKFLOW_VERSION
+            @IDWorkflow = @IDWorkflow,
+            @IDAttore = @IDAttore,
+            @CopyFromPreviousVersion = @CopyFromPreviousVersion;
+    `, {
+        IDWorkflow: intInput(versionRequest.IdWorkflow),
+        IDAttore: intInput(versionRequest.IdAttore),
+        CopyFromPreviousVersion: bitInput(versionRequest.CopyFromPreviousVersion)
+    }).then(function (result) {
         return result.recordset[0].IDVersioneWorkflow;
     });
 }
@@ -1067,6 +1140,9 @@ function deleteVersion(IDVersioneWorkflow) {
             WHERE IDEventoTransizione IN (SELECT IDEventoTransizione FROM @Nodes)
                 OR IDEventoAzione IN (SELECT IDEventoAzione FROM dbo.TEventiTransizioniAzioni
                     WHERE IDEventoTransizione IN (SELECT IDEventoTransizione FROM @Nodes));
+            DELETE FROM dbo.TEventiTransizioniAzioniAttributi
+            WHERE IDEventoAzione IN (SELECT IDEventoAzione FROM dbo.TEventiTransizioniAzioni
+                WHERE IDEventoTransizione IN (SELECT IDEventoTransizione FROM @Nodes));
             DELETE FROM dbo.TEventiTransizioniFilter
             WHERE IDEventoTransizione IN (SELECT IDEventoTransizione FROM @Nodes)
                 OR IDEventoDirezione IN (SELECT IDEventoDirezione FROM @Directions);

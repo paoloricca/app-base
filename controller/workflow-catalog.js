@@ -7,6 +7,19 @@ $(function () {
     let recordsById = {};
     let versionsById = {};
     let selectedWorkflow = null;
+    let loadingRequests = 0;
+
+    function showLoading() {
+        loadingRequests += 1;
+        $('#workflow-catalog-loading').removeClass('d-none');
+    }
+
+    function hideLoading() {
+        loadingRequests = Math.max(0, loadingRequests - 1);
+        if (loadingRequests === 0) {
+            $('#workflow-catalog-loading').addClass('d-none');
+        }
+    }
 
     /* initialize il controllo <confirm-delete-workflow-record> */
     var $CtlDeleteRecord = $('#container-confirm-delete-workflow-record');
@@ -14,8 +27,11 @@ $(function () {
     $CtlDeleteRecord.bind('onconfirm', function () {
         const id = $CtlDeleteRecord.data('pendingDeleteId');
         if (!id) { return; }
+        showLoading();
         api({ url: '/workflow/api/records/' + encodeURIComponent(id), type: 'DELETE' })
-            .done(loadRecords).fail(showError);
+            .then(loadRecords)
+            .fail(showError)
+            .always(hideLoading);
         $CtlDeleteRecord.confirmDelete.hide($CtlDeleteRecord);
     });
 
@@ -25,8 +41,11 @@ $(function () {
     $CtlDeleteVersion.bind('onconfirm', function () {
         const versionId = $CtlDeleteVersion.data('pendingDeleteId');
         if (!versionId) { return; }
+        showLoading();
         api({ url: '/workflow/api/versions/' + encodeURIComponent(versionId), type: 'DELETE' })
-            .done(loadVersions).fail(showError);
+            .then(loadVersions)
+            .fail(showError)
+            .always(hideLoading);
         $CtlDeleteVersion.confirmDelete.hide($CtlDeleteVersion);
     });
     const $descriptionControl = $('.workflow-description-control');
@@ -246,7 +265,7 @@ $(function () {
     }
 
     function loadRecords() {
-        $('#workflow-catalog-loading').removeClass('d-none');
+        showLoading();
         return api({
             url: '/workflow/api/records',
             type: 'GET',
@@ -266,9 +285,7 @@ $(function () {
             }
             renderRecords(result.rows || []);
             renderPager(totalRecord);
-        }).fail(showError).always(function () {
-            $('#workflow-catalog-loading').addClass('d-none');
-        });
+        }).fail(showError).always(hideLoading);
     }
 
     function clearEditor() {
@@ -416,9 +433,9 @@ $(function () {
 
     function loadVersions() {
         if (!selectedWorkflow) {
-            return;
+            return $.Deferred().resolve().promise();
         }
-        api({
+        return api({
             url: '/workflow/api/records/' + encodeURIComponent(selectedWorkflow.IDWorkflow) + '/versions',
             type: 'GET'
         }).done(renderVersions).fail(showError);
@@ -501,10 +518,31 @@ $(function () {
         if (!selectedWorkflow) {
             return;
         }
+        $('.workflow-new-version-description').text(workflowTitle(selectedWorkflow));
+        $('#workflow-copy-previous-version').prop('checked', false);
+        $('#workflow-version-create-modal').modal('show');
+    });
+    $('.workflow-version-create-confirm').on('click', function () {
+        if (!selectedWorkflow) {
+            return;
+        }
+        const $button = $(this);
+        $button.prop('disabled', true);
+        showLoading();
         api({
             url: '/workflow/api/records/' + encodeURIComponent(selectedWorkflow.IDWorkflow) + '/versions',
-            type: 'POST'
-        }).done(loadVersions).fail(showError);
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({
+                copyFromPreviousVersion: $('#workflow-copy-previous-version').is(':checked')
+            })
+        }).then(function () {
+            $('#workflow-version-create-modal').modal('hide');
+            return loadVersions();
+        }).fail(showError).always(function () {
+            $button.prop('disabled', false);
+            hideLoading();
+        });
     });
     $('.workflow-version-rows').on('click', '.workflow-version-visibility', function () {
         const $button = $(this);

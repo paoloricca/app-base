@@ -258,6 +258,56 @@
             </div>
         </div>
     </div>
+    <div class="modal" id="workflow-version-create-modal" tabindex="-1" role="dialog"
+        data-bs-backdrop="static" data-bs-keyboard="false" aria-hidden="true">
+        <div class="modal-dialog modal-lg h-75 modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <h3 class="modal-title f-roboto b">
+                            <% if (user.LanguageContext == 'IT') { %>Crea una nuova versione del workflow<% } %>
+                            <% if (user.LanguageContext == 'GB') { %>Create a new workflow version<% } %>
+                            <% if (user.LanguageContext == 'ES') { %>Crear una nueva versión del workflow<% } %>
+                            <% if (user.LanguageContext == 'CN') { %>创建新工作流版本<% } %>
+                        </h3>
+                        <h6 class="m-0 mt-1">
+                            <span class="workflow-new-version-description text-primary f-roboto-b"></span>
+                        </h6>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body d-flex align-items-center">
+                    <div class="row w-100 align-items-center g-4">
+                        <div class="col-lg-5 col-md-5 col-sm-12 col-12">
+                            <img src="/images/start-new-form-version.png" class="img-fluid"
+                                alt="">
+                        </div>
+                        <div class="col-lg-7 col-md-7 col-sm-12 col-12">
+                            <h5 class="f-roboto-b text-primary">
+                                <% if (user.LanguageContext == 'IT') { %>Duplica da versione precedente<% } %>
+                                <% if (user.LanguageContext == 'GB') { %>Duplicate from previous version<% } %>
+                                <% if (user.LanguageContext == 'ES') { %>Duplicar desde la versión anterior<% } %>
+                                <% if (user.LanguageContext == 'CN') { %>从先前版本复制<% } %>
+                            </h5>
+                            <div class="form-check form-switch p-0">
+                                <input id="workflow-copy-previous-version" class="form-check-input ms-0"
+                                    type="checkbox" role="switch"
+                                    aria-label="<% if (user.LanguageContext == 'IT') { %>Duplica da versione precedente<% } %><% if (user.LanguageContext == 'GB') { %>Duplicate from previous version<% } %><% if (user.LanguageContext == 'ES') { %>Duplicar desde la versión anterior<% } %><% if (user.LanguageContext == 'CN') { %>从先前版本复制<% } %>">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-success workflow-version-create-confirm">
+                        <% if (user.LanguageContext == 'IT') { %>OK<% } %>
+                        <% if (user.LanguageContext == 'GB') { %>OK<% } %>
+                        <% if (user.LanguageContext == 'ES') { %>Aceptar<% } %>
+                        <% if (user.LanguageContext == 'CN') { %>确定<% } %>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="modal fade" id="workflow-version-editor-modal" tabindex="-1" aria-hidden="true" data-bs-backdrop="false" data-bs-keyboard="false">
         <div class="modal-dialog modal-fullscreen">
             <div class="modal-content">

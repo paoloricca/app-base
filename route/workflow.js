@@ -20,6 +20,7 @@ var requestWorkflowLinkNode = require('../model/request-workflow-link-node');
 var requestWorkflowPost = require('../model/request-workflow-post');
 var requestWorkflowUpdateNodePosition = require('../model/request-workflow-update-node-position');
 var requestWorkflowHistory = require('../model/request-workflow-history');
+var requestWorkflowVersion = require('../model/request-workflow-version');
 var response = require('../model/response');
 const crud = require('../crud/workflow');
 const fs = require('fs');
@@ -356,7 +357,20 @@ workflow.post('/workflow/api/records/:IdWorkflow/versions', function (req, res) 
         sendCatalogError(res, { message: 'Invalid workflow ID.' });
         return;
     }
-    workflowCatalog.createVersion(Number(req.params.IdWorkflow)).then(function (id) {
+    const copyFromPreviousVersion = req.body &&
+        Object.prototype.hasOwnProperty.call(req.body, 'copyFromPreviousVersion')
+        ? parseBoolean(req.body.copyFromPreviousVersion)
+        : false;
+    if (copyFromPreviousVersion === null) {
+        sendCatalogError(res, { message: 'Invalid workflow version data.' });
+        return;
+    }
+    const versionRequest = new requestWorkflowVersion(
+        req.session.user.IdAttore,
+        Number(req.params.IdWorkflow),
+        copyFromPreviousVersion
+    );
+    workflowCatalog.createVersion(versionRequest).then(function (id) {
         res.status(200).json(new response('OK', { IDVersioneWorkflow: id }, null));
     }).catch(function (error) {
         sendCatalogError(res, error);
