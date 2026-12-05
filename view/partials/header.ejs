@@ -1,3 +1,12 @@
+<%
+const userInitials = `${String(user.Nome || '').trim().charAt(0)}${String(user.Cognome || '').trim().charAt(0)}`.toUpperCase();
+const userMenuLabel = {
+    IT: 'Menu utente',
+    GB: 'User menu',
+    ES: 'Menú de usuario',
+    CN: '用户菜单'
+}[user.LanguageContext] || 'User menu';
+%>
 <nav class="navbar navbar-expand-md navbar-dark mb-2 app-header-navbar" style="background-color:#1763a1; border-radius:0;">
     <div class="container-fluid app-header-navbar-content" style="background-color:#1763a1;">
         <a class="navbar-brand me-auto p-0 pe-2" href="/dashboard">
@@ -45,15 +54,11 @@
                         <div class="chat-notifications-list"></div>
                     </div>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link text-decoration-none" id="logout" href="#">
-                        <i class="bi bi-box-arrow-right fs-5"></i>
-                    </a>
-                </li>
                 <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle text-white d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        <span class="bi bi-person fs-5"></span>
-                    </a>
+                    <button class="btn p-0 border-0 bg-transparent app-header-user-trigger" type="button"
+                        data-bs-toggle="dropdown" aria-expanded="false" aria-label="<%= userMenuLabel %>">
+                        <span class="app-header-user-avatar" aria-hidden="true"><%= userInitials || '?' %></span>
+                    </button>
                     <ul class="dropdown-menu dropdown-menu-end bg-light" style="width:250px;">
                         <li>
                             <span class="dropdown-item-text">
@@ -104,6 +109,15 @@
                                     修改密码
                                 <% } %>
                             </a>
+                        </li>
+                        <li><hr class="dropdown-divider" /></li>
+                        <li>
+                            <button class="dropdown-item" type="button" id="logout">
+                                <% if (user.LanguageContext == "IT") { %>Esci<% } %>
+                                <% if (user.LanguageContext == "GB") { %>Sign out<% } %>
+                                <% if (user.LanguageContext == "ES") { %>Cerrar sesión<% } %>
+                                <% if (user.LanguageContext == "CN") { %>退出登录<% } %>
+                            </button>
                         </li>
                     </ul>
                 </li>

@@ -891,6 +891,30 @@ li.submenu a[role="button"].show::after {
     padding-bottom: 0.25rem;
     font-size: 0.875rem;
 }
+.app-header-user-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+.app-header-user-trigger:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+}
+.app-header-user-avatar {
+    display: inline-flex;
+    width: 36px;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: #fff;
+    color: #1763a1;
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.02em;
+}
 .app-header-navbar .navbar-toggler {
     padding: 0.125rem 0.375rem;
 }

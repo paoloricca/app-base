@@ -1,0 +1,362 @@
+<%
+const translations = {
+    IT: {
+        pageTitle: 'Registrazione',
+        steps: 'Passaggi di registrazione',
+        personalStep: '1. Dati personali',
+        organizationStep: '2. Organizzazione',
+        createAccount: 'Crea il tuo account gratuito',
+        trial: '14 giorni di prova gratuita, nessuna carta di credito richiesta',
+        firstName: 'Nome',
+        lastName: 'Cognome',
+        email: 'E-mail aziendale',
+        password: 'Password',
+        showPassword: 'Mostra password',
+        hidePassword: 'Nascondi password',
+        passwordHint: 'Usa almeno 8 caratteri.',
+        firstNameInvalid: 'Inserisci un nome valido.',
+        lastNameInvalid: 'Inserisci un cognome valido.',
+        emailInvalid: 'Inserisci un indirizzo e-mail valido.',
+        passwordInvalid: 'La password deve contenere almeno 8 caratteri.',
+        continue: 'Continua',
+        alreadyAccount: 'Hai già un account?',
+        signIn: 'Accedi',
+        workspace: 'Configura il tuo spazio di lavoro',
+        companyDetails: 'Imposta i dati della tua azienda per iniziare a lavorare',
+        companyName: 'Nome Azienda / Organizzazione',
+        companyInvalid: 'Inserisci il nome dell’azienda o dell’organizzazione.',
+        vat: 'Partita IVA',
+        optional: 'opzionale',
+        teamSize: 'Dimensione Team',
+        privacy: 'Accetto i Termini di Servizio e l’Informativa sulla Privacy',
+        privacyMissing: 'Per continuare, accetta i Termini di Servizio e l’Informativa sulla Privacy.',
+        back: 'Indietro',
+        register: 'Registrati',
+        registering: 'Registrazione in corso…',
+        registrationFailed: 'Non è stato possibile completare la registrazione.',
+        networkError: 'Errore di connessione. Riprova tra qualche istante.'
+    },
+    GB: {
+        pageTitle: 'Register',
+        steps: 'Registration steps',
+        personalStep: '1. Personal details',
+        organizationStep: '2. Organization',
+        createAccount: 'Create your free account',
+        trial: '14-day free trial, no credit card required',
+        firstName: 'First name',
+        lastName: 'Last name',
+        email: 'Business e-mail',
+        password: 'Password',
+        showPassword: 'Show password',
+        hidePassword: 'Hide password',
+        passwordHint: 'Use at least 8 characters.',
+        firstNameInvalid: 'Enter a valid first name.',
+        lastNameInvalid: 'Enter a valid last name.',
+        emailInvalid: 'Enter a valid e-mail address.',
+        passwordInvalid: 'Password must be at least 8 characters.',
+        continue: 'Continue',
+        alreadyAccount: 'Already have an account?',
+        signIn: 'Sign in',
+        workspace: 'Set up your workspace',
+        companyDetails: 'Enter your company details to get started',
+        companyName: 'Company / organization name',
+        companyInvalid: 'Enter a company or organization name.',
+        vat: 'VAT number',
+        optional: 'optional',
+        teamSize: 'Team size',
+        privacy: 'I accept the Terms of Service and Privacy Notice',
+        privacyMissing: 'Please accept the Terms of Service and Privacy Notice to continue.',
+        back: 'Back',
+        register: 'Register',
+        registering: 'Registering…',
+        registrationFailed: 'Registration could not be completed.',
+        networkError: 'Connection error. Please try again in a moment.'
+    },
+    ES: {
+        pageTitle: 'Registro',
+        steps: 'Pasos de registro',
+        personalStep: '1. Datos personales',
+        organizationStep: '2. Organización',
+        createAccount: 'Crea tu cuenta gratuita',
+        trial: '14 días de prueba gratuita, sin necesidad de tarjeta de crédito',
+        firstName: 'Nombre',
+        lastName: 'Apellidos',
+        email: 'Correo electrónico de empresa',
+        password: 'Contraseña',
+        showPassword: 'Mostrar contraseña',
+        hidePassword: 'Ocultar contraseña',
+        passwordHint: 'Usa al menos 8 caracteres.',
+        firstNameInvalid: 'Introduce un nombre válido.',
+        lastNameInvalid: 'Introduce unos apellidos válidos.',
+        emailInvalid: 'Introduce una dirección de correo electrónico válida.',
+        passwordInvalid: 'La contraseña debe tener al menos 8 caracteres.',
+        continue: 'Continuar',
+        alreadyAccount: '¿Ya tienes una cuenta?',
+        signIn: 'Iniciar sesión',
+        workspace: 'Configura tu espacio de trabajo',
+        companyDetails: 'Introduce los datos de tu empresa para empezar',
+        companyName: 'Nombre de la empresa / organización',
+        companyInvalid: 'Introduce el nombre de la empresa u organización.',
+        vat: 'NIF / IVA',
+        optional: 'opcional',
+        teamSize: 'Tamaño del equipo',
+        privacy: 'Acepto los Términos del Servicio y el Aviso de Privacidad',
+        privacyMissing: 'Acepta los Términos del Servicio y el Aviso de Privacidad para continuar.',
+        back: 'Atrás',
+        register: 'Registrarse',
+        registering: 'Registrando…',
+        registrationFailed: 'No se pudo completar el registro.',
+        networkError: 'Error de conexión. Inténtalo de nuevo dentro de un momento.'
+    },
+    CN: {
+        pageTitle: '注册',
+        steps: '注册步骤',
+        personalStep: '1. 个人信息',
+        organizationStep: '2. 组织信息',
+        createAccount: '创建免费账户',
+        trial: '14 天免费试用，无需信用卡',
+        firstName: '名字',
+        lastName: '姓氏',
+        email: '工作邮箱',
+        password: '密码',
+        showPassword: '显示密码',
+        hidePassword: '隐藏密码',
+        passwordHint: '密码至少需要 8 个字符。',
+        firstNameInvalid: '请输入有效的名字。',
+        lastNameInvalid: '请输入有效的姓氏。',
+        emailInvalid: '请输入有效的电子邮箱地址。',
+        passwordInvalid: '密码至少需要 8 个字符。',
+        continue: '继续',
+        alreadyAccount: '已经有账户？',
+        signIn: '登录',
+        workspace: '设置您的工作空间',
+        companyDetails: '请输入公司信息以开始使用',
+        companyName: '公司 / 组织名称',
+        companyInvalid: '请输入公司或组织名称。',
+        vat: '增值税号',
+        optional: '可选',
+        teamSize: '团队规模',
+        privacy: '我接受服务条款和隐私声明',
+        privacyMissing: '请接受服务条款和隐私声明后继续。',
+        back: '返回',
+        register: '注册',
+        registering: '正在注册…',
+        registrationFailed: '无法完成注册。',
+        networkError: '连接错误，请稍后重试。'
+    }
+};
+const text = translations[LanguageContext] || translations.IT;
+%>
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Web APP DC - <%= text.pageTitle %></title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <%- include('partials/head'); %>
+    <script type="text/javascript" src="/register-script"></script>
+    <style>
+        .register-card {
+            max-width: 580px;
+            border-radius: 16px;
+            box-shadow: 0 0.75rem 2rem rgba(15, 23, 42, .14);
+        }
+        .register-layout {
+            max-width: 620px;
+        }
+        .register-logo {
+            width: 110px;
+            height: auto;
+            flex: 0 0 auto;
+        }
+        #select-container {
+            left: auto;
+            transform: none;
+        }
+        .register-progress {
+            display: flex;
+            justify-content: center;
+            gap: 0;
+            margin: 0 auto .75rem;
+        }
+        .register-step-indicator {
+            padding: .45rem 1rem;
+            border-radius: 2rem;
+            background: #e9ecef;
+            color: #6c757d;
+            font-weight: 600;
+        }
+        .register-step-indicator.active {
+            background: #135896;
+            color: #fff;
+        }
+        .register-progress-line {
+            align-self: center;
+            width: 42px;
+            height: 3px;
+            background: #d7dce1;
+        }
+        .register-primary {
+            background-color: #135896;
+            border-color: #135896;
+        }
+        .register-primary:hover,
+        .register-primary:focus {
+            background-color: #104a7d;
+            border-color: #104a7d;
+        }
+        .register-password-toggle {
+            justify-self: end;
+            align-self: center;
+            margin-right: .25rem;
+            z-index: 2;
+            padding: .25rem .4rem;
+            color: #135896;
+            line-height: 1;
+        }
+        .register-password-field {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+        }
+        .register-password-field > .form-control,
+        .register-password-field > .register-password-toggle {
+            grid-area: 1 / 1;
+        }
+        .register-password-field > .form-control.is-invalid + .register-password-toggle {
+            margin-right: 2rem;
+        }
+        .register-password-field > .invalid-feedback {
+            grid-column: 1;
+            grid-row: 2;
+        }
+        @media (max-width: 575.98px) {
+            .register-card .card-body { padding: 1.25rem !important; }
+            .register-step-indicator { padding: .4rem .65rem; font-size: .9rem; }
+            .register-progress-line { width: 24px; }
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <form id="frmRegister" novalidate>
+        <input type="hidden" name="LanguageContext" id="LanguageContext" value="<%= LanguageContext %>">
+        <div class="container register-layout min-vh-100 d-flex justify-content-center align-items-center py-4">
+            <div class="card register-card w-100 border">
+                <div class="card-body p-3 position-relative">
+                    <div id="select-container" class="position-absolute top-0 end-0 m-3 z-3">
+                        <ul>
+                            <li class="IT" lang-selection="IT" tooltip="IT" flow="down">
+                                <img src="/images/flags/it.svg" alt="IT">
+                            </li>
+                            <li class="ES" lang-selection="ES" tooltip="ES" flow="down">
+                                <img src="/images/flags/es.svg" alt="ES">
+                            </li>
+                            <li class="CN" lang-selection="CN" tooltip="CN" flow="down">
+                                <img src="/images/flags/cn.svg" alt="CN">
+                            </li>
+                            <li class="GB" lang-selection="GB" tooltip="GB" flow="down">
+                                <img src="/images/flags/gb.svg" alt="GB">
+                            </li>
+                        </ul>
+                    </div>
+                    <img class="register-logo mb-3" src="/images/logo.png" alt="DC Web Platform">
+
+                    <div class="register-progress" aria-label="<%= text.steps %>">
+                        <div id="register-step-indicator-1" class="register-step-indicator active"><%= text.personalStep %></div>
+                        <span class="register-progress-line" aria-hidden="true"></span>
+                        <div id="register-step-indicator-2" class="register-step-indicator"><%= text.organizationStep %></div>
+                    </div>
+
+                    <div id="register-error" class="alert alert-danger d-none" role="alert"></div>
+                    <div id="register-info" class="alert alert-info d-none" role="status" aria-live="polite">
+                        <i class="bi bi-info-circle-fill me-2" aria-hidden="true"></i><%= text.privacyMissing %>
+                    </div>
+
+                    <section id="register-step-1" class="register-step-panel">
+                        <div class="text-center mb-3">
+                            <h1 class="h3 mb-1"><%= text.createAccount %></h1>
+                            <p class="text-secondary mb-0"><%= text.trial %></p>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-sm-6">
+                                <label for="Nome" class="form-label"><%= text.firstName %></label>
+                                <input class="form-control" type="text" name="Nome" id="Nome" maxlength="50" autocomplete="given-name" aria-describedby="Nome-feedback" required>
+                                <div id="Nome-feedback" class="invalid-feedback"><%= text.firstNameInvalid %></div>
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="Cognome" class="form-label"><%= text.lastName %></label>
+                                <input class="form-control" type="text" name="Cognome" id="Cognome" maxlength="50" autocomplete="family-name" aria-describedby="Cognome-feedback" required>
+                                <div id="Cognome-feedback" class="invalid-feedback"><%= text.lastNameInvalid %></div>
+                            </div>
+                            <div class="col-12">
+                                <label for="Email" class="form-label"><%= text.email %></label>
+                                <input class="form-control" type="email" name="Email" id="Email" maxlength="150" autocomplete="email" aria-describedby="Email-feedback" required>
+                                <div id="Email-feedback" class="invalid-feedback"><%= text.emailInvalid %></div>
+                            </div>
+                            <div class="col-12">
+                                <label for="Password" class="form-label"><%= text.password %></label>
+                                <div class="register-password-field">
+                                    <input class="form-control pe-5" type="password" name="Password" id="Password" minlength="8" maxlength="72" autocomplete="new-password" aria-describedby="Password-hint Password-feedback" required>
+                                    <button type="button" id="show-register-password" class="btn bi bi-eye-slash register-password-toggle" aria-label="<%= text.showPassword %>"></button>
+                                    <div id="Password-feedback" class="invalid-feedback"><%= text.passwordInvalid %></div>
+                                </div>
+                                <div id="Password-hint" class="form-text"><%= text.passwordHint %></div>
+                            </div>
+                            <div class="col-12 d-grid mt-3">
+                                <button type="button" id="register-next" class="btn btn-primary register-primary btn-lg">
+                                    <%= text.continue %> <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <p class="text-center text-secondary mt-3 mb-0"><%= text.alreadyAccount %> <a href="/login/<%= LanguageContext %>" class="fw-semibold text-decoration-none"><%= text.signIn %></a></p>
+                    </section>
+
+                    <section id="register-step-2" class="register-step-panel d-none">
+                        <div class="text-center mb-3">
+                            <h1 class="h3 mb-1"><%= text.workspace %></h1>
+                            <p class="text-secondary mb-0"><%= text.companyDetails %></p>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-12">
+                                <label for="Denominazione" class="form-label"><%= text.companyName %> <span class="text-danger">*</span></label>
+                                <input class="form-control" type="text" name="Denominazione" id="Denominazione" maxlength="100" autocomplete="organization" aria-describedby="Denominazione-feedback" required>
+                                <div id="Denominazione-feedback" class="invalid-feedback"><%= text.companyInvalid %></div>
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="PartitaIva" class="form-label"><%= text.vat %> <span class="text-secondary">(<%= text.optional %>)</span></label>
+                                <input class="form-control" type="text" name="PartitaIva" id="PartitaIva" maxlength="23" autocomplete="off">
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="DimensioneTeam" class="form-label"><%= text.teamSize %></label>
+                                <select class="form-select" name="DimensioneTeam" id="DimensioneTeam" required>
+                                    <option value="10" selected>1-10</option>
+                                    <option value="50">11-50</option>
+                                    <option value="200">51-200</option>
+                                    <option value="201">200+</option>
+                                </select>
+                            </div>
+                            <div class="col-12 mt-3">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" name="AccettazionePrivacy" id="AccettazionePrivacy" required>&nbsp;
+                                    <label class="form-check-label" for="AccettazionePrivacy">
+                                        <%= text.privacy %>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-6 d-grid mt-3">
+                                <button type="button" id="register-back" class="btn btn-outline-secondary btn-lg">
+                                    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i> <%= text.back %>
+                                </button>
+                            </div>
+                            <div class="col-6 d-grid mt-3">
+                                <button type="submit" id="register-submit" class="btn btn-primary register-primary btn-lg">
+                                    <span class="register-submit-label"><%= text.register %></span>
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </form>
+</body>
+</html>

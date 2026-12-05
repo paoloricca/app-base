@@ -21,12 +21,12 @@
                             <li class="IT" lang-selection="IT" tooltip="IT" flow="down">
                                 <img src="/images/flags/it.svg" alt="IT">
                             </li>
-                            <!--li class="ES" lang-selection="ES" tooltip="ES" flow="down">
+                            <li class="ES" lang-selection="ES" tooltip="ES" flow="down">
                                 <img src="/images/flags/es.svg" alt="ES">
-                            </li-->
-                            <!--li class="CN" lang-selection="CN" tooltip="CN" flow="down">
+                            </li>
+                            <li class="CN" lang-selection="CN" tooltip="CN" flow="down">
                                 <img src="/images/flags/cn.svg" alt="CN">
-                            </li-->
+                            </li>
                             <li class="GB" lang-selection="GB" tooltip="GB" flow="down">
                                 <img src="/images/flags/gb.svg" alt="GB">
                             </li>
@@ -53,10 +53,10 @@
                                     <% } else if (LanguageContext == "ES") { %>
                                         Tu correo electr&oacute;nico
                                     <% } else if (LanguageContext == "CN") { %>
-                                        手机号码
+                                        电子邮箱
                                     <% } %>
                                 </label>
-                                <input class="form-control" type="text" name="Userid" id="Userid" required value="francesco@dcgroupitalia.com">
+                                <input class="form-control" type="email" name="Userid" id="Userid" maxlength="150" autocomplete="username" required>
                             </div>
 
                             <div class="mb-4">
@@ -73,12 +73,12 @@
                                 </label>
                                 <div class="position-relative">
                                     <i class="btn bi bi-eye-slash-fill show-hide-password-login"></i>
-                                    <input class="form-control" type="password" name="Password" id="Password" required maxlength="20" value="Admin123456789@">
+                                    <input class="form-control" type="password" name="Password" id="Password" required maxlength="72" autocomplete="current-password">
                                 </div>
                             </div>
 
                             <div class="row align-items-center pt-2">
-                                <div class="col-6">
+                                <div class="col-7 d-flex align-items-center gap-2">
                                     <button type="submit" class="btn btn-primary btn-lg btn-login" style="background-color: #1763a1; border-color: #1763a1;">
                                         <% if (LanguageContext == "IT") { %>
                                             Accedi
@@ -90,8 +90,11 @@
                                             登录
                                         <% } %>
                                     </button>
+                                    <a href="/register/<%= LanguageContext %>" class="btn btn-outline-primary btn-lg">
+                                        <% if (LanguageContext == "IT") { %>Registrati<% } else if (LanguageContext == "GB") { %>Register<% } else if (LanguageContext == "ES") { %>Regístrate<% } else if (LanguageContext == "CN") { %>注册<% } %>
+                                    </a>
                                 </div>
-                                <div class="col-6 text-end">
+                                <div class="col-5 text-end">
                                     <a href="/password-recovery/<%= LanguageContext %>" class="text-decoration-none">
                                         <% if (LanguageContext == "IT") { %>
                                             Password dimenticata?

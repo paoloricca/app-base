@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "bcrypt": "^6.0.0",
     "body-parser": "^1.20.3",
     "connect-redis": "^9.0.0",
     "cookie-parser": "^1.4.7",
