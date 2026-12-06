@@ -1,5 +1,19 @@
 # app-base
 
+## Self-registration
+
+The self-registration flow stages the bcrypt password hash and a one-time
+verification code in Redis for 15 minutes. Configure `GMAIL_USER` and
+`GMAIL_APP_PASSWORD` in `.env` with a Gmail account and an app password so the
+verification code can be sent. The code expires after 15 minutes and is locked
+after five incorrect attempts; new codes are rate-limited to one per minute.
+
+Apply [self-onboarding.sql](sql/self-onboarding.sql) to the application
+database to install the final transactional onboarding procedure. The
+procedure stores the trial contract type on `TAttori.IDContrattoTipo`, allows
+the same e-mail to be used by different actors, and reuses the linked
+`IDPersona` when it finds an existing contract/account for that e-mail.
+
 ## Campi calcolati
 
 Per aggiornare il database applicativo:

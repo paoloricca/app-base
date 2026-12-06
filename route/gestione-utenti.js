@@ -83,7 +83,10 @@ gestioneUtenti.get('/persone/:idpersona/account', async (req, res) => {
             if (!await requirePermission(req, res, 'canAccount')) {
                 return;
             }
-            const account = await crud.GetPersonaAccount(req.params.idpersona);
+            const account = await crud.GetPersonaAccount(
+                req.params.idpersona,
+                req.session.user.IdAttore
+            );
             res.status(200).json(new response('OK', account, null));
         } catch (error) {
             sendError(res, crud.mapDatabaseError(error));

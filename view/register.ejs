@@ -5,6 +5,7 @@ const translations = {
         steps: 'Passaggi di registrazione',
         personalStep: '1. Dati personali',
         organizationStep: '2. Organizzazione',
+        verificationStep: '3. Verifica e-mail',
         createAccount: 'Crea il tuo account gratuito',
         trial: '14 giorni di prova gratuita, nessuna carta di credito richiesta',
         firstName: 'Nome',
@@ -34,13 +35,22 @@ const translations = {
         register: 'Registrati',
         registering: 'Registrazione in corso…',
         registrationFailed: 'Non è stato possibile completare la registrazione.',
-        networkError: 'Errore di connessione. Riprova tra qualche istante.'
+        networkError: 'Errore di connessione. Riprova tra qualche istante.',
+        verificationTitle: 'Verifica la tua e-mail',
+        verificationSent: 'Abbiamo inviato un codice di 6 cifre a',
+        verificationHint: 'Inserisci il codice ricevuto per confermare l’indirizzo e attivare il tuo account.',
+        otpDigit: 'Cifra',
+        verify: 'Conferma e attiva',
+        verifying: 'Verifica in corso…',
+        resendCode: 'Invia di nuovo il codice',
+        editDetails: 'Modifica i dati'
     },
     GB: {
         pageTitle: 'Register',
         steps: 'Registration steps',
         personalStep: '1. Personal details',
         organizationStep: '2. Organization',
+        verificationStep: '3. E-mail verification',
         createAccount: 'Create your free account',
         trial: '14-day free trial, no credit card required',
         firstName: 'First name',
@@ -70,13 +80,22 @@ const translations = {
         register: 'Register',
         registering: 'Registering…',
         registrationFailed: 'Registration could not be completed.',
-        networkError: 'Connection error. Please try again in a moment.'
+        networkError: 'Connection error. Please try again in a moment.',
+        verificationTitle: 'Verify your e-mail',
+        verificationSent: 'We sent a 6-digit code to',
+        verificationHint: 'Enter the code to verify your e-mail address and activate your account.',
+        otpDigit: 'Digit',
+        verify: 'Confirm and activate',
+        verifying: 'Verifying…',
+        resendCode: 'Resend code',
+        editDetails: 'Edit details'
     },
     ES: {
         pageTitle: 'Registro',
         steps: 'Pasos de registro',
         personalStep: '1. Datos personales',
         organizationStep: '2. Organización',
+        verificationStep: '3. Verificar correo',
         createAccount: 'Crea tu cuenta gratuita',
         trial: '14 días de prueba gratuita, sin necesidad de tarjeta de crédito',
         firstName: 'Nombre',
@@ -106,13 +125,22 @@ const translations = {
         register: 'Registrarse',
         registering: 'Registrando…',
         registrationFailed: 'No se pudo completar el registro.',
-        networkError: 'Error de conexión. Inténtalo de nuevo dentro de un momento.'
+        networkError: 'Error de conexión. Inténtalo de nuevo dentro de un momento.',
+        verificationTitle: 'Verifica tu correo',
+        verificationSent: 'Hemos enviado un código de 6 dígitos a',
+        verificationHint: 'Introduce el código recibido para confirmar tu correo y activar la cuenta.',
+        otpDigit: 'Dígito',
+        verify: 'Confirmar y activar',
+        verifying: 'Verificando…',
+        resendCode: 'Reenviar código',
+        editDetails: 'Editar datos'
     },
     CN: {
         pageTitle: '注册',
         steps: '注册步骤',
         personalStep: '1. 个人信息',
         organizationStep: '2. 组织信息',
+        verificationStep: '3. 验证电子邮箱',
         createAccount: '创建免费账户',
         trial: '14 天免费试用，无需信用卡',
         firstName: '名字',
@@ -142,7 +170,15 @@ const translations = {
         register: '注册',
         registering: '正在注册…',
         registrationFailed: '无法完成注册。',
-        networkError: '连接错误，请稍后重试。'
+        networkError: '连接错误，请稍后重试。',
+        verificationTitle: '验证您的电子邮箱',
+        verificationSent: '我们已向以下地址发送了 6 位验证码：',
+        verificationHint: '请输入收到的验证码以确认电子邮箱并激活账户。',
+        otpDigit: '第',
+        verify: '确认并激活',
+        verifying: '正在验证…',
+        resendCode: '重新发送验证码',
+        editDetails: '修改信息'
     }
 };
 const text = translations[LanguageContext] || translations.IT;
@@ -229,6 +265,18 @@ const text = translations[LanguageContext] || translations.IT;
             grid-column: 1;
             grid-row: 2;
         }
+        .register-otp-inputs {
+            display: flex;
+            justify-content: center;
+            gap: .375rem;
+        }
+        .register-otp-digit {
+            width: 2.5rem;
+            height: 3.25rem;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
         @media (max-width: 575.98px) {
             .register-card .card-body { padding: 1.25rem !important; }
             .register-step-indicator { padding: .4rem .65rem; font-size: .9rem; }
@@ -264,9 +312,14 @@ const text = translations[LanguageContext] || translations.IT;
                         <div id="register-step-indicator-1" class="register-step-indicator active"><%= text.personalStep %></div>
                         <span class="register-progress-line" aria-hidden="true"></span>
                         <div id="register-step-indicator-2" class="register-step-indicator"><%= text.organizationStep %></div>
+                        <span class="register-progress-line" aria-hidden="true"></span>
+                        <div id="register-step-indicator-3" class="register-step-indicator"><%= text.verificationStep %></div>
                     </div>
 
                     <div id="register-error" class="alert alert-danger d-none" role="alert"></div>
+                    <div id="register-otp-status" class="alert alert-info d-none" role="status" aria-live="polite">
+                        <%= text.verificationSent %> <strong id="register-otp-email"></strong>.
+                    </div>
                     <div id="register-info" class="alert alert-info d-none" role="status" aria-live="polite">
                         <i class="bi bi-info-circle-fill me-2" aria-hidden="true"></i><%= text.privacyMissing %>
                     </div>
@@ -352,6 +405,25 @@ const text = translations[LanguageContext] || translations.IT;
                                     <span class="register-submit-label"><%= text.register %></span>
                                 </button>
                             </div>
+                        </div>
+                    </section>
+
+                    <section id="register-step-3" class="register-step-panel d-none">
+                        <div class="text-center mb-4">
+                            <h1 class="h3 mb-2"><%= text.verificationTitle %></h1>
+                            <p class="text-secondary mb-0"><%= text.verificationHint %></p>
+                        </div>
+                        <div class="register-otp-inputs mb-4" role="group" aria-label="<%= text.verificationTitle %>">
+                            <% for (let digit = 1; digit <= 6; digit++) { %>
+                                <input class="form-control register-otp-digit" type="text" inputmode="numeric" pattern="[0-9]" maxlength="1" aria-label="<%= text.otpDigit %> <%= digit %>" <%= digit === 1 ? 'autocomplete="one-time-code"' : 'autocomplete="off"' %>>
+                            <% } %>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="button" id="register-verify" class="btn btn-primary register-primary btn-lg">
+                                <span class="register-verify-label"><%= text.verify %></span>
+                            </button>
+                            <button type="button" id="register-resend" class="btn btn-link"><%= text.resendCode %></button>
+                            <button type="button" id="register-edit-details" class="btn btn-outline-secondary"><%= text.editDetails %></button>
                         </div>
                     </section>
                 </div>

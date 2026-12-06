@@ -6,38 +6,12 @@ const config = require('./utils/config');
 const sessionUtil = require('./utils/session');
 const session = require('express-session');
 const { RedisStore } = require('connect-redis');
-const { createClient } = require('redis');
+const redisClient = require('./utils/redis-client');
 const bodyParser = require('body-parser');
 const cors = require('cors');
 const path = require('path');
 
-// Configurazione client Redis
 const redisConfig = config.Redis || {};
-const redisUrl = redisConfig.url || (
-    redisConfig.password
-        ? `redis://:${encodeURIComponent(redisConfig.password)}@${redisConfig.host || '127.0.0.1'}:${redisConfig.port || 6379}`
-        : `redis://${redisConfig.host || '127.0.0.1'}:${redisConfig.port || 6379}`
-);
-
-const redisClient = createClient({
-    url: redisUrl,
-    socket: {
-        reconnectStrategy: (retries) => 3000
-    }
-});
-
-redisClient.on('error', (err) => {
-    console.error('[Redis] Errore di connessione:', err.message);
-});
-
-redisClient.on('connect', () => {
-    console.log('[Redis] Connessione a Redis stabilita con successo.');
-});
-
-redisClient.connect().catch((err) => {
-    console.error('[Redis] Impossibile stabilire la connessione al server Redis:', err.message);
-});
-
 // Configurazione RedisStore per express-session
 const redisStore = new RedisStore({
     client: redisClient,

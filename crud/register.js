@@ -75,21 +75,32 @@ function mapDatabaseError(error) {
     } else if (error.number === 51005) {
         error.statusCode = 409;
         error.publicCode = 'DUPLICATE_VAT';
+    } else if (error.number === 51006) {
+        error.statusCode = 409;
+        error.publicCode = 'EMAIL_IDENTITY_AMBIGUOUS';
+    } else if (error.number === 51007) {
+        error.statusCode = 503;
+        error.publicCode = 'REGISTRATION_BUSY';
     }
     return error;
 }
 
-async function register(registration) {
+async function prepareRegistration(registration) {
     const fields = readRegistrationFields(registration);
     const passwordHash = await bcrypt.hash(fields.Password, 12);
+    const preparedFields = { ...fields };
+    delete preparedFields.Password;
+    return { ...preparedFields, PasswordHash: passwordHash };
+}
 
+async function registerPrepared(fields) {
     try {
         await sql.connect(connection);
         const request = new sql.Request();
         request.input('Nome', sql.VarChar(50), fields.Nome);
         request.input('Cognome', sql.VarChar(50), fields.Cognome);
         request.input('Email', sql.VarChar(150), fields.Email);
-        request.input('PasswordHash', sql.VarChar(255), passwordHash);
+        request.input('PasswordHash', sql.VarChar(255), fields.PasswordHash);
         request.input('Denominazione', sql.VarChar(100), fields.Denominazione);
         request.input('PartitaIva', sql.VarChar(23), fields.PartitaIva);
         request.input('TeamDimension', sql.Int, fields.TeamDimension);
@@ -104,4 +115,4 @@ async function register(registration) {
     }
 }
 
-module.exports = { register, readRegistrationFields };
+module.exports = { prepareRegistration, registerPrepared, readRegistrationFields };

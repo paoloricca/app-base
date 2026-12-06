@@ -37,6 +37,18 @@ function buildUser(resultData, languageContext) {
     };
 }
 
+async function matchStoredAccounts(accounts, password) {
+    const matches = [];
+    for (const account of accounts) {
+        if (typeof account.Password === 'string'
+            && /^\$2[aby]\$\d\d\$/.test(account.Password)
+            && await bcrypt.compare(password, account.Password)) {
+            matches.push(account);
+        }
+    }
+    return matches;
+}
+
 async function loginWithStoredHash(sender, languageContext, userId, password) {
     const lookup = new sql.Request();
     lookup.input('Userid', sql.VarChar(150), userId);
@@ -45,18 +57,23 @@ async function loginWithStoredHash(sender, languageContext, userId, password) {
         FROM dbo.TAccount
         WHERE Username = @Userid
     `);
-    if (accountResult.recordset.length !== 1) {
+    const hashedAccounts = accountResult.recordset.filter((account) =>
+        typeof account.Password === 'string'
+        && /^\$2[aby]\$\d\d\$/.test(account.Password)
+    );
+    if (hashedAccounts.length === 0) {
         return null;
     }
 
-    const account = accountResult.recordset[0];
-    if (typeof account.Password !== 'string' || !/^\$2[aby]\$\d\d\$/.test(account.Password)) {
+    const matchingAccounts = await matchStoredAccounts(hashedAccounts, password);
+    if (matchingAccounts.length === 0) {
         return null;
     }
-    if (!await bcrypt.compare(password, account.Password)) {
+    if (matchingAccounts.length > 1) {
         throw authenticationError(sender);
     }
 
+    const account = matchingAccounts[0];
     const request = new sql.Request();
     request.input('IDAccount', sql.Int, account.IDAccount);
     request.input('LanguageContext', sql.NVarChar(2), languageContext);
@@ -116,4 +133,4 @@ async function login(myRequest) {
     }
 }
 
-module.exports = { login };
+module.exports = { login, matchStoredAccounts };

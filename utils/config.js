@@ -25,6 +25,8 @@ const config = {
     Port: readNumber('PORT', fileConfig.Port) || 3000,
     SapWebServiceURL: process.env.SAP_WEB_SERVICE_URL || fileConfig.SapWebServiceURL,
     SecretKey: process.env.SESSION_SECRET || fileConfig.SecretKey,
+    GmailUser: process.env.GMAIL_USER,
+    GmailAppPassword: process.env.GMAIL_APP_PASSWORD,
     LanguageContext: process.env.LANGUAGE_CONTEXT || fileConfig.LanguageContext,
     OffsetRows: readNumber('OFFSET_ROWS', fileConfig.OffsetRows),
     NextRows: readNumber('NEXT_ROWS', fileConfig.NextRows),

@@ -248,17 +248,20 @@ async function GetGestioneUtentiPermissions(value) {
     }, { canInsert: false, canEdit: false, canDelete: false, canAccount: false });
 }
 
-async function GetPersonaAccount(value) {
+async function GetPersonaAccount(value, idAttore) {
     const id = parseId(value);
+    const actorId = parseSessionActorId(idAttore);
     await sql.connect(connection);
     const request = new sql.Request();
     request.input('IDPersona', sql.Int, id);
+    request.input('IDAttore', sql.Int, actorId);
     const result = await request.query(`
         SELECT a.IDAccount, a.Username AS Email, a.Password,
             a.IsPublic, a.IsVisible
         FROM dbo.TAttoriContratti contract
         INNER JOIN dbo.TAccount a ON a.IDContratto = contract.IDContratto
         WHERE contract.IDPersona = @IDPersona
+          AND contract.IDAttore = @IDAttore
     `);
     if (result.recordset.length > 1) {
         throw createError('MULTIPLE_PERSON_ACCOUNTS');
@@ -299,12 +302,14 @@ async function SavePersonaAccount(value, body, idAttore) {
 
         const accountRequest = new sql.Request(transaction);
         accountRequest.input('IDPersona', sql.Int, id);
+        accountRequest.input('IDAttore', sql.Int, actorId);
         const accountResult = await accountRequest.query(`
             SELECT a.IDAccount, a.Password
             FROM dbo.TAttoriContratti contract WITH (UPDLOCK, HOLDLOCK)
             INNER JOIN dbo.TAccount a WITH (UPDLOCK, HOLDLOCK)
                 ON a.IDContratto = contract.IDContratto
             WHERE contract.IDPersona = @IDPersona
+              AND contract.IDAttore = @IDAttore
         `);
         if (accountResult.recordset.length > 1) {
             throw createError('MULTIPLE_PERSON_ACCOUNTS');
@@ -319,6 +324,7 @@ async function SavePersonaAccount(value, body, idAttore) {
             const updateRequest = new sql.Request(transaction);
             updateRequest.input('IDAccount', sql.Int, accountId);
             updateRequest.input('IDPersona', sql.Int, id);
+            updateRequest.input('IDAttore', sql.Int, actorId);
             updateRequest.input('Email', sql.VarChar(50), fields.email);
             updateRequest.input('IsPublic', sql.Bit, isPublic);
             updateRequest.input('IsVisible', sql.Bit, fields.isVisible);
@@ -332,7 +338,9 @@ async function SavePersonaAccount(value, body, idAttore) {
                 SET Email = @Email, IsVisible = @IsVisible
                 FROM dbo.TAttoriContratti contract
                 INNER JOIN dbo.TAccount account ON account.IDContratto = contract.IDContratto
-                WHERE account.IDAccount = @IDAccount AND contract.IDPersona = @IDPersona;
+                WHERE account.IDAccount = @IDAccount
+                  AND contract.IDPersona = @IDPersona
+                  AND contract.IDAttore = @IDAttore;
             `);
         } else {
             created = true;
