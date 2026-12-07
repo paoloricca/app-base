@@ -1,11 +1,43 @@
 <tr>
-    <td class="users-column-id"><%= row.IDPersona %></td>
+    <td class="users-column-avatar">
+        <span class="users-avatar" role="img"
+            aria-label="<%= [row.Nome, row.Cognome].filter(Boolean).join(' ') %>"><%=
+                [row.Nome, row.Cognome].map(function (value) {
+                    return typeof value === 'string' ? value.trim().charAt(0) : '';
+                }).join('').toLocaleUpperCase()
+            %></span>
+    </td>
     <td><%= row.Nome || '' %></td>
     <td><%= row.Cognome || '' %></td>
-    <td><%= row.DataNascita ? new Date(row.DataNascita).toLocaleDateString(labels.locale) : '' %></td>
-    <td class="users-column-detail"><%= row.CodiceFiscale || '' %></td>
-    <td class="users-column-detail"><%= row.Sesso || '' %></td>
-    <td class="users-column-detail"><%= row.IsPublic === null ? labels.notSet : (row.IsPublic ? labels.yes : labels.no) %></td>
+    <td class="users-role-cell">
+        <% const profiles = Array.isArray(row.Profiles) ? row.Profiles : []; %>
+        <% if (profiles.length) { %>
+            <button type="button" class="btn border users-role-trigger"
+                aria-haspopup="true" aria-expanded="false"
+                aria-label="<%= labels.role %>: <%= [row.Nome, row.Cognome].filter(Boolean).join(' ') %>">
+                <span><%= profiles[0].Description || '' %></span>
+                <% if (profiles[0].IsDefault) { %>
+                    <span class="badge bg-secondary ms-auto me-2"><%= labels.defaultBadge %></span>
+                <% } %>
+                <i class="bi bi-chevron-down" aria-hidden="true"></i>
+            </button>
+            <ul class="dropdown-menu users-role-menu">
+                <% profiles.forEach(function (profile) { %>
+                    <li>
+                        <span class="dropdown-item-text d-flex align-items-center justify-content-between gap-2">
+                            <span><%= profile.Description || '' %></span>
+                            <% if (profile.IsDefault) { %>
+                                <span class="badge bg-secondary"><%= labels.defaultBadge %></span>
+                            <% } %>
+                        </span>
+                    </li>
+                <% }); %>
+            </ul>
+        <% } else { %>
+            <span class="text-body-secondary"><%= labels.noProfiles %></span>
+        <% } %>
+    </td>
+    <td class="users-column-detail"><%= row.IsPublic === true || row.IsPublic === 1 ? labels.yes : labels.pendingConfirmation %></td>
     <td class="users-column-detail"><%= row.DataIstanza ? new Date(row.DataIstanza).toLocaleDateString('en-GB') : '' %></td>
     <td class="text-end users-actions">
         <div class="btn-group">

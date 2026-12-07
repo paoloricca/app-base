@@ -140,7 +140,7 @@ function bindPersonaFields(request, fields, idIstanziatore) {
     }
 }
 
-async function GetPersone(options) {
+async function GetPersone(options, idAttore, languageContext) {
     const pageIndex = Number(options.pageIndex);
     const pageSize = Number(options.pageSize);
     if (!Number.isSafeInteger(pageIndex) || pageIndex < 1 ||
@@ -148,6 +148,7 @@ async function GetPersone(options) {
         (pageIndex - 1) * pageSize > 2147483647) {
         throw createError('INVALID_INPUT');
     }
+    const actorId = parseSessionActorId(idAttore);
 
     const nome = typeof options.nome === 'string' ? options.nome.trim() : '';
     const cognome = typeof options.cognome === 'string' ? options.cognome.trim() : '';
@@ -161,27 +162,84 @@ async function GetPersone(options) {
     request.input('Nome', sql.VarChar(50), nome);
     request.input('Cognome', sql.VarChar(50), cognome);
     request.input('IsPublic', sql.Bit, isPublic);
+    request.input('IDAttore', sql.Int, actorId);
+    request.input('LanguageContext', sql.NVarChar(2), languageContext);
     request.input('OffsetRows', sql.Int, (pageIndex - 1) * pageSize);
     request.input('NextRows', sql.Int, pageSize);
 
-    const where = `WHERE (@Nome = '' OR p.Nome LIKE '%' + @Nome + '%')
+    const from = `FROM dbo.TAttoriContratti contract
+        INNER JOIN dbo.TPersone p ON p.IDPersona = contract.IDPersona
+        INNER JOIN dbo.TAttori actor ON actor.IDAttore = contract.IDAttore
+        WHERE contract.IDAttore = @IDAttore
+        AND (@Nome = '' OR p.Nome LIKE '%' + @Nome + '%')
         AND (@Cognome = '' OR p.Cognome LIKE '%' + @Cognome + '%')
         AND (@IsPublic IS NULL OR p.IsPublic = @IsPublic)`;
     const result = await request.query(`
         SELECT COUNT_BIG(*) AS TotalRecord
-        FROM dbo.TPersone p
-        ${where};
+        FROM (
+            SELECT DISTINCT p.IDPersona
+            ${from}
+        ) people;
 
-        SELECT p.IDPersona, p.Nome, p.Cognome, p.DataNascita, p.CodiceFiscale,
-            p.Sesso, p.IsPublic, p.DataIstanza, p.IDIstanziatore
-        FROM dbo.TPersone p
-        ${where}
+        SELECT DISTINCT p.IDPersona, p.Nome, p.Cognome, p.IsPublic, p.DataIstanza,
+            p.IDIstanziatore
+        ${from}
         ORDER BY p.IDPersona DESC
         OFFSET @OffsetRows ROWS FETCH NEXT @NextRows ROWS ONLY;
+
+        ;WITH PagePeople AS (
+            SELECT DISTINCT p.IDPersona
+            ${from}
+            ORDER BY p.IDPersona DESC
+            OFFSET @OffsetRows ROWS FETCH NEXT @NextRows ROWS ONLY
+        )
+        SELECT DISTINCT PagePeople.IDPersona, UserProfile.IDGruppoOperativo,
+            UserProfile.IDProfiloUtente,
+            COALESCE(
+                NULLIF(CASE @LanguageContext
+                    WHEN 'GB' THEN UserProfile.Text_GB
+                    ELSE UserProfile.Text_IT
+                END, N''),
+                NULLIF(UserProfile.Text_IT, N''),
+                NULLIF(UserProfile.Text_GB, N''),
+                UserProfile.Descrizione
+            ) AS Description,
+            CAST(CASE WHEN ProfileResource.IsDefault = 1 THEN 1 ELSE 0 END AS bit) AS IsDefault
+        FROM PagePeople
+        INNER JOIN dbo.TAttoriContratti Contract
+            ON Contract.IDPersona = PagePeople.IDPersona
+            AND Contract.IDAttore = @IDAttore
+        INNER JOIN dbo.TAccount Account ON Account.IDContratto = Contract.IDContratto
+        INNER JOIN dbo.TProfiliUtenteRisorse ProfileResource
+            ON ProfileResource.IDAccount = Account.IDAccount
+            AND ProfileResource.IDOwner = @IDAttore
+        INNER JOIN dbo.TProfiliUtente UserProfile
+            ON UserProfile.IDOwner = ProfileResource.IDOwner
+            AND UserProfile.IDGruppoOperativo = ProfileResource.IDGruppoOperativo
+            AND UserProfile.IDProfiloUtente = ProfileResource.IDProfiloUtente
+        ORDER BY PagePeople.IDPersona, IsDefault DESC, Description;
     `);
 
+    const profilesByPerson = new Map();
+    result.recordsets[2].forEach((profile) => {
+        const profiles = profilesByPerson.get(profile.IDPersona) || [];
+        const existing = profiles.find((item) =>
+            item.IDGruppoOperativo === profile.IDGruppoOperativo &&
+            item.IDProfiloUtente === profile.IDProfiloUtente
+        );
+        if (existing) {
+            existing.IsDefault = existing.IsDefault || profile.IsDefault;
+        } else {
+            profiles.push(profile);
+        }
+        profilesByPerson.set(profile.IDPersona, profiles);
+    });
+
+    const people = result.recordsets[1].map((person) => Object.assign({}, person, {
+        Profiles: profilesByPerson.get(person.IDPersona) || []
+    }));
     return {
-        resultdata: result.recordsets[1],
+        resultdata: people,
         TotalRecord: Number(result.recordsets[0][0].TotalRecord)
     };
 }
@@ -304,9 +362,9 @@ async function SavePersonaAccount(value, body, idAttore) {
         accountRequest.input('IDPersona', sql.Int, id);
         accountRequest.input('IDAttore', sql.Int, actorId);
         const accountResult = await accountRequest.query(`
-            SELECT a.IDAccount, a.Password
+            SELECT contract.IDContratto, a.IDAccount, a.Password
             FROM dbo.TAttoriContratti contract WITH (UPDLOCK, HOLDLOCK)
-            INNER JOIN dbo.TAccount a WITH (UPDLOCK, HOLDLOCK)
+            LEFT JOIN dbo.TAccount a WITH (UPDLOCK, HOLDLOCK)
                 ON a.IDContratto = contract.IDContratto
             WHERE contract.IDPersona = @IDPersona
               AND contract.IDAttore = @IDAttore
@@ -318,7 +376,7 @@ async function SavePersonaAccount(value, body, idAttore) {
         let accountId;
         let savedPassword;
         let created = false;
-        if (accountResult.recordset.length === 1) {
+        if (accountResult.recordset.length === 1 && accountResult.recordset[0].IDAccount) {
             accountId = accountResult.recordset[0].IDAccount;
             savedPassword = accountResult.recordset[0].Password || '';
             const updateRequest = new sql.Request(transaction);
@@ -345,18 +403,32 @@ async function SavePersonaAccount(value, body, idAttore) {
         } else {
             created = true;
             const password = generateAccountPassword();
-            const contractRequest = new sql.Request(transaction);
-            contractRequest.input('IDAttore', sql.Int, actorId);
-            contractRequest.input('IDPersona', sql.Int, id);
-            contractRequest.input('Email', sql.VarChar(50), fields.email);
-            contractRequest.input('IsVisible', sql.Bit, fields.isVisible);
-            const contractResult = await contractRequest.query(`
-                INSERT INTO dbo.TAttoriContratti
-                    (IDAttore, IDPersona, Email, IsVisible, DataIstanza)
-                OUTPUT INSERTED.IDContratto
-                VALUES (@IDAttore, @IDPersona, @Email, @IsVisible, GETDATE())
-            `);
-            const contractId = contractResult.recordset[0].IDContratto;
+            let contractId;
+            if (accountResult.recordset.length === 1) {
+                contractId = accountResult.recordset[0].IDContratto;
+                const contractRequest = new sql.Request(transaction);
+                contractRequest.input('IDContratto', sql.Int, contractId);
+                contractRequest.input('Email', sql.VarChar(50), fields.email);
+                contractRequest.input('IsVisible', sql.Bit, fields.isVisible);
+                await contractRequest.query(`
+                    UPDATE dbo.TAttoriContratti
+                    SET Email = @Email, IsVisible = @IsVisible
+                    WHERE IDContratto = @IDContratto
+                `);
+            } else {
+                const contractRequest = new sql.Request(transaction);
+                contractRequest.input('IDAttore', sql.Int, actorId);
+                contractRequest.input('IDPersona', sql.Int, id);
+                contractRequest.input('Email', sql.VarChar(50), fields.email);
+                contractRequest.input('IsVisible', sql.Bit, fields.isVisible);
+                const contractResult = await contractRequest.query(`
+                    INSERT INTO dbo.TAttoriContratti
+                        (IDAttore, IDPersona, Email, IsVisible, DataIstanza)
+                    OUTPUT INSERTED.IDContratto
+                    VALUES (@IDAttore, @IDPersona, @Email, @IsVisible, GETDATE())
+                `);
+                contractId = contractResult.recordset[0].IDContratto;
+            }
 
             const insertRequest = new sql.Request(transaction);
             insertRequest.input('IDContratto', sql.Int, contractId);
@@ -412,22 +484,42 @@ async function SavePersonaAccount(value, body, idAttore) {
     }
 }
 
-async function CreatePersona(body, idIstanziatore) {
+async function CreatePersona(body, idIstanziatore, idAttore) {
     const fields = readPersonaFields(body);
     const creatorId = parseSessionAccountId(idIstanziatore);
+    const actorId = parseSessionActorId(idAttore);
     await sql.connect(connection);
-    const request = new sql.Request();
+    const transaction = new sql.Transaction();
+    await transaction.begin();
+    const request = new sql.Request(transaction);
     bindPersonaFields(request, fields, creatorId);
-    const result = await request.query(`
-        INSERT INTO dbo.TPersone
-            (Nome, Cognome, DataNascita, CodiceFiscale, Sesso,
-                IsPublic, DataIstanza, IDIstanziatore)
-        OUTPUT INSERTED.IDPersona
-        VALUES
-            (@Nome, @Cognome, @DataNascita, @CodiceFiscale, @Sesso,
-                @IsPublic, GETDATE(), @IDIstanziatore)
-    `);
-    return result.recordset[0].IDPersona;
+    request.input('IDAttore', sql.Int, actorId);
+    try {
+        const result = await request.query(`
+            SET XACT_ABORT ON;
+            DECLARE @NewPerson TABLE (IDPersona INT NOT NULL);
+
+            INSERT INTO dbo.TPersone
+                (Nome, Cognome, DataNascita, CodiceFiscale, Sesso,
+                    IsPublic, DataIstanza, IDIstanziatore)
+            OUTPUT INSERTED.IDPersona INTO @NewPerson
+            VALUES
+                (@Nome, @Cognome, @DataNascita, @CodiceFiscale, @Sesso,
+                    @IsPublic, GETDATE(), @IDIstanziatore);
+
+            INSERT INTO dbo.TAttoriContratti
+                (IDAttore, IDPersona, Email, IsVisible, DataIstanza)
+            SELECT @IDAttore, IDPersona, '', 1, GETDATE()
+            FROM @NewPerson;
+
+            SELECT IDPersona FROM @NewPerson;
+        `);
+        await transaction.commit();
+        return result.recordset[0].IDPersona;
+    } catch (error) {
+        await transaction.rollback();
+        throw error;
+    }
 }
 
 async function UpdatePersona(value, body) {

@@ -219,6 +219,7 @@ $(function () {
                 return;
             }
 
+            closeUsersContextMenu();
             $('.result-utenti-container').empty();
             $.get('/template/utenti/utenti-row.ejs?' + Date.now()).done(function (template) {
                 data.resultdata.forEach(function (row) {
@@ -239,6 +240,15 @@ $(function () {
                             return;
                         }
                         openUsersContextMenu($(this), contextMenu);
+                    });
+                    const roleMenu = rowElement.find('.users-role-menu');
+                    rowElement.find('.users-role-trigger').on('click', function (event) {
+                        event.stopPropagation();
+                        if (activeUsersMenu && activeUsersMenu.trigger[0] === this) {
+                            closeUsersContextMenu();
+                            return;
+                        }
+                        openUsersContextMenu($(this), roleMenu);
                     });
                     rowElement.find('.btn-user-edit').on('click', function () {
                         openEditor(row.IDPersona);

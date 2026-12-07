@@ -2,6 +2,7 @@ const express = require('express');
 const path = require('path');
 const response = require('../model/response');
 const crud = require('../crud/persone');
+const breadcrumb = require('../crud/breadcrumb');
 const sessionUtil = require('../utils/session');
 
 const gestioneUtenti = express.Router();
@@ -13,9 +14,23 @@ function sendError(res, error) {
     }));
 }
 
-function renderPage(req, res) {
-    if (sessionUtil.verifyUser(req, res)) {
-        res.render('gestione-utenti', { user: req.session.user });
+async function renderPage(req, res) {
+    if (!sessionUtil.verifyUser(req, res)) {
+        return;
+    }
+
+    try {
+        const info = await breadcrumb.getBreadcrumbInfo(
+            req.session.user.LanguageContext,
+            'Configuration/frmSystemUsers'
+        );
+        res.render('gestione-utenti', {
+            user: req.session.user,
+            processPath: info.processPath,
+            processName: info.processPath.split(' / ').pop()
+        });
+    } catch (error) {
+        res.status(500).send(error.message || 'Unable to load the Collaborators page.');
     }
 }
 
@@ -58,7 +73,7 @@ gestioneUtenti.get('/persone', async (req, res) => {
                 nome: req.query.nome,
                 cognome: req.query.cognome,
                 isPublic: req.query.isPublic
-            });
+            }, req.session.user.IdAttore, req.session.user.LanguageContext);
             res.status(200).json(new response('OK', data, null));
         } catch (error) {
             sendError(res, crud.mapDatabaseError(error));
@@ -118,7 +133,11 @@ gestioneUtenti.post('/persone', async (req, res) => {
             if (!await requirePermission(req, res, 'canInsert')) {
                 return;
             }
-            const id = await crud.CreatePersona(req.body, req.session.user.IdAccount);
+            const id = await crud.CreatePersona(
+                req.body,
+                req.session.user.IdAccount,
+                req.session.user.IdAttore
+            );
             res.status(200).json(new response('OK', { IDPersona: id }, null));
         } catch (error) {
             sendError(res, crud.mapDatabaseError(error));

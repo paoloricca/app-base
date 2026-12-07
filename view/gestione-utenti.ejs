@@ -1,13 +1,16 @@
 <%
 const translations = {
     IT: {
-        title: 'Gestione Utenti', filter: 'Filtro di ricerca', search: 'Cerca',
-        users: 'Utenti', showFilter: 'Visualizza filtro', hideFilter: 'Nascondi filtro',
+        filter: 'Filtro di ricerca', search: 'Cerca',
+        users: 'Collaboratori', showFilter: 'Visualizza filtro', hideFilter: 'Nascondi filtro',
+        initials: 'Iniziali',
+        role: 'Ruolo in azienda', noProfiles: 'Nessun profilo associato',
+        defaultBadge: 'default', pendingConfirmation: 'In attesa di conferma',
         nome: 'Nome', cognome: 'Cognome', public: 'Pubblico', all: 'Tutti',
-        yes: 'Sì', no: 'No', notSet: 'Non impostato', id: 'ID',
+        yes: 'Sì', no: 'No', notSet: 'Non impostato',
         birthDate: 'Data di nascita', fiscalCode: 'Codice fiscale', gender: 'Sesso',
         recordDate: 'Data Registrazione', actions: 'Azioni',
-        edit: 'Modifica', delete: 'Elimina', account: 'Account', newUser: 'Nuovo utente',
+        edit: 'Modifica', delete: 'Elimina', account: 'Account', newUser: 'Nuovo',
         editUser: 'Modifica utente', save: 'Salva', cancel: 'Annulla',
         deleteReferencedAccount: 'Impossibile eliminare l’utente: è associato a uno o più contratti. Puoi renderlo invisibile disattivando il selettore “Visibile” qui sopra e salvando.',
         email: 'E-mail',         password: 'Password', visible: 'Visibile',
@@ -34,13 +37,16 @@ const translations = {
         }
     },
     GB: {
-        title: 'User Management', filter: 'Search filter', search: 'Search',
-        users: 'Users', showFilter: 'Show filter', hideFilter: 'Hide filter',
+        filter: 'Search filter', search: 'Search',
+        users: 'Collaborators', showFilter: 'Show filter', hideFilter: 'Hide filter',
+        initials: 'Initials',
+        role: 'Company role', noProfiles: 'No associated profiles',
+        defaultBadge: 'default', pendingConfirmation: 'Awaiting confirmation',
         nome: 'First name', cognome: 'Surname', public: 'Public', all: 'All',
-        yes: 'Yes', no: 'No', notSet: 'Not set', id: 'ID',
+        yes: 'Yes', no: 'No', notSet: 'Not set',
         birthDate: 'Date of birth', fiscalCode: 'Tax code', gender: 'Gender',
         recordDate: 'Registration date', actions: 'Actions',
-        edit: 'Edit', delete: 'Delete', account: 'Account', newUser: 'New user',
+        edit: 'Edit', delete: 'Delete', account: 'Account', newUser: 'New',
         editUser: 'Edit user', save: 'Save', cancel: 'Cancel',
         deleteReferencedAccount: 'The user cannot be deleted because it is linked to one or more contracts. You can make the user invisible by turning off the “Visible” switch above and saving.',
         email: 'E-mail',         password: 'Password', visible: 'Visible',
@@ -67,13 +73,16 @@ const translations = {
         }
     },
     ES: {
-        title: 'Gestión de usuarios', filter: 'Filtro de búsqueda', search: 'Buscar',
-        users: 'Usuarios', showFilter: 'Mostrar filtro', hideFilter: 'Ocultar filtro',
+        filter: 'Filtro de búsqueda', search: 'Buscar',
+        users: 'Colaboradores', showFilter: 'Mostrar filtro', hideFilter: 'Ocultar filtro',
+        initials: 'Iniciales',
+        role: 'Rol en la empresa', noProfiles: 'No hay perfiles asociados',
+        defaultBadge: 'default', pendingConfirmation: 'Pendiente de confirmación',
         nome: 'Nombre', cognome: 'Apellido', public: 'Público', all: 'Todos',
-        yes: 'Sí', no: 'No', notSet: 'Sin establecer', id: 'ID',
+        yes: 'Sí', no: 'No', notSet: 'Sin establecer',
         birthDate: 'Fecha de nacimiento', fiscalCode: 'Código fiscal', gender: 'Sexo',
         recordDate: 'Fecha de registro', actions: 'Acciones',
-        edit: 'Editar', delete: 'Eliminar', account: 'Cuenta', newUser: 'Nuevo usuario',
+        edit: 'Editar', delete: 'Eliminar', account: 'Cuenta', newUser: 'Nuevo',
         editUser: 'Editar usuario', save: 'Guardar', cancel: 'Cancelar',
         deleteReferencedAccount: 'No se puede eliminar el usuario porque está asociado a uno o más contratos. Puede hacerlo invisible desactivando el selector «Visible» de arriba y guardando.',
         email: 'Correo electrónico', password: 'Contraseña', visible: 'Visible',
@@ -100,13 +109,16 @@ const translations = {
         }
     },
     CN: {
-        title: '用户管理', filter: '搜索筛选', search: '搜索',
-        users: '用户', showFilter: '显示筛选', hideFilter: '隐藏筛选',
+        filter: '搜索筛选', search: '搜索',
+        users: '协作者', showFilter: '显示筛选', hideFilter: '隐藏筛选',
+        initials: '姓名首字母',
+        role: '公司角色', noProfiles: '没有关联的用户配置',
+        defaultBadge: 'default', pendingConfirmation: '等待确认',
         nome: '名字', cognome: '姓氏', public: '公开', all: '全部',
-        yes: '是', no: '否', notSet: '未设置', id: 'ID',
+        yes: '是', no: '否', notSet: '未设置',
         birthDate: '出生日期', fiscalCode: '税号', gender: '性别',
         recordDate: '登记日期', actions: '操作',
-        edit: '编辑', delete: '删除', account: '账户', newUser: '新建用户',
+        edit: '编辑', delete: '删除', account: '账户', newUser: '新建',
         editUser: '编辑用户', save: '保存', cancel: '取消',
         deleteReferencedAccount: '无法删除此用户：该用户关联了一个或多个合同。您可以关闭上方的“可见”开关并保存，使用户不可见。',
         email: '电子邮件', password: '密码', visible: '可见',
@@ -139,7 +151,7 @@ labels.locale = { IT: 'it-IT', GB: 'en-GB', ES: 'es-ES', CN: 'zh-CN' }[user.Lang
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Web APP DC - <%= labels.title %></title>
+    <title>Web APP DC - <%= processName %></title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <%- include('partials/head'); %>
@@ -154,11 +166,24 @@ labels.locale = { IT: 'it-IT', GB: 'en-GB', ES: 'es-ES', CN: 'zh-CN' }[user.Lang
     <%- include('partials/header'); %>
     <input type="hidden" id="LanguageContext" value="<%= user.LanguageContext %>">
     <input type="hidden" id="labels" value="<%= JSON.stringify(labels) %>">
-    <div class="container-fluid p-0 px-4">
-        <h4 class="p-0">
-            <span class="bi bi-people-fill" style="font-size:2rem;"></span>&nbsp;
-            <b class="f-roboto b"><%= labels.title %></b>
-        </h4>
+    <div class="container-fluid p-0 px-4 forms-heading">
+        <span class="bi bi-compass dynamic-process-compass" aria-hidden="true"></span>
+        <div class="dynamic-process-path">
+            <% if (user.LanguageContext == 'IT') { %>Sei in:<% } %>
+            <% if (user.LanguageContext == 'GB') { %>You are in:<% } %>
+            <% if (user.LanguageContext == 'ES') { %>Estás en:<% } %>
+            <% if (user.LanguageContext == 'CN') { %>您位于：<% } %>
+            <strong>
+                <% processPath.split(' / ').forEach(function (processName, index, processNames) { %>
+                    <% if (index > 0) { %> / <% } %>
+                    <% if (index === processNames.length - 1) { %>
+                        <span class="dynamic-process-path-current"><%= processName %></span>
+                    <% } else { %>
+                        <span><%= processName %></span>
+                    <% } %>
+                <% }); %>
+            </strong>
+        </div>
     </div>
     <div class="container-fluid forms-layout">
         <div class="filtro-container forms-filter">
@@ -213,12 +238,10 @@ labels.locale = { IT: 'it-IT', GB: 'en-GB', ES: 'es-ES', CN: 'zh-CN' }[user.Lang
                             <table class="table table-hover table-xs users-table">
                                 <thead>
                                     <tr>
-                                        <th class="users-column-id"><%= labels.id %></th>
+                                        <th class="users-column-avatar" scope="col" aria-label="<%= labels.initials %>"></th>
                                         <th><%= labels.nome %></th>
                                         <th><%= labels.cognome %></th>
-                                        <th><%= labels.birthDate %></th>
-                                        <th class="users-column-detail"><%= labels.fiscalCode %></th>
-                                        <th class="users-column-detail"><%= labels.gender %></th>
+                                        <th><%= labels.role %></th>
                                         <th class="users-column-detail"><%= labels.public %></th>
                                         <th class="users-column-detail"><%= labels.recordDate %></th>
                                         <th class="users-actions"></th>
@@ -330,6 +353,37 @@ labels.locale = { IT: 'it-IT', GB: 'en-GB', ES: 'es-ES', CN: 'zh-CN' }[user.Lang
         .users-table {
             min-width: 1100px;
         }
+        .users-column-avatar {
+            width: 52px;
+            text-align: center;
+        }
+        .users-role-cell {
+            min-width: 220px;
+        }
+        .users-role-trigger {
+            display: flex;
+            width: 100%;
+            align-items: center;
+            justify-content: space-between;
+            gap: .5rem;
+            text-align: left;
+        }
+        .users-role-menu {
+            max-width: min(320px, 80vw);
+        }
+        .users-avatar {
+            display: inline-flex;
+            width: 36px;
+            height: 36px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #e8f0fe;
+            color: #1d4ed8;
+            font-size: .8rem;
+            font-weight: 600;
+            line-height: 1;
+        }
         .ui-datepicker {
             z-index: 2000 !important;
         }
@@ -365,7 +419,6 @@ labels.locale = { IT: 'it-IT', GB: 'en-GB', ES: 'es-ES', CN: 'zh-CN' }[user.Lang
             .users-table {
                 min-width: 0;
             }
-            .users-column-id,
             .users-column-detail {
                 display: none;
             }
