@@ -6,6 +6,12 @@ $(function () {
     const pageSize = 20;
     const pager = $('.utenti-pager');
     const editor = $('#container-user-edit');
+    const collaboratorInvite = $('#container-collaborator-invite').collaboratorInvite({
+        errors: labels.errors,
+        onSuccess: function () {
+            loadUsers(JSON.parse(pager.attr('data-options')).pageIndex);
+        }
+    });
     const deleteDialog = $('#container-confirm-delete-user').appendTo('body');
     const filterTooltipTriggers = $('.btn-filter-close, .btn-filter-open');
     let permissions = { canInsert: false, canEdit: false, canDelete: false, canAccount: false };
@@ -138,7 +144,7 @@ $(function () {
         $('.forms-layout').removeClass('filter-hidden');
     });
     $('.btn-user-new').on('click', function () {
-        openEditor(null);
+        collaboratorInvite.show();
     });
     $('#frm-user-edit').on('submit', function (event) {
         event.preventDefault();
@@ -421,7 +427,11 @@ $(function () {
             $('#user-account-password').val(account.exists ? account.password : '');
             $('#user-account-is-public').prop('checked', account.exists && account.isPublic);
             $('#user-account-is-visible').prop('checked', account.exists && account.isVisible);
-            $('#user-account-password-note').text(account.exists ? '' : labels.passwordGenerated);
+            $('#user-account-password-note').text(
+                account.exists
+                    ? (account.passwordIsHashed ? labels.passwordManaged : '')
+                    : labels.passwordGenerated
+            );
             $('#btn-user-account-save').prop('disabled', false);
             $('#container-user-account').modal('show');
         }).fail(function (xhr) {

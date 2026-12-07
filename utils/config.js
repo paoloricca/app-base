@@ -27,6 +27,7 @@ const config = {
     SecretKey: process.env.SESSION_SECRET || fileConfig.SecretKey,
     GmailUser: process.env.GMAIL_USER,
     GmailAppPassword: process.env.GMAIL_APP_PASSWORD,
+    AppBaseUrl: process.env.APP_BASE_URL,
     LanguageContext: process.env.LANGUAGE_CONTEXT || fileConfig.LanguageContext,
     OffsetRows: readNumber('OFFSET_ROWS', fileConfig.OffsetRows),
     NextRows: readNumber('NEXT_ROWS', fileConfig.NextRows),

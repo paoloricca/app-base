@@ -4,6 +4,7 @@ const translations = {
         filter: 'Filtro di ricerca', search: 'Cerca',
         users: 'Collaboratori', showFilter: 'Visualizza filtro', hideFilter: 'Nascondi filtro',
         initials: 'Iniziali',
+        collaborator: 'Collaboratore',
         role: 'Ruolo in azienda', noProfiles: 'Nessun profilo associato',
         defaultBadge: 'default', pendingConfirmation: 'In attesa di conferma',
         nome: 'Nome', cognome: 'Cognome', public: 'Pubblico', all: 'Tutti',
@@ -12,9 +13,15 @@ const translations = {
         recordDate: 'Data Registrazione', actions: 'Azioni',
         edit: 'Modifica', delete: 'Elimina', account: 'Account', newUser: 'Nuovo',
         editUser: 'Modifica utente', save: 'Salva', cancel: 'Annulla',
+        inviteTitle: 'Aggiungi un nuovo collaboratore', addCollaborator: 'Aggiungi',
+        inviteImageAlt: 'Illustrazione dell’invito a un collaboratore',
+        inviteLanguage: 'Lingua dell’invito', emailInvalid: 'Inserisci un indirizzo e-mail valido.',
+        languageInvalid: 'Seleziona una lingua per l’invito.',
+        inviteInfo: 'Aggiungi un collaboratore digitando il suo indirizzo e-mail, riceverà un messaggio di posta elettronica che lo informa sulla richiesta di collaborazione: il suo Account resterà temporaneamente disabilitato fino a quando non confermerà l’invito.',
         deleteReferencedAccount: 'Impossibile eliminare l’utente: è associato a uno o più contratti. Puoi renderlo invisibile disattivando il selettore “Visibile” qui sopra e salvando.',
         email: 'E-mail',         password: 'Password', visible: 'Visibile',
         passwordGenerated: 'La password verrà generata automaticamente al primo salvataggio.',
+        passwordManaged: 'La password è memorizzata in modo sicuro e non può essere visualizzata.',
         accountTitle: 'Account utente',
         required: 'Campo obbligatorio', invalidDate: 'Inserire una data valida nel formato gg/mm/aaaa.',
         allRecords: 'Tutti i record',
@@ -26,9 +33,14 @@ const translations = {
             INVALID_SESSION_PROFILE: 'Impossibile identificare il profilo autorizzativo dell’utente.',
             INVALID_SESSION_ACTOR: 'Impossibile identificare l’attore della sessione.',
             INVALID_EMAIL: 'Inserire un indirizzo e-mail valido (massimo 50 caratteri).',
+            INVALID_INVITATION_LANGUAGE: 'Selezionare una lingua valida per l’invito.',
+            INVITATION_NOT_CONFIGURED: 'L’invio degli inviti non è configurato. Contattare l’amministratore.',
+            INVITATION_CLEANUP_FAILED: 'Non è stato possibile completare l’invito né annullare la creazione dell’account. Contattare l’amministratore.',
+            INVALID_COLLABORATOR_NAME: 'Nome e cognome non possono superare 50 caratteri.',
+            INVITATION_FAILED: 'Non è stato possibile completare l’invito. Riprova più tardi.',
             USER_MANAGEMENT_PROCESS_NOT_FOUND: 'Processo Utenti di sistema non trovato.',
             MULTIPLE_PERSON_ACCOUNTS: 'L’utente è associato a più account.',
-            DUPLICATE_ACCOUNT_EMAIL: 'Esiste già un account con questo indirizzo e-mail.',
+            DUPLICATE_ACCOUNT_EMAIL: 'Esiste già un account con questo indirizzo e-mail per l’azienda.',
             PERSON_NOT_FOUND: 'Utente non trovato.',
             PERSON_REFERENCED: 'Impossibile eliminare l’utente: è associato a uno o più contratti.',
             DUPLICATE_PERSON: 'Esiste già un utente con questo ID persona.',
@@ -40,6 +52,7 @@ const translations = {
         filter: 'Search filter', search: 'Search',
         users: 'Collaborators', showFilter: 'Show filter', hideFilter: 'Hide filter',
         initials: 'Initials',
+        collaborator: 'Collaborator',
         role: 'Company role', noProfiles: 'No associated profiles',
         defaultBadge: 'default', pendingConfirmation: 'Awaiting confirmation',
         nome: 'First name', cognome: 'Surname', public: 'Public', all: 'All',
@@ -48,9 +61,15 @@ const translations = {
         recordDate: 'Registration date', actions: 'Actions',
         edit: 'Edit', delete: 'Delete', account: 'Account', newUser: 'New',
         editUser: 'Edit user', save: 'Save', cancel: 'Cancel',
+        inviteTitle: 'Add a new collaborator', addCollaborator: 'Add',
+        inviteImageAlt: 'Illustration of a collaborator invitation',
+        inviteLanguage: 'Invitation language', emailInvalid: 'Enter a valid e-mail address.',
+        languageInvalid: 'Select an invitation language.',
+        inviteInfo: 'Add a collaborator by entering their e-mail address. They will receive an e-mail informing them about the collaboration request; their account will remain temporarily disabled until they confirm the invitation.',
         deleteReferencedAccount: 'The user cannot be deleted because it is linked to one or more contracts. You can make the user invisible by turning off the “Visible” switch above and saving.',
         email: 'E-mail',         password: 'Password', visible: 'Visible',
         passwordGenerated: 'A password will be generated automatically when the account is first saved.',
+        passwordManaged: 'The password is stored securely and cannot be displayed.',
         accountTitle: 'User account',
         required: 'Required field', invalidDate: 'Enter a valid date in dd/mm/yyyy format.',
         allRecords: 'All records',
@@ -62,9 +81,14 @@ const translations = {
             INVALID_SESSION_PROFILE: 'The current user authorization profile could not be identified.',
             INVALID_SESSION_ACTOR: 'The current session actor could not be identified.',
             INVALID_EMAIL: 'Enter a valid e-mail address (up to 50 characters).',
+            INVALID_INVITATION_LANGUAGE: 'Select a valid invitation language.',
+            INVITATION_NOT_CONFIGURED: 'Invitation delivery is not configured. Contact your administrator.',
+            INVITATION_CLEANUP_FAILED: 'The invitation could not be completed or rolled back. Contact your administrator.',
+            INVALID_COLLABORATOR_NAME: 'First name and surname cannot exceed 50 characters.',
+            INVITATION_FAILED: 'The invitation could not be completed. Please try again later.',
             USER_MANAGEMENT_PROCESS_NOT_FOUND: 'The System Users process was not found.',
             MULTIPLE_PERSON_ACCOUNTS: 'This user is linked to multiple accounts.',
-            DUPLICATE_ACCOUNT_EMAIL: 'An account with this e-mail address already exists.',
+            DUPLICATE_ACCOUNT_EMAIL: 'An account with this e-mail address already exists for this organization.',
             PERSON_NOT_FOUND: 'User not found.',
             PERSON_REFERENCED: 'The user cannot be deleted because it is linked to one or more contracts.',
             DUPLICATE_PERSON: 'A user with this person ID already exists.',
@@ -76,6 +100,7 @@ const translations = {
         filter: 'Filtro de búsqueda', search: 'Buscar',
         users: 'Colaboradores', showFilter: 'Mostrar filtro', hideFilter: 'Ocultar filtro',
         initials: 'Iniciales',
+        collaborator: 'Colaborador',
         role: 'Rol en la empresa', noProfiles: 'No hay perfiles asociados',
         defaultBadge: 'default', pendingConfirmation: 'Pendiente de confirmación',
         nome: 'Nombre', cognome: 'Apellido', public: 'Público', all: 'Todos',
@@ -84,9 +109,15 @@ const translations = {
         recordDate: 'Fecha de registro', actions: 'Acciones',
         edit: 'Editar', delete: 'Eliminar', account: 'Cuenta', newUser: 'Nuevo',
         editUser: 'Editar usuario', save: 'Guardar', cancel: 'Cancelar',
+        inviteTitle: 'Añadir un nuevo colaborador', addCollaborator: 'Añadir',
+        inviteImageAlt: 'Ilustración de una invitación a un colaborador',
+        inviteLanguage: 'Idioma de la invitación', emailInvalid: 'Introduce una dirección de correo electrónico válida.',
+        languageInvalid: 'Selecciona un idioma para la invitación.',
+        inviteInfo: 'Añade un colaborador introduciendo su dirección de correo electrónico. Recibirá un mensaje que le informa de la solicitud de colaboración; su cuenta permanecerá temporalmente deshabilitada hasta que confirme la invitación.',
         deleteReferencedAccount: 'No se puede eliminar el usuario porque está asociado a uno o más contratos. Puede hacerlo invisible desactivando el selector «Visible» de arriba y guardando.',
         email: 'Correo electrónico', password: 'Contraseña', visible: 'Visible',
         passwordGenerated: 'La contraseña se generará automáticamente al guardar la cuenta por primera vez.',
+        passwordManaged: 'La contraseña se almacena de forma segura y no se puede mostrar.',
         accountTitle: 'Cuenta de usuario',
         required: 'Campo obligatorio', invalidDate: 'Introduzca una fecha válida con el formato dd/mm/aaaa.',
         allRecords: 'Todos los registros',
@@ -98,9 +129,14 @@ const translations = {
             INVALID_SESSION_PROFILE: 'No se pudo identificar el perfil de autorización del usuario.',
             INVALID_SESSION_ACTOR: 'No se pudo identificar al actor de la sesión.',
             INVALID_EMAIL: 'Introduzca un correo electrónico válido (máximo 50 caracteres).',
+            INVALID_INVITATION_LANGUAGE: 'Selecciona un idioma válido para la invitación.',
+            INVITATION_NOT_CONFIGURED: 'El envío de invitaciones no está configurado. Contacta con el administrador.',
+            INVITATION_CLEANUP_FAILED: 'No se pudo completar ni revertir la invitación. Contacta con el administrador.',
+            INVALID_COLLABORATOR_NAME: 'El nombre y los apellidos no pueden superar los 50 caracteres.',
+            INVITATION_FAILED: 'No se pudo completar la invitación. Inténtalo de nuevo más tarde.',
             USER_MANAGEMENT_PROCESS_NOT_FOUND: 'No se encontró el proceso Usuarios del sistema.',
             MULTIPLE_PERSON_ACCOUNTS: 'El usuario está asociado a varias cuentas.',
-            DUPLICATE_ACCOUNT_EMAIL: 'Ya existe una cuenta con este correo electrónico.',
+            DUPLICATE_ACCOUNT_EMAIL: 'Ya existe una cuenta con este correo electrónico en la empresa.',
             PERSON_NOT_FOUND: 'Usuario no encontrado.',
             PERSON_REFERENCED: 'No se puede eliminar el usuario porque está asociado a uno o más contratos.',
             DUPLICATE_PERSON: 'Ya existe un usuario con este ID de persona.',
@@ -112,6 +148,7 @@ const translations = {
         filter: '搜索筛选', search: '搜索',
         users: '协作者', showFilter: '显示筛选', hideFilter: '隐藏筛选',
         initials: '姓名首字母',
+        collaborator: '协作者',
         role: '公司角色', noProfiles: '没有关联的用户配置',
         defaultBadge: 'default', pendingConfirmation: '等待确认',
         nome: '名字', cognome: '姓氏', public: '公开', all: '全部',
@@ -120,9 +157,15 @@ const translations = {
         recordDate: '登记日期', actions: '操作',
         edit: '编辑', delete: '删除', account: '账户', newUser: '新建',
         editUser: '编辑用户', save: '保存', cancel: '取消',
+        inviteTitle: '添加新协作者', addCollaborator: '添加',
+        inviteImageAlt: '协作者邀请插图',
+        inviteLanguage: '邀请语言', emailInvalid: '请输入有效的电子邮件地址。',
+        languageInvalid: '请选择邀请语言。',
+        inviteInfo: '输入电子邮箱地址即可添加协作者。对方将收到协作邀请邮件；在确认邀请之前，其账户将暂时保持禁用状态。',
         deleteReferencedAccount: '无法删除此用户：该用户关联了一个或多个合同。您可以关闭上方的“可见”开关并保存，使用户不可见。',
         email: '电子邮件', password: '密码', visible: '可见',
         passwordGenerated: '首次保存账户时将自动生成密码。',
+        passwordManaged: '密码已安全存储，无法显示。',
         accountTitle: '用户账户',
         required: '必填项', invalidDate: '请输入有效日期，格式为 dd/mm/yyyy。',
         allRecords: '所有记录',
@@ -134,9 +177,14 @@ const translations = {
             INVALID_SESSION_PROFILE: '无法识别当前用户的授权配置。',
             INVALID_SESSION_ACTOR: '无法识别当前会话的参与者。',
             INVALID_EMAIL: '请输入有效的电子邮件地址（最多 50 个字符）。',
+            INVALID_INVITATION_LANGUAGE: '请选择有效的邀请语言。',
+            INVITATION_NOT_CONFIGURED: '邀请邮件发送功能尚未配置，请联系管理员。',
+            INVITATION_CLEANUP_FAILED: '无法完成或撤销邀请，请联系管理员。',
+            INVALID_COLLABORATOR_NAME: '名字和姓氏不能超过 50 个字符。',
+            INVITATION_FAILED: '无法完成邀请，请稍后重试。',
             USER_MANAGEMENT_PROCESS_NOT_FOUND: '未找到系统用户流程。',
             MULTIPLE_PERSON_ACCOUNTS: '该用户关联了多个账户。',
-            DUPLICATE_ACCOUNT_EMAIL: '此电子邮件地址已关联其他账户。',
+            DUPLICATE_ACCOUNT_EMAIL: '此公司已存在使用该电子邮件地址的账户。',
             PERSON_NOT_FOUND: '未找到用户。',
             PERSON_REFERENCED: '无法删除此用户：该用户关联了一个或多个合同。',
             DUPLICATE_PERSON: '此人员 ID 已存在用户。',
@@ -159,6 +207,7 @@ labels.locale = { IT: 'it-IT', GB: 'en-GB', ES: 'es-ES', CN: 'zh-CN' }[user.Lang
     <script type="text/javascript" src="/control-pager-script"></script>
     <script type="text/javascript" src="/control-confirm-delete-script"></script>
     <script type="text/javascript" src="/utility-script"></script>
+    <script type="text/javascript" src="/control-collaborator-invite-script"></script>
     <script type="text/javascript" src="/gestione-utenti-script"></script>
     <script type="text/javascript" src="/logout-script"></script>
 </head>
@@ -239,8 +288,7 @@ labels.locale = { IT: 'it-IT', GB: 'en-GB', ES: 'es-ES', CN: 'zh-CN' }[user.Lang
                                 <thead>
                                     <tr>
                                         <th class="users-column-avatar" scope="col" aria-label="<%= labels.initials %>"></th>
-                                        <th><%= labels.nome %></th>
-                                        <th><%= labels.cognome %></th>
+                                        <th><%= labels.collaborator %></th>
                                         <th><%= labels.role %></th>
                                         <th class="users-column-detail"><%= labels.public %></th>
                                         <th class="users-column-detail"><%= labels.recordDate %></th>
@@ -348,6 +396,7 @@ labels.locale = { IT: 'it-IT', GB: 'en-GB', ES: 'es-ES', CN: 'zh-CN' }[user.Lang
             </div>
         </div>
     </div>
+    <%- include(collaboratorInviteTemplate, { labels: labels }); %>
     <div id="container-confirm-delete-user"></div>
     <style>
         .users-table {

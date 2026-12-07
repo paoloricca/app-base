@@ -52,6 +52,7 @@ app.use('/', require('./route/account'));
 app.use('/', require('./route/forms/forms'));
 app.use('/', require('./route/dynamic-forms'));
 app.use('/', require('./route/gestione-utenti'));
+app.use('/', require('./route/collaborator-invitations'));
 app.use('/', require('./route/model'));
 app.use('/', require('./route/workflow'));
 app.use('/', require('./route/workflow-chat'));

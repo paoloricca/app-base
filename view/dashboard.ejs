@@ -13,8 +13,21 @@
 </head>
 <body>
     <%- include('partials/header'); %>
+    <% const dashboardCollaboratorWelcome = typeof collaboratorWelcome !== 'undefined' && collaboratorWelcome; %>
     <input type="hidden" id="LanguageContext" value="<%= user.LanguageContext %>">
     <main class="container-fluid p-3 dashboard-layout">
+        <% if (dashboardCollaboratorWelcome) { %>
+            <div class="alert alert-success alert-dismissible fade show" role="status">
+                <%= user.LanguageContext == 'IT'
+                    ? 'Account attivato con successo. Benvenuto in ' + dashboardCollaboratorWelcome.companyName + '!' + (dashboardCollaboratorWelcome.hasDefaultProfile ? '' : ' Il tuo account è attualmente in fase di configurazione ed è in attesa dell’assegnazione di un profilo valido, fra poco sarai operativo.')
+                    : user.LanguageContext == 'GB'
+                        ? 'Account activated successfully. Welcome to ' + dashboardCollaboratorWelcome.companyName + '!' + (dashboardCollaboratorWelcome.hasDefaultProfile ? '' : ' Your account is currently being configured and is waiting for a valid profile to be assigned; you will be up and running shortly.')
+                        : user.LanguageContext == 'ES'
+                            ? 'Cuenta activada correctamente. ¡Te damos la bienvenida a ' + dashboardCollaboratorWelcome.companyName + '!' + (dashboardCollaboratorWelcome.hasDefaultProfile ? '' : ' Tu cuenta está en proceso de configuración y espera la asignación de un perfil válido; pronto estará operativa.')
+                            : '账户已成功激活。欢迎加入 ' + dashboardCollaboratorWelcome.companyName + '！' + (dashboardCollaboratorWelcome.hasDefaultProfile ? '' : '您的账户正在配置中，等待分配有效的用户配置，很快即可开始使用。') %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        <% } %>
         <div class="alert alert-danger dashboard-error d-none" role="alert"></div>
         <section class="dashboard-process-page">
             <header class="dashboard-page-heading dashboard-process-heading d-none">

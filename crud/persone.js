@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const bcrypt = require('bcrypt');
 const sql = require('mssql/msnodesqlv8');
 const connection = require('../config.db');
 
@@ -181,8 +182,17 @@ async function GetPersone(options, idAttore, languageContext) {
             ${from}
         ) people;
 
-        SELECT DISTINCT p.IDPersona, p.Nome, p.Cognome, p.IsPublic, p.DataIstanza,
-            p.IDIstanziatore
+        SELECT DISTINCT p.IDPersona, p.Nome, p.Cognome,
+            (
+                SELECT TOP (1) account.Username
+                FROM dbo.TAttoriContratti personContract
+                INNER JOIN dbo.TAccount account
+                    ON account.IDContratto = personContract.IDContratto
+                WHERE personContract.IDPersona = p.IDPersona
+                    AND personContract.IDAttore = @IDAttore
+                ORDER BY account.IDAccount DESC
+            ) AS Email,
+            p.IsPublic, p.DataIstanza, p.IDIstanziatore
         ${from}
         ORDER BY p.IDPersona DESC
         OFFSET @OffsetRows ROWS FETCH NEXT @NextRows ROWS ONLY;
@@ -328,10 +338,13 @@ async function GetPersonaAccount(value, idAttore) {
         return { exists: false };
     }
     const account = result.recordset[0];
+    const passwordIsHashed = typeof account.Password === 'string'
+        && /^\$2[aby]\$\d\d\$/.test(account.Password);
     return {
         exists: true,
         email: account.Email,
-        password: account.Password || '',
+        password: passwordIsHashed ? '' : account.Password || '',
+        passwordIsHashed,
         isPublic: account.IsPublic === true,
         isVisible: account.IsVisible === true
     };
@@ -522,6 +535,415 @@ async function CreatePersona(body, idIstanziatore, idAttore) {
     }
 }
 
+async function CreateCollaboratorInvitation(body, sessionUser) {
+    const email = typeof body.Email === 'string' ? body.Email.trim().toLowerCase() : '';
+    const nome = typeof body.Nome === 'string' ? body.Nome.trim() : '';
+    const cognome = typeof body.Cognome === 'string' ? body.Cognome.trim() : '';
+    const profileGroupId = parseOptionalInvitationProfileId(body.IDGruppoOperativo);
+    const profileId = parseOptionalInvitationProfileId(body.IDProfiloUtente);
+    if ((profileGroupId === null) !== (profileId === null)) {
+        throw createError('INVALID_INVITATION_PROFILE');
+    }
+    const profileContext = profileGroupId === null
+        ? null
+        : { IDGruppoOperativo: profileGroupId, IDProfiloUtente: profileId };
+    const language = typeof body.InvitationLanguage === 'string'
+        ? body.InvitationLanguage
+        : sessionUser.LanguageContext;
+    if (!['IT', 'GB', 'ES', 'CN'].includes(language)) {
+        throw createError('INVALID_INVITATION_LANGUAGE');
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 50) {
+        throw createError('INVALID_EMAIL');
+    }
+    if (nome.length > 50 || cognome.length > 50) {
+        throw createError('INVALID_COLLABORATOR_NAME');
+    }
+
+    const creatorId = parseSessionAccountId(sessionUser.IdAccount);
+    const actorId = parseSessionActorId(sessionUser.IdAttore);
+    const temporaryPassword = crypto.randomBytes(48).toString('base64');
+    const temporaryPasswordHash = await bcrypt.hash(temporaryPassword, 12);
+    await sql.connect(connection);
+
+    const transaction = new sql.Transaction();
+    await transaction.begin();
+    try {
+        const request = new sql.Request(transaction);
+        request.input('IDAttore', sql.Int, actorId);
+        request.input('Email', sql.VarChar(50), email);
+        request.input('Nome', sql.VarChar(50), nome || null);
+        request.input('Cognome', sql.VarChar(50), cognome || null);
+        request.input('IDIstanziatore', sql.Int, creatorId);
+        request.input('TemporaryPasswordHash', sql.VarChar(255), temporaryPasswordHash);
+        const existing = await request.query(`
+            SET XACT_ABORT ON;
+            DECLARE @LockResult INT;
+            DECLARE @LockResource NVARCHAR(255);
+            SET @LockResource = N'COLLABORATOR_INVITE:'
+                + CONVERT(NVARCHAR(20), @IDAttore) + N':' + UPPER(@Email);
+            EXEC @LockResult = sys.sp_getapplock
+                @Resource = @LockResource,
+                @LockMode = 'Exclusive',
+                @LockOwner = 'Transaction',
+                @LockTimeout = 10000;
+            IF @LockResult < 0
+                THROW 51020, 'Could not acquire the collaborator invitation lock.', 1;
+
+            SELECT actor.Denominazione, contract.IDContratto, contract.IDPersona,
+                account.IDAccount, account.IsPublic, person.Nome, person.Cognome
+            FROM dbo.TAttori actor WITH (UPDLOCK, HOLDLOCK)
+            LEFT JOIN dbo.TAttoriContratti contract WITH (UPDLOCK, HOLDLOCK)
+                ON contract.IDAttore = actor.IDAttore
+                AND LOWER(LTRIM(RTRIM(contract.Email))) = @Email
+            LEFT JOIN dbo.TAccount account WITH (UPDLOCK, HOLDLOCK)
+                ON account.IDContratto = contract.IDContratto
+                AND LOWER(LTRIM(RTRIM(account.Username))) = @Email
+            LEFT JOIN dbo.TPersone person WITH (UPDLOCK, HOLDLOCK)
+                ON person.IDPersona = contract.IDPersona
+            WHERE actor.IDAttore = @IDAttore;
+        `);
+        if (!existing.recordset || existing.recordset.length !== 1) {
+            throw createError('INVALID_SESSION_ACTOR');
+        }
+        const existingInvitation = existing.recordset[0];
+        if (existingInvitation.IDAccount) {
+            if (existingInvitation.IsPublic === true || existingInvitation.IsPublic === 1) {
+                throw createError('DUPLICATE_ACCOUNT_EMAIL');
+            }
+            const updateRequest = new sql.Request(transaction);
+            updateRequest.input('IDPersona', sql.Int, existingInvitation.IDPersona);
+            updateRequest.input('IDAccount', sql.Int, existingInvitation.IDAccount);
+            updateRequest.input('Nome', sql.VarChar(50), nome);
+            updateRequest.input('Cognome', sql.VarChar(50), cognome);
+            updateRequest.input('PasswordHash', sql.VarChar(255), temporaryPasswordHash);
+            await updateRequest.query(`
+                UPDATE dbo.TPersone
+                SET Nome = CASE WHEN @Nome = '' THEN Nome ELSE @Nome END,
+                    Cognome = CASE WHEN @Cognome = '' THEN Cognome ELSE @Cognome END
+                WHERE IDPersona = @IDPersona AND IsPublic = 0;
+                IF @@ROWCOUNT <> 1
+                    THROW 51021, 'The pending collaborator person could not be updated.', 1;
+
+                UPDATE dbo.TAccount
+                SET Password = @PasswordHash
+                WHERE IDAccount = @IDAccount AND IsPublic = 0;
+                IF @@ROWCOUNT <> 1
+                    THROW 51021, 'The pending collaborator account could not be updated.', 1;
+            `);
+            await assignInvitedCollaboratorToProfile(
+                transaction,
+                actorId,
+                existingInvitation.IDAccount,
+                profileContext
+            );
+            await transaction.commit();
+            return {
+                IDAccount: existingInvitation.IDAccount,
+                IDPersona: existingInvitation.IDPersona,
+                IDContratto: existingInvitation.IDContratto,
+                IDAttore: actorId,
+                email,
+                name: nome || existingInvitation.Nome || '',
+                companyName: existingInvitation.Denominazione,
+                adminName: sessionUser.Nome || '',
+                adminSurname: sessionUser.Cognome || '',
+                adminEmail: sessionUser.Email,
+                language,
+                created: false
+            };
+        }
+        if (existingInvitation.IDContratto || existingInvitation.IDPersona) {
+            throw createError('DUPLICATE_ACCOUNT_EMAIL');
+        }
+
+        const personRequest = new sql.Request(transaction);
+        personRequest.input('Nome', sql.VarChar(50), nome);
+        personRequest.input('Cognome', sql.VarChar(50), cognome);
+        personRequest.input('IDIstanziatore', sql.Int, creatorId);
+        const personResult = await personRequest.query(`
+            INSERT INTO dbo.TPersone
+                (Nome, Cognome, IsPublic, DataIstanza, IDIstanziatore)
+            OUTPUT INSERTED.IDPersona
+            VALUES (@Nome, @Cognome, 0, GETDATE(), @IDIstanziatore)
+        `);
+        const personId = personResult.recordset[0].IDPersona;
+
+        const contractRequest = new sql.Request(transaction);
+        contractRequest.input('IDAttore', sql.Int, actorId);
+        contractRequest.input('IDPersona', sql.Int, personId);
+        contractRequest.input('Email', sql.VarChar(50), email);
+        const contractResult = await contractRequest.query(`
+            INSERT INTO dbo.TAttoriContratti
+                (IDAttore, IDPersona, Email, IsVisible, DataIstanza)
+            OUTPUT INSERTED.IDContratto
+            VALUES (@IDAttore, @IDPersona, @Email, 1, GETDATE())
+        `);
+        const contractId = contractResult.recordset[0].IDContratto;
+
+        const accountRequest = new sql.Request(transaction);
+        accountRequest.input('IDContratto', sql.Int, contractId);
+        accountRequest.input('Email', sql.VarChar(50), email);
+        accountRequest.input('PasswordHash', sql.VarChar(255), temporaryPasswordHash);
+        const accountResult = await accountRequest.query(`
+            INSERT INTO dbo.TAccount
+                (IDContratto, Username, Password, IsPublic, IsVisible, DataIstanza)
+            OUTPUT INSERTED.IDAccount
+            VALUES (@IDContratto, @Email, @PasswordHash, 0, 1, GETDATE())
+        `);
+        const accountId = accountResult.recordset[0].IDAccount;
+
+        await assignInvitedCollaboratorToProfile(
+            transaction,
+            actorId,
+            accountId,
+            profileContext
+        );
+        await transaction.commit();
+        return {
+            IDAccount: accountId,
+            IDPersona: personId,
+            IDContratto: contractId,
+            IDAttore: actorId,
+            email,
+            name: nome,
+            companyName: existingInvitation.Denominazione,
+            adminName: sessionUser.Nome || '',
+            adminSurname: sessionUser.Cognome || '',
+            adminEmail: sessionUser.Email,
+            language,
+            created: true
+        };
+    } catch (error) {
+        await transaction.rollback();
+        if (error.number === 2601 || error.number === 2627) {
+            throw createError('DUPLICATE_ACCOUNT_EMAIL');
+        }
+        throw error;
+    }
+}
+
+function parseOptionalInvitationProfileId(value) {
+    if (value === undefined || value === null || value === '') {
+        return null;
+    }
+    const parsed = Number(value);
+    if (!Number.isSafeInteger(parsed) || parsed < 1) {
+        throw createError('INVALID_INVITATION_PROFILE');
+    }
+    return parsed;
+}
+
+async function assignInvitedCollaboratorToProfile(
+    transaction,
+    actorId,
+    accountId,
+    profileContext
+) {
+    if (!profileContext) {
+        return;
+    }
+
+    const profileRequest = new sql.Request(transaction);
+    profileRequest.input('IDOwner', sql.Int, actorId);
+    profileRequest.input('IDGruppoOperativo', sql.Int, profileContext.IDGruppoOperativo);
+    profileRequest.input('IDProfiloUtente', sql.Int, profileContext.IDProfiloUtente);
+    const profileResult = await profileRequest.query(`
+        SELECT TOP (1) profile.IDProfiloUtente
+        FROM dbo.TProfiliUtente profile WITH (UPDLOCK, HOLDLOCK)
+        INNER JOIN dbo.TGruppiOperativi operatingGroup WITH (HOLDLOCK)
+            ON operatingGroup.IDOwner = profile.IDOwner
+            AND operatingGroup.IDGruppoOperativo = profile.IDGruppoOperativo
+        WHERE profile.IDOwner = @IDOwner
+          AND profile.IDGruppoOperativo = @IDGruppoOperativo
+          AND profile.IDProfiloUtente = @IDProfiloUtente
+          AND profile.IsVisible = 1
+          AND operatingGroup.IsVisible = 1
+    `);
+    if (!profileResult.recordset || profileResult.recordset.length !== 1) {
+        throw createError('INVALID_INVITATION_PROFILE');
+    }
+
+    const resourceRequest = new sql.Request(transaction);
+    resourceRequest.input('IDOwner', sql.Int, actorId);
+    resourceRequest.input('IDAccount', sql.Int, accountId);
+    resourceRequest.input('IDGruppoOperativo', sql.Int, profileContext.IDGruppoOperativo);
+    resourceRequest.input('IDProfiloUtente', sql.Int, profileContext.IDProfiloUtente);
+    await resourceRequest.query(`
+        UPDATE dbo.TProfiliUtenteRisorse
+        SET IsDefault = 0
+        WHERE IDOwner = @IDOwner AND IDAccount = @IDAccount;
+
+        IF EXISTS (
+            SELECT 1
+            FROM dbo.TProfiliUtenteRisorse
+            WHERE IDOwner = @IDOwner
+              AND IDGruppoOperativo = @IDGruppoOperativo
+              AND IDProfiloUtente = @IDProfiloUtente
+              AND IDAccount = @IDAccount
+        )
+        BEGIN
+            UPDATE dbo.TProfiliUtenteRisorse
+            SET IsDefault = 1
+            WHERE IDOwner = @IDOwner
+              AND IDGruppoOperativo = @IDGruppoOperativo
+              AND IDProfiloUtente = @IDProfiloUtente
+              AND IDAccount = @IDAccount;
+        END
+        ELSE
+        BEGIN
+            INSERT INTO dbo.TProfiliUtenteRisorse
+                (IDOwner, IDGruppoOperativo, IDProfiloUtente, IDAccount, IsDefault)
+            VALUES
+                (@IDOwner, @IDGruppoOperativo, @IDProfiloUtente, @IDAccount, 1);
+        END;
+    `);
+}
+
+async function DeletePendingCollaboratorInvitation(invitation) {
+    await sql.connect(connection);
+    const transaction = new sql.Transaction();
+    await transaction.begin();
+    try {
+        const request = new sql.Request(transaction);
+        request.input('IDAccount', sql.Int, invitation.IDAccount);
+        request.input('IDContratto', sql.Int, invitation.IDContratto);
+        request.input('IDPersona', sql.Int, invitation.IDPersona);
+        request.input('IDAttore', sql.Int, invitation.IDAttore);
+        const result = await request.query(`
+            DELETE FROM dbo.TProfiliUtenteRisorse
+            WHERE IDAccount = @IDAccount AND IDOwner = @IDAttore;
+
+            DELETE FROM dbo.TAccount
+            WHERE IDAccount = @IDAccount AND IsPublic = 0;
+            IF @@ROWCOUNT <> 1
+                THROW 51022, 'The pending collaborator account could not be removed.', 1;
+
+            DELETE FROM dbo.TAttoriContratti
+            WHERE IDContratto = @IDContratto
+              AND IDPersona = @IDPersona
+              AND IDAttore = @IDAttore;
+            IF @@ROWCOUNT <> 1
+                THROW 51022, 'The pending collaborator contract could not be removed.', 1;
+
+            DELETE FROM dbo.TPersone
+            WHERE IDPersona = @IDPersona
+              AND IsPublic = 0
+              AND NOT EXISTS (
+                    SELECT 1
+                    FROM dbo.TAttoriContratti
+                    WHERE IDPersona = @IDPersona
+              );
+            IF @@ROWCOUNT <> 1
+                THROW 51022, 'The pending collaborator person could not be removed.', 1;
+        `);
+        await transaction.commit();
+        return result.rowsAffected;
+    } catch (error) {
+        await transaction.rollback();
+        throw error;
+    }
+}
+
+async function ActivateCollaboratorInvitation(invitation, passwordHash) {
+    await sql.connect(connection);
+    const transaction = new sql.Transaction();
+    await transaction.begin();
+    try {
+        const accountRequest = new sql.Request(transaction);
+        accountRequest.input('IDAccount', sql.Int, invitation.IDAccount);
+        accountRequest.input('IDPersona', sql.Int, invitation.IDPersona);
+        accountRequest.input('IDContratto', sql.Int, invitation.IDContratto);
+        accountRequest.input('IDAttore', sql.Int, invitation.IDAttore);
+        const accountResult = await accountRequest.query(`
+            SELECT account.IDAccount, contract.IDAttore, contract.IDContratto,
+                contract.IDPersona, account.Username AS Email,
+                person.Nome, person.Cognome, actor.Denominazione AS CompanyName,
+                defaultProfile.IDProfiloUtente AS IDProfiloUtenteDefault,
+                defaultProfile.IDGruppoOperativo AS IDGruppoOperativoDefault,
+                defaultProfile.ProfileText_IT, defaultProfile.ProfileText_GB,
+                defaultProfile.GroupText_IT, defaultProfile.GroupText_GB
+            FROM dbo.TAccount account WITH (UPDLOCK, HOLDLOCK)
+            INNER JOIN dbo.TAttoriContratti contract WITH (UPDLOCK, HOLDLOCK)
+                ON contract.IDContratto = account.IDContratto
+            INNER JOIN dbo.TPersone person WITH (UPDLOCK, HOLDLOCK)
+                ON person.IDPersona = contract.IDPersona
+            INNER JOIN dbo.TAttori actor
+                ON actor.IDAttore = contract.IDAttore
+            OUTER APPLY (
+                SELECT TOP (1)
+                    resource.IDProfiloUtente,
+                    resource.IDGruppoOperativo,
+                    COALESCE(NULLIF(profile.Text_IT, N''), profile.Descrizione) AS ProfileText_IT,
+                    COALESCE(NULLIF(profile.Text_GB, N''), profile.Descrizione) AS ProfileText_GB,
+                    operatingGroup.Text_IT AS GroupText_IT,
+                    operatingGroup.Text_GB AS GroupText_GB
+                FROM dbo.TProfiliUtenteRisorse resource
+                INNER JOIN dbo.TProfiliUtente profile
+                    ON profile.IDOwner = resource.IDOwner
+                    AND profile.IDGruppoOperativo = resource.IDGruppoOperativo
+                    AND profile.IDProfiloUtente = resource.IDProfiloUtente
+                INNER JOIN dbo.TGruppiOperativi operatingGroup
+                    ON operatingGroup.IDOwner = resource.IDOwner
+                    AND operatingGroup.IDGruppoOperativo = resource.IDGruppoOperativo
+                WHERE resource.IDOwner = contract.IDAttore
+                  AND resource.IDAccount = account.IDAccount
+                  AND resource.IsDefault = 1
+                ORDER BY resource.IDGruppoOperativo, resource.IDProfiloUtente
+            ) defaultProfile
+            WHERE account.IDAccount = @IDAccount
+              AND contract.IDContratto = @IDContratto
+              AND contract.IDPersona = @IDPersona
+              AND contract.IDAttore = @IDAttore
+              AND account.IsPublic = 0
+              AND account.IsVisible = 1
+              AND contract.IsVisible = 1
+        `);
+        if (!accountResult.recordset || accountResult.recordset.length !== 1) {
+            throw createError('INVALID_INVITATION');
+        }
+        const user = accountResult.recordset[0];
+
+        const updateAccountRequest = new sql.Request(transaction);
+        updateAccountRequest.input('IDAccount', sql.Int, invitation.IDAccount);
+        updateAccountRequest.input('PasswordHash', sql.VarChar(255), passwordHash);
+        const accountUpdate = await updateAccountRequest.query(`
+            UPDATE dbo.TAccount
+            SET Password = @PasswordHash, IsPublic = 1
+            WHERE IDAccount = @IDAccount AND IsPublic = 0
+        `);
+        if (!accountUpdate.rowsAffected || accountUpdate.rowsAffected[0] !== 1) {
+            throw createError('INVALID_INVITATION');
+        }
+
+        const updatePersonRequest = new sql.Request(transaction);
+        updatePersonRequest.input('IDPersona', sql.Int, invitation.IDPersona);
+        const personUpdate = await updatePersonRequest.query(`
+            UPDATE dbo.TPersone
+            SET IsPublic = 1
+            WHERE IDPersona = @IDPersona
+        `);
+        if (!personUpdate.rowsAffected || personUpdate.rowsAffected[0] !== 1) {
+            throw createError('INVALID_INVITATION');
+        }
+
+        const logRequest = new sql.Request(transaction);
+        logRequest.input('IDAccount', sql.Int, invitation.IDAccount);
+        logRequest.input('Email', sql.NVarChar(200), user.Email);
+        logRequest.input('PasswordHash', sql.NVarChar(255), passwordHash);
+        await logRequest.query(`
+            INSERT INTO dbo.TAccountLog (IDAccount, Email, Password, DataRegistrazione)
+            VALUES (@IDAccount, @Email, @PasswordHash, CONVERT(date, GETDATE()))
+        `);
+
+        await transaction.commit();
+        return user;
+    } catch (error) {
+        await transaction.rollback();
+        throw error;
+    }
+}
+
 async function UpdatePersona(value, body) {
     const id = parseId(value);
     const fields = readPersonaFields(body);
@@ -577,6 +999,9 @@ module.exports = {
     GetPersonaAccount,
     SavePersonaAccount,
     CreatePersona,
+    CreateCollaboratorInvitation,
+    DeletePendingCollaboratorInvitation,
+    ActivateCollaboratorInvitation,
     UpdatePersona,
     DeletePersona,
     mapDatabaseError

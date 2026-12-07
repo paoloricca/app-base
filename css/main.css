@@ -864,7 +864,7 @@ li.submenu a[role="button"].show::after {
     line-height: 1.2;
     position: sticky;
     top: 0;
-    z-index: 2000;
+    z-index: 1030;
 }
 .app-header-navbar-content {
     line-height: inherit;

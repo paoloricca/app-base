@@ -34,9 +34,12 @@ dashboard.get('/dashboard', function (req, res) {
                 error: null
             });
         } else {
+            const collaboratorWelcome = req.session.collaboratorWelcome || null;
+            delete req.session.collaboratorWelcome;
             res.status(200).render('dashboard', {
                 user: req.session.user,
-                LanguageContext: req.session.user.LanguageContext
+                LanguageContext: req.session.user.LanguageContext,
+                collaboratorWelcome
             });
         }
     }

@@ -1,7 +1,15 @@
+<%
+const backToTeamsLabel = {
+    IT: 'Torna al team precedente',
+    GB: 'Back to the previous team',
+    ES: 'Volver al equipo anterior',
+    CN: '返回上一级团队'
+}[user.LanguageContext] || 'Back to the previous team';
+%>
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Web APP DC - Gruppi Operativi</title>
+    <title>Web APP DC - <%= processPath.split(' / ').pop() %></title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <%- include('partials/head'); %>
@@ -12,52 +20,71 @@
     <script type="text/javascript" src="/control-processi-azioni-script"></script>
     <script type="text/javascript" src="/control-pager-script"></script>
     <script type="text/javascript" src="/utility-script"></script>    
+    <script type="text/javascript" src="/control-collaborator-invite-script"></script>
     <script type="text/javascript" src="/gruppi-operativi-script"></script>
     <script type="text/javascript" src="/logout-script"></script>
 </head>
 <body>
     <input type="hidden" name="LanguageContext" id="LanguageContext" value="<%= user.LanguageContext %>" />
     <input type="hidden" name="IDOwner" id="IDOwner" value="<%= user.IdAttore %>" />
+    <input type="hidden" id="collaborator-invite-errors" value="<%= JSON.stringify(collaboratorInviteLabels.errors) %>" />
     <input type="hidden" name="OffsetRows" id="OffsetRows" value="0" />
     <%- include('partials/header'); %>
     <div class="container-fluid p-0 px-4">
-        <h4 class="p-0">
-            <span class="bi bi-people-fill" style="font-size:2rem;"></span>&nbsp;
-            <span class="f-roboto b">Gruppi Operativi</span>
-            <span class="badge" style="background-color:orange;"></span>
-        </h4>
-        <!-- BREADCRUMB -->
-        <div class="container-fluid p-3 px-0" style="border-bottom:1px solid #e1e1e1;">
-            <% if (root.length > 0) { %>
-                <div class="col-12 p-0">
-                    <a href="/gruppi-operativi" class="btn btn-light btn-md bi bi-arrow-90deg-left rounded-circle" style="margin-bottom:8px; margin-top:4px; width:34px; height:34px; padding-top:8px; padding-left:8px;"></a>
-                </div>
-            <% } %>
-            <div class="col-12 p-2 px-2">
-                <% if (root.length > 0) {
-                    root.forEach(function(item, index) { %>
-                        <% if (index >= 1) { %>
-                            <i class="bi bi-arrow-right-short" style="color:#337ab7;"></i>
+        <div class="forms-heading">
+            <span class="bi bi-compass dynamic-process-compass" aria-hidden="true"></span>
+            <div class="dynamic-process-path">
+                <% if (user.LanguageContext == 'IT') { %>Sei in:<% } %>
+                <% if (user.LanguageContext == 'GB') { %>You are in:<% } %>
+                <% if (user.LanguageContext == 'ES') { %>Estás en:<% } %>
+                <% if (user.LanguageContext == 'CN') { %>您位于：<% } %>
+                <strong>
+                    <% processPath.split(' / ').forEach(function(processName, index, processNames) { %>
+                        <% if (index > 0) { %> / <% } %>
+                        <% if (index === processNames.length - 1) { %>
+                            <a class="dynamic-process-path-current" href="/teams"><%= processName %></a>
+                        <% } else { %>
+                            <span><%= processName %></span>
                         <% } %>
-                        <a class="f-roboto gruppo-operativo-<%= item.IdGruppoOperativo %>" href="/gruppi-operativi/<%= item.IDGruppoOperativo %>"><%= item.Text_IT %></a>
-                    <% }); 
-                }
-                %>
+                    <% }); %>
+                    <% teamBreadcrumb.forEach(function(team) {
+                        var teamName = user.LanguageContext === 'GB'
+                            ? (team.Text_GB || team.Text_IT)
+                            : (team.Text_IT || team.Text_GB); %>
+                        / <a href="/teams/<%= team.IdGruppoOperativo %>" data-idgruppooperativo="<%= team.IdGruppoOperativo %>"><%= teamName %></a>
+                    <% }); %>
+                </strong>
             </div>
         </div>
+        <% if (IdGruppoOperativoParent) { %>
+            <div class="pt-2 pb-2">
+                <a href="<%= backTeamUrl %>" class="btn btn-sm btn-light"
+                    aria-label="<%= backToTeamsLabel %>" title="<%= backToTeamsLabel %>">
+                    <% if (user.LanguageContext == "IT") { %>
+                        Indietro
+                    <% } else if (LanguageContext == "GB") { %>
+                        Back
+                    <% } else if (user.LanguageContext == "ES") { %>
+                        Volver
+                    <% } else if (user.LanguageContext == "CN") { %>
+                        返回
+                    <% } %>
+                </a>
+            </div>
+        <% } %>
         <% if (data.length > 0) {
             data.forEach(function(item) { %>
             <div class="d-flex align-items-center p-2 px-4 pb-1 item-bg">
                 <!-- LIST ITEMS -->
                 <div class="flex-grow-1 p-1">
-                    <a class="f-roboto gruppo-operativo-<%= item.IdGruppoOperativo %>" href="/gruppi-operativi/<%= item.IdGruppoOperativo %>" data-idgruppooperativo="<%= item.IdGruppoOperativo %>">
+                    <a class="f-roboto gruppo-operativo-<%= item.IdGruppoOperativo %>" href="/teams/<%= item.IdGruppoOperativo %>" data-idgruppooperativo="<%= item.IdGruppoOperativo %>">
                         <%= item.Text_IT %>
                     </a>
                 </div>
                 <!-- RIGHT CONTEXT MENU -->
                 <div class="ms-auto text-end p-0">
                     <div class="btn-group">
-                        <button type="button" class="btn btn-light bi bi-three-dots-vertical groups-context-trigger"
+                        <button type="button" class="btn btn-light bi bi-three-dots-vertical groups-context-trigger rounded-circle"
                             data-bs-toggle="dropdown" aria-label="Azioni">
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end groups-context-menu app-context-menu">
@@ -112,8 +139,8 @@
         %>
     </div>
     <div class="container-fluid col-12 text-center">
-        <button type="button" class="btn btn-primary rounded-circle d-inline-flex align-items-center justify-content-center bi bi-plus-lg gruppi-operativi-new"
-            style="width:34px; height:34px; padding:0; margin:10px;">
+        <button type="button" class="btn btn-primary gruppi-operativi-new" style="margin:10px;">
+            <i class="bi bi-plus-lg"></i>&nbsp;Nuovo Team
         </button>
     </div>
     <form name="frmGruppiOperativi" class="was-validated" novalidate>
@@ -123,7 +150,7 @@
             <div class="modal-dialog modal-dialog-centered modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <i class="bi bi-people-fill" style="font-size:2rem; margin:8px;"></i><h4 class="modal-title"></h4>
+                        <i class="bi bi-gear-fill text-secondary" style="font-size:2rem; margin:8px;"></i><h4 class="modal-title text-primary f-roboto"></h4>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
@@ -151,13 +178,13 @@
                         </div>
                         <div class="mb-3">
                             <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" id="rbIsPublic" name="rbIsPublic">
+                                <input class="form-check-input" type="checkbox" id="rbIsPublic" name="rbIsPublic">&nbsp;
                                 <label class="form-check-label text-dark" for="rbIsPublic">Pubblico</label>
                             </div>
                         </div>
                         <div class="mb-3">
                             <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" id="rbIsVisible" name="rbIsVisible" >
+                                <input class="form-check-input" type="checkbox" id="rbIsVisible" name="rbIsVisible" >&nbsp;
                                 <label class="form-check-label text-dark" for="rbIsVisible">Visibile</label>
                             </div>
                         </div>
@@ -188,13 +215,11 @@
                     <div class="modal-body pt-0">
                         <div class="profili-utente-data-container">
                         </div>
-                        <div class="container-fluid col-12 text-center">
-                            <button type="button" class="btn btn-primary rounded-circle d-inline-flex align-items-center justify-content-center bi bi-plus-lg profili-utente-new"
-                                style="width:34px; height:34px; padding:0; margin:10px;">
-                            </button>
-                        </div>
                     </div>
                     <div class="modal-footer">
+                        <button type="button" class="btn btn-primary profili-utente-new">
+                            <i class="bi bi-plus-lg"></i>&nbsp;Nuovo
+                        </button>
                         <button type="button" class="btn btn-secondary btn-cancel-profilo-utente" data-bs-dismiss="modal">
                             Annulla
                         </button>
@@ -229,13 +254,13 @@
                         </div>
                         <div class="mb-3">
                             <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" id="ProfiloUtente-rbIsPublic" name="rbIsPublic">
+                                <input class="form-check-input" type="checkbox" id="ProfiloUtente-rbIsPublic" name="rbIsPublic">&nbsp;
                                 <label class="form-check-label text-dark" for="ProfiloUtente-rbIsPublic">Pubblico</label>
                             </div>
                         </div>
                         <div class="mb-3">
                             <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" id="ProfiloUtente-rbIsVisible" name="rbIsVisible">
+                                <input class="form-check-input" type="checkbox" id="ProfiloUtente-rbIsVisible" name="rbIsVisible">&nbsp;
                                 <label class="form-check-label text-dark" for="ProfiloUtente-rbIsVisible">Visibile</label>
                             </div>
                         </div>
@@ -257,7 +282,7 @@
                     <div class="modal-header">
                         <h5>
                             <span class="bi bi-person-plus text-secondary" style="font-size:2rem;"></span>&nbsp;
-                            <b class="text-secondary f-roboto"><span class="gruppo-operativo-profilo-utente-risorse text-primary"></b> / Utenti collegati</span>
+                            <b class="text-secondary f-roboto"><span class="gruppo-operativo-profilo-utente-risorse text-primary"></span> / Collaboratori</b>
                         </h5>
                         <button type="button" class="btn-close btn-close-profilo-utente-risorse" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
@@ -276,13 +301,11 @@
                         </div>
                         <div class="profilo-utente-risorse-pager flex-shrink-0">
                         </div>
-                        <div class="container-fluid text-center flex-shrink-0">
-                            <button type="button" class="btn btn-primary rounded-circle d-inline-flex align-items-center justify-content-center bi bi-plus-lg profilo-utente-risorse-new"
-                                style="width:34px; height:34px; padding:0; margin:10px;">
-                            </button>
-                        </div>
                     </div>
                     <div class="modal-footer">
+                        <button type="button" class="btn btn-primary profilo-utente-risorse-new">
+                            <i class="bi bi-plus-lg"></i>&nbsp;Aggiungi
+                        </button>
                         <button type="button" class="btn btn-secondary btn-close-profilo-utente-risorse" data-bs-dismiss="modal">
                             Annulla
                         </button>
@@ -297,7 +320,7 @@
                 <div class="modal-header">
                     <h5>
                         <span class="bi bi-person text-secondary" style="font-size:2rem;"></span>&nbsp;
-                        <b class="text-secondary f-roboto"><span class="gruppo-operativo-profilo-utente-risorse text-primary"></b> / Risorse umane</span>
+                        <b class="text-secondary f-roboto"><span class="gruppo-operativo-profilo-utente-risorse text-primary"></span> / Collaboratori</b>
                     </h5>
                     <button type="button" class="btn-close btn-close-utenti" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
@@ -306,6 +329,9 @@
                     </div>
                 </div>
                 <div class="modal-footer">
+                    <button type="button" class="btn btn-primary btn-new-collaborator">
+                        <i class="bi bi-plus-lg"></i>&nbsp;Nuovo
+                    </button>
                     <button type="button" class="btn btn-secondary btn-close-utenti" data-bs-dismiss="modal">
                         Annulla
                     </button>
@@ -426,6 +452,8 @@
             </div>
         </div>
     </div>
+
+    <%- include(collaboratorInviteTemplate, { labels: collaboratorInviteLabels, user: user }); %>
     <%- include('partials/system-message'); %>
 </body>
 </html>

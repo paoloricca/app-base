@@ -4,15 +4,37 @@
 
 The self-registration flow stages the bcrypt password hash and a one-time
 verification code in Redis for 15 minutes. Configure `GMAIL_USER` and
-`GMAIL_APP_PASSWORD` in `.env` with a Gmail account and an app password so the
-verification code can be sent. The code expires after 15 minutes and is locked
-after five incorrect attempts; new codes are rate-limited to one per minute.
+`GMAIL_APP_PASSWORD` in `.env` with a Gmail account and an app password so
+verification and collaboration invitation e-mails can be sent. Set
+`APP_BASE_URL` to the public HTTPS origin used in invitation links (HTTP is
+allowed only for localhost). Collaborator invitations expire after 48 hours.
+The registration code expires after 15 minutes and is locked after five
+incorrect attempts; new codes are rate-limited to one per minute.
+
+Before deploying collaborator activation, apply
+[collaborator-account-password-history.sql](sql/collaborator-account-password-history.sql)
+to ensure `dbo.TAccountLog.Email` and `dbo.TAccountLog.Password` can store the
+e-mail address and bcrypt password hash. The migration preserves each column's
+existing character type and nullability.
 
 Apply [self-onboarding.sql](sql/self-onboarding.sql) to the application
 database to install the final transactional onboarding procedure. The
 procedure stores the trial contract type on `TAttori.IDContrattoTipo`, allows
 the same e-mail to be used by different actors, and reuses the linked
-`IDPersona` when it finds an existing contract/account for that e-mail.
+`IDPersona` when it finds an existing contract/account for that e-mail. Reapply
+the script when deploying updates to the onboarding procedure. The normal login
+continues to require a default profile; invitation acceptance creates a
+temporary authenticated session for the welcome dashboard without assigning
+any profile or permissions.
+
+## Team route
+
+Before deploying the Team page at `/teams`, apply
+[rename-workgroups-to-teams.sql](sql/rename-workgroups-to-teams.sql). It updates
+the process URL and its localized descriptions in `TProcessi` and
+`TProcessiCulture`. Requests to the previous `/gruppi-operativi` page URLs
+redirect to `/teams`; the internal group-management API endpoints retain their
+existing paths.
 
 ## Campi calcolati
 

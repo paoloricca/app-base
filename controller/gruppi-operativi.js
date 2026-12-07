@@ -1,5 +1,25 @@
 
 $(function () {
+    let refreshProfileResourcesAfterInvitation = false;
+    const collaboratorInvite = $('#container-collaborator-invite').collaboratorInvite({
+        errors: JSON.parse($('#collaborator-invite-errors').val()),
+        onSuccess: function () {
+            refreshProfileResourcesAfterInvitation = true;
+        }
+    });
+
+    document.getElementById('profilo-utente-risorse-modal').addEventListener(
+        'shown.bs.modal',
+        function () {
+            if (!refreshProfileResourcesAfterInvitation) {
+                return;
+            }
+            refreshProfileResourcesAfterInvitation = false;
+            var pagerOptions = JSON.parse($('.profilo-utente-risorse-pager').attr('data-options'));
+            loadProfiliUtenteRisorse($('#ProfiloUtenteID').val(), pagerOptions.pageSize, 1);
+        }
+    );
+
     function openNestedModal(parentModalId, childModalId) {
         var parentModal = document.getElementById(parentModalId);
         var childModal = document.getElementById(childModalId);
@@ -20,6 +40,27 @@ $(function () {
         }
     }
 
+    function populateSupervisorOptions(resources, selectedAccount) {
+        var supervisorSelect = $('#supervisor').empty();
+        supervisorSelect.append($('<option selected value="">').html('&hellip;'));
+
+        $.each(resources, function (key, resource) {
+            var email = String(resource.Email || '').trim();
+            var nome = String(resource.Nome || '').trim();
+            var cognome = String(resource.Cognome || '').trim();
+            var nominativo = nome && cognome ? nome + ' ' + cognome : '';
+            var label = email
+                ? (nominativo ? email + ' (' + nominativo + ')' : email)
+                : (nominativo || String(resource.IDAccount));
+            var option = $('<option>').val(resource.IDAccount).text(label);
+
+            if (String(resource.IDAccount) === String(selectedAccount || '')) {
+                option.prop('selected', true);
+            }
+            supervisorSelect.append(option);
+        });
+    }
+
     DeleteGruppoOperativo = function (IdGruppoOperativo) {
         $.ajax({
             url: "/gruppo-operativo/" + IdGruppoOperativo,
@@ -31,7 +72,7 @@ $(function () {
                     response.error.sender
                 );
             } else if (response.status == "OK") {
-                document.location.href = '/gruppi-operativi/' + $('#idgruppooperativoparent').val();
+                document.location.href = '/teams/' + $('#idgruppooperativoparent').val();
             }
         }).fail(function (xhr, status, errorThrown) {
         }).always(function (xhr, status) {
@@ -388,7 +429,7 @@ $(function () {
                 }
                 else if (response.status == "OK") {
                     $('#gruppi-operativi-modal').modal('hide');
-                    document.location.href = '/gruppi-operativi/' + $('#idgruppooperativoparent').val();
+                    document.location.href = '/teams/' + $('#idgruppooperativoparent').val();
                 }
             })
         }        
@@ -476,6 +517,58 @@ $(function () {
         openNestedModal('profilo-utente-risorse-modal', 'utenti-modal');
 
     });
+    $('.btn-new-collaborator').click(function () {
+        var usersModalElement = document.getElementById('utenti-modal');
+        var profileResourcesModalElement = document.getElementById('profilo-utente-risorse-modal');
+        var groupId = $('#ProfiloUtenteIDGruppoOperativo').val();
+        var profileId = $('#ProfiloUtenteID').val();
+        var profileDescription = $('#profilo-utente-risorse-modal .gruppo-operativo-profilo-utente-risorse')
+            .text()
+            .trim();
+
+        if (!groupId || !profileId) {
+            ShowError('Selezionare un profilo utente valido.', 'GruppiOperativi');
+            return;
+        }
+
+        collaboratorInvite.prepare({
+            IDGruppoOperativo: groupId,
+            IDProfiloUtente: profileId,
+            subtitle: profileDescription
+        });
+
+        var invitationModalOpening = false;
+        profileResourcesModalElement.addEventListener('shown.bs.modal', function () {
+            invitationModalOpening = true;
+            profileResourcesModalElement.addEventListener('hidden.bs.modal', function () {
+                var inviteModalElement = document.getElementById('container-collaborator-invite');
+                inviteModalElement.addEventListener('hidden.bs.modal', function () {
+                    var showProfileResources = function () {
+                        if (!profileResourcesModalElement.classList.contains('show')) {
+                            bootstrap.Modal.getOrCreateInstance(profileResourcesModalElement).show();
+                        }
+                    };
+
+                    if (usersModalElement.classList.contains('show')) {
+                        usersModalElement.addEventListener('hidden.bs.modal', showProfileResources, { once: true });
+                        bootstrap.Modal.getOrCreateInstance(usersModalElement).hide();
+                    } else {
+                        showProfileResources();
+                    }
+                }, { once: true });
+                bootstrap.Modal.getOrCreateInstance(inviteModalElement).show();
+            }, { once: true });
+            bootstrap.Modal.getOrCreateInstance(profileResourcesModalElement).hide();
+        }, { once: true });
+
+        usersModalElement.addEventListener('hidden.bs.modal', function () {
+            if (!invitationModalOpening && !profileResourcesModalElement.classList.contains('show')) {
+                bootstrap.Modal.getOrCreateInstance(profileResourcesModalElement).show();
+            }
+        }, { once: true });
+
+        bootstrap.Modal.getOrCreateInstance(usersModalElement).hide();
+    });
     $('.profili-utente-new').click(function () {
         $('#ProfiloUtenteID').val('');
         $('#ProfiloUtente-Text-IT').val('');
@@ -497,14 +590,7 @@ $(function () {
                     response.error.sender
                 );
             } else if (response.status == "OK") {
-                $('#supervisor').empty();
-                $('#supervisor').append('<option selected value="">&hellip;</option>')
-                $.each(response.data, function (key, risorsa) {
-                    if (eval(risorsa.IDAccount) == eval(supervisor)) {
-                        var selected = " selected";
-                    }
-                    $('#supervisor').append('<option ' + selected + ' value="' + risorsa.IDAccount + '">' + risorsa.Nome + ' ' + risorsa.Cognome + '</option>')
-                });
+                populateSupervisorOptions(response.data, null);
                 $('#idgruppooperativo').val('');
                 $('#codice').val('');
                 $('#descrizione').val('');
@@ -513,8 +599,8 @@ $(function () {
                 $('#rbIsPublic').prop("checked", false);
                 $('#rbIsVisible').prop("checked", false);
 
+                $('#gruppi-operativi-modal .modal-title').html('<b>Nuovo Team</b>');
                 $('#gruppi-operativi-modal').modal('show');
-                $('#gruppi-operativi-modal .modal-title').html('<b>Nuovo</b>');
             }
         });
     });
@@ -561,14 +647,7 @@ $(function () {
                             response.error.sender
                         );
                     } else if (response.status == "OK") {
-                        $('#supervisor').empty();
-                        $('#supervisor').append('<option selected value="">&hellip;</option>')
-                        $.each(response.data, function (key, risorsa) {
-                            if (eval(risorsa.IDAccount) == eval(supervisor)) {
-                                var selected = " selected";
-                            }
-                            $('#supervisor').append('<option ' + selected + ' value="' + risorsa.IDAccount + '">' + risorsa.Nome + ' ' + risorsa.Cognome + '</option>')
-                        });
+                        populateSupervisorOptions(response.data, supervisor);
                     }
                 }).fail(function (xhr, status, errorThrown) {
                 }).always(function (xhr, status) {

@@ -288,11 +288,13 @@ function PostProfiliUtenteRisorseList(myRequest) {
     const sender = arguments.callee.name;
 
     var myIdAttore = myRequest.IdAttore;
-    var myIdAccount = myRequest.IdAccount;
     var myIdProfiloUtente = myRequest.IdProfiloUtente;
-    var myLanguageContext = myRequest.LanguageContext;
-    var myOffsetRows = myRequest.OffsetRows;
-    var myNextRows = myRequest.NextRows;
+    var pageIndex = Number(myRequest.OffsetRows);
+    var pageSize = Number(myRequest.NextRows);
+    if (!Number.isSafeInteger(pageIndex) || pageIndex < 1 ||
+        !Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > 100) {
+        return Promise.reject(new exception(sender, 'Invalid pagination parameters.', 'INVALID_INPUT', ''));
+    }
 
     const customPromise = new Promise((resolve, reject) => {
         try {
@@ -304,30 +306,53 @@ function PostProfiliUtenteRisorseList(myRequest) {
                 } else {
                     var request = new sql.Request();
 
+                    request.input('IdOwner', sql.Int, parseInt(myIdAttore));
                     request.input('IdProfiloUtente', sql.Int, parseInt(myIdProfiloUtente));
-                    request.input('OffsetRows', sql.Int, parseInt(myOffsetRows));
-                    request.input('NextRows', sql.Int, parseInt(myNextRows));
-                    request.output('Status', sql.NVarChar(500))
-
-                    request.execute("SP_PROFILI_UTENTE_RISORSE_LIST", function (err, response) {
+                    request.input('OffsetRows', sql.Int, (pageIndex - 1) * pageSize);
+                    request.input('NextRows', sql.Int, pageSize);
+                    request.query(`
+                            ;WITH ProfileResources AS (
+                                SELECT
+                                    account.IDAccount,
+                                    CASE
+                                        WHEN NULLIF(LTRIM(RTRIM(person.Nome)), '') IS NOT NULL
+                                         AND NULLIF(LTRIM(RTRIM(person.Cognome)), '') IS NOT NULL
+                                        THEN LTRIM(RTRIM(person.Nome)) + ' ' + LTRIM(RTRIM(person.Cognome))
+                                        ELSE account.Username
+                                    END AS Nominativo,
+                                    resource.IsDefault,
+                                    account.IsPublic,
+                                    ROW_NUMBER() OVER (
+                                        ORDER BY person.Nome, person.Cognome, account.Username, account.IDAccount
+                                    ) AS RowNumber,
+                                    COUNT(*) OVER() AS TotalRecord
+                                FROM dbo.TProfiliUtenteRisorse resource
+                                INNER JOIN dbo.TProfiliUtente profile
+                                    ON profile.IDOwner = resource.IDOwner
+                                    AND profile.IDGruppoOperativo = resource.IDGruppoOperativo
+                                    AND profile.IDProfiloUtente = resource.IDProfiloUtente
+                                INNER JOIN dbo.TAccount account
+                                    ON account.IDAccount = resource.IDAccount
+                                LEFT JOIN dbo.TAttoriContratti contract
+                                    ON contract.IDContratto = account.IDContratto
+                                    AND contract.IDAttore = resource.IDOwner
+                                LEFT JOIN dbo.TPersone person
+                                    ON person.IDPersona = contract.IDPersona
+                                WHERE resource.IDOwner = @IdOwner
+                                  AND resource.IDProfiloUtente = @IdProfiloUtente
+                            )
+                            SELECT IDAccount, Nominativo, IsDefault, IsPublic, TotalRecord
+                            FROM ProfileResources
+                            WHERE RowNumber > @OffsetRows
+                              AND RowNumber <= @OffsetRows + @NextRows
+                            ORDER BY RowNumber
+                    `, function (err, response) {
                         if (err) {
                             reject(
                                 new exception(sender, err.message, err.name, err.stack)
                             );
                         } else {
-                            if (JSON.parse(JSON.stringify(response.output)).Status == 'OK') {
-                                var myResponse = JSON.stringify(response);
-                                if (JSON.parse(myResponse).recordset.length > 0) {
-                                    var resultData = JSON.stringify(response.recordset);
-                                    resolve(resultData);
-                                } else {
-                                    resolve(JSON.stringify(""));
-                                }
-                            } else {
-                                reject(
-                                    new exception(sender, JSON.parse(JSON.stringify(response.output)).Status, null, null)
-                                );
-                            }
+                                resolve(JSON.stringify(response.recordset));
                         }
                     });
                 }
@@ -486,29 +511,59 @@ function DeleteProfiloUtenteRisorsa(myRequest) {
                         new exception(sender, err.message, err.name, err.stack))
                     );
                 } else {
-
-                    var request = new sql.Request();
-
-                    request.input('IdOwner', sql.Int, parseInt(myIdAttore));
-                    request.input('IdGruppoOperativo', sql.Int, parseInt(myIdGruppoOperativo));
-                    request.input('IdProfiloUtente', sql.Int, parseInt(myIdProfiloUtente));
-                    request.input('IdAccount', sql.Int, parseInt(myIdAccount));
-                    request.output('Status', sql.NVarChar(500))
-
-                    request.execute("SP_DELETE_PROFILO_UTENTE_RISORSA", function (err, response) {
-                        if (err) {
-                            reject(
-                                new exception(sender, err.message, err.name, err.stack)
-                            );
-                        } else {
-                            if (JSON.parse(JSON.stringify(response.output)).Status == 'OK') {
-                                resolve(JSON.stringify("OK"));
-                            } else {
-                                reject(
-                                    new exception(sender, JSON.parse(JSON.stringify(response.output)).Status, null, null)
-                                );
-                            }
+                    var pendingRequest = new sql.Request();
+                    pendingRequest.input('IdOwner', sql.Int, parseInt(myIdAttore));
+                    pendingRequest.input('IdGruppoOperativo', sql.Int, parseInt(myIdGruppoOperativo));
+                    pendingRequest.input('IdProfiloUtente', sql.Int, parseInt(myIdProfiloUtente));
+                    pendingRequest.input('IdAccount', sql.Int, parseInt(myIdAccount));
+                    pendingRequest.query(`
+                        SELECT account.IsPublic
+                        FROM dbo.TProfiliUtenteRisorse resource
+                        INNER JOIN dbo.TAccount account
+                            ON account.IDAccount = resource.IDAccount
+                        WHERE resource.IDOwner = @IdOwner
+                          AND resource.IDGruppoOperativo = @IdGruppoOperativo
+                          AND resource.IDProfiloUtente = @IdProfiloUtente
+                          AND resource.IDAccount = @IdAccount
+                    `, function (checkError, checkResponse) {
+                        if (checkError) {
+                            reject(new exception(sender, checkError.message, checkError.name, checkError.stack));
+                            return;
                         }
+                        if (checkResponse.recordset.length
+                            && !checkResponse.recordset[0].IsPublic) {
+                            reject(new exception(
+                                sender,
+                                'Il collaboratore può essere scollegato solo dopo aver confermato l’invito.',
+                                'PendingCollaboratorInvitation',
+                                ''
+                            ));
+                            return;
+                        }
+
+                        var request = new sql.Request();
+
+                        request.input('IdOwner', sql.Int, parseInt(myIdAttore));
+                        request.input('IdGruppoOperativo', sql.Int, parseInt(myIdGruppoOperativo));
+                        request.input('IdProfiloUtente', sql.Int, parseInt(myIdProfiloUtente));
+                        request.input('IdAccount', sql.Int, parseInt(myIdAccount));
+                        request.output('Status', sql.NVarChar(500))
+
+                        request.execute("SP_DELETE_PROFILO_UTENTE_RISORSA", function (err, response) {
+                            if (err) {
+                                reject(
+                                    new exception(sender, err.message, err.name, err.stack)
+                                );
+                            } else {
+                                if (JSON.parse(JSON.stringify(response.output)).Status == 'OK') {
+                                    resolve(JSON.stringify("OK"));
+                                } else {
+                                    reject(
+                                        new exception(sender, JSON.parse(JSON.stringify(response.output)).Status, null, null)
+                                    );
+                                }
+                            }
+                        });
                     });
                 }
             })

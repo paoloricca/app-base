@@ -1,20 +1,26 @@
+<%
+    const collaboratorName =
+        typeof row.Nome === 'string' && row.Nome.trim() &&
+        typeof row.Cognome === 'string' && row.Cognome.trim()
+            ? row.Nome.trim() + ' ' + row.Cognome.trim()
+            : row.Email || '';
+%>
 <tr>
     <td class="users-column-avatar">
         <span class="users-avatar" role="img"
-            aria-label="<%= [row.Nome, row.Cognome].filter(Boolean).join(' ') %>"><%=
+            aria-label="<%= collaboratorName %>"><%=
                 [row.Nome, row.Cognome].map(function (value) {
                     return typeof value === 'string' ? value.trim().charAt(0) : '';
                 }).join('').toLocaleUpperCase()
             %></span>
     </td>
-    <td><%= row.Nome || '' %></td>
-    <td><%= row.Cognome || '' %></td>
+    <td><%= collaboratorName %></td>
     <td class="users-role-cell">
         <% const profiles = Array.isArray(row.Profiles) ? row.Profiles : []; %>
         <% if (profiles.length) { %>
             <button type="button" class="btn border users-role-trigger"
                 aria-haspopup="true" aria-expanded="false"
-                aria-label="<%= labels.role %>: <%= [row.Nome, row.Cognome].filter(Boolean).join(' ') %>">
+                aria-label="<%= labels.role %>: <%= collaboratorName %>">
                 <span><%= profiles[0].Description || '' %></span>
                 <% if (profiles[0].IsDefault) { %>
                     <span class="badge bg-secondary ms-auto me-2"><%= labels.defaultBadge %></span>

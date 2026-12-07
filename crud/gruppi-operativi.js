@@ -292,6 +292,70 @@ function GetGruppoOperativo(myRequest) {
     });
     return customPromise
 }
+function GetTeamBreadcrumb(myRequest) {
+
+    const sender = arguments.callee.name;
+
+    return new Promise((resolve, reject) => {
+        try {
+            sql.connect(connection, function (err, pool) {
+                if (err) {
+                    reject(JSON.stringify(
+                        new exception(sender, err.message, err.name, err.stack))
+                    );
+                    return;
+                }
+
+                var request = new sql.Request(pool);
+                request.input('IdOwner', sql.Int, myRequest.IdAttore);
+                request.input('IdGruppoOperativo', sql.Int, myRequest.IdGruppoOperativo);
+                request.query(`
+                    ;WITH TeamAncestors AS (
+                        SELECT
+                            GO.IdGruppoOperativo,
+                            GO.IdGruppoOperativoParent,
+                            GO.Text_IT,
+                            GO.Text_GB,
+                            0 AS Depth
+                        FROM dbo.TGruppiOperativi GO
+                        WHERE GO.IdOwner = @IdOwner
+                            AND GO.IdGruppoOperativo = @IdGruppoOperativo
+
+                        UNION ALL
+
+                        SELECT
+                            Parent.IdGruppoOperativo,
+                            Parent.IdGruppoOperativoParent,
+                            Parent.Text_IT,
+                            Parent.Text_GB,
+                            Child.Depth + 1
+                        FROM dbo.TGruppiOperativi Parent
+                        INNER JOIN TeamAncestors Child
+                            ON Parent.IdGruppoOperativo = Child.IdGruppoOperativoParent
+                        WHERE Parent.IdOwner = @IdOwner
+                    )
+                    SELECT IdGruppoOperativo, IdGruppoOperativoParent, Text_IT, Text_GB
+                    FROM TeamAncestors
+                    ORDER BY Depth DESC
+                    OPTION (MAXRECURSION 100)
+                `, function (queryError, response) {
+                    if (queryError) {
+                        reject(JSON.stringify(
+                            new exception(sender, queryError.message, queryError.name, queryError.stack))
+                        );
+                        return;
+                    }
+
+                    resolve(JSON.stringify(response.recordset));
+                });
+            });
+        } catch (error) {
+            reject(JSON.stringify(
+                new exception(sender, error.message, error.name, error.stack))
+            );
+        }
+    });
+}
 function GetGruppiOperativi(myRequest) {
 
     const sender = arguments.callee.name;
@@ -468,6 +532,7 @@ function GetGruppiOperativiRoot(myRequest) {
 
 module.exports = {
     GetGruppoOperativo,
+    GetTeamBreadcrumb,
     GetGruppiOperativi,
     GetGruppiOperativiList,
     GetGruppiOperativiRoot,

@@ -1,4 +1,5 @@
 <div class="row g-0 align-items-center p-2 px-2 item-bg">
+    <% const accountIsPublic = utente.IsPublic === true || utente.IsPublic === 1; %>
     <div class="col-7 p-0">
         <span class="c-base f-roboto utente-<%= utente.IDAccount %>" data-idaccount="<%= utente.IDAccount %>">
             <%= utente.Nominativo %>
@@ -15,9 +16,10 @@
             <a href="#" class="btn btn-outline-secondary btn-sm btn-select-<%= utente.IDAccount %>">Collega</a>
         </div>
         <div class="utenti">
-            <a href="#" style="display:none;" 
-            data-args="<%= utente.IDAccount %>"
-            class="btn btn-outline-secondary btn-sm btn-unselect-<%= utente.IDAccount %>">Scollega</a>
+            <button type="button" style="display:none;"
+                data-args="<%= utente.IDAccount %>"
+                class="btn btn-outline-secondary btn-sm btn-unselect-<%= utente.IDAccount %>"
+                <% if (!accountIsPublic) { %>disabled aria-disabled="true" title="Disponibile dopo la conferma dell’invito"<% } %>>Scollega</button>
         </div>
     </div>
 </div>

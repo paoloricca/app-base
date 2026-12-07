@@ -1,0 +1,163 @@
+<%
+const copy = {
+    IT: {
+        pageTitle: 'Imposta la tua nuova password',
+        welcome: (company) => `${company} ti dà il benvenuto!`,
+        intro: 'Il tuo invito è pronto. Imposta una nuova password personale per attivare il tuo account e accedere.',
+        email: 'Indirizzo e-mail',
+        password: 'Nuova password',
+        confirmation: 'Conferma nuova password',
+        length: 'Almeno 10 caratteri',
+        case: 'Una lettera maiuscola e una minuscola',
+        numberSymbol: 'Un numero o un simbolo speciale (@#$%)',
+        save: 'Salva e accedi',
+        invalidTitle: 'Invito non disponibile',
+        invalidBody: 'Questo invito non è valido, è scaduto o è già stato utilizzato.',
+        passwordPolicyError: 'La password non soddisfa i requisiti.',
+        confirmationError: 'Le password non coincidono.',
+        login: 'Vai al login'
+    },
+    GB: {
+        pageTitle: 'Set your new password',
+        welcome: (company) => `Welcome to ${company}!`,
+        intro: 'Your invitation is ready. Set a new personal password to activate your account and sign in.',
+        email: 'E-mail address',
+        password: 'New password',
+        confirmation: 'Confirm new password',
+        length: 'At least 10 characters',
+        case: 'An uppercase and a lowercase letter',
+        numberSymbol: 'A number or a special symbol (@#$%)',
+        save: 'Save and sign in',
+        invalidTitle: 'Invitation unavailable',
+        invalidBody: 'This invitation is invalid, has expired, or has already been used.',
+        passwordPolicyError: 'The password does not meet the requirements.',
+        confirmationError: 'The passwords do not match.',
+        login: 'Go to sign in'
+    },
+    ES: {
+        pageTitle: 'Establece tu nueva contraseña',
+        welcome: (company) => `¡${company} te da la bienvenida!`,
+        intro: 'Tu invitación está lista. Establece una nueva contraseña personal para activar tu cuenta e iniciar sesión.',
+        email: 'Dirección de correo electrónico',
+        password: 'Nueva contraseña',
+        confirmation: 'Confirma la nueva contraseña',
+        length: 'Al menos 10 caracteres',
+        case: 'Una letra mayúscula y una minúscula',
+        numberSymbol: 'Un número o un símbolo especial (@#$%)',
+        save: 'Guardar e iniciar sesión',
+        invalidTitle: 'Invitación no disponible',
+        invalidBody: 'Esta invitación no es válida, ha caducado o ya se ha utilizado.',
+        passwordPolicyError: 'La contraseña no cumple los requisitos.',
+        confirmationError: 'Las contraseñas no coinciden.',
+        login: 'Ir al inicio de sesión'
+    },
+    CN: {
+        pageTitle: '设置新密码',
+        welcome: (company) => `欢迎加入 ${company}！`,
+        intro: '您的邀请已准备就绪。请设置个人密码以激活账户并登录。',
+        email: '电子邮箱',
+        password: '新密码',
+        confirmation: '确认新密码',
+        length: '至少 10 个字符',
+        case: '包含一个大写字母和一个小写字母',
+        numberSymbol: '包含数字或特殊符号 (@#$%)',
+        save: '保存并登录',
+        invalidTitle: '邀请不可用',
+        invalidBody: '此邀请无效、已过期或已使用。',
+        passwordPolicyError: '密码不符合要求。',
+        confirmationError: '两次输入的密码不一致。',
+        login: '前往登录'
+    }
+};
+const activeLanguage = copy[language] ? language : 'IT';
+const text = copy[activeLanguage];
+const companyName = invitation && invitation.companyName ? invitation.companyName : '';
+%>
+<!DOCTYPE html>
+<html lang="<%= activeLanguage %>">
+<head>
+    <title><%= text.pageTitle %></title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <%- include('partials/head'); %>
+    <script type="text/javascript" src="/collaborator-invitation-script" defer></script>
+    <style>
+        .invitation-password-card {
+            width: min(100%, 520px);
+        }
+        .invitation-password-input {
+            padding-right: 2.75rem;
+        }
+        .invitation-password-toggle {
+            position: absolute;
+            top: 50%;
+            right: .85rem;
+            transform: translateY(-50%);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <main class="min-vh-100 d-flex justify-content-center align-items-center p-3">
+        <section class="card invitation-password-card border shadow-sm">
+            <div class="card-body p-4 p-md-5">
+                <% if (invitation) { %>
+                    <h1 class="h3 text-center mb-2"><%= text.welcome(companyName) %></h1>
+                    <p class="text-secondary text-center mb-4"><%= text.intro %></p>
+                    <% if (error) { %>
+                        <div class="alert alert-danger" role="alert"><%= error %></div>
+                    <% } %>
+                    <form id="frm-invitation-password" method="post" novalidate
+                        data-password-policy-error="<%= text.passwordPolicyError %>"
+                        data-password-confirmation-error="<%= text.confirmationError %>">
+                        <div class="mb-3">
+                            <label class="form-label" for="InvitationEmail"><%= text.email %></label>
+                            <input class="form-control" id="InvitationEmail" type="email"
+                                value="<%= invitation.email %>" readonly autocomplete="username">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="NewPassword"><%= text.password %></label>
+                            <div class="position-relative">
+                                <input class="form-control invitation-password-input" id="NewPassword"
+                                    name="NewPassword" type="password" autocomplete="new-password"
+                                    required aria-describedby="invitation-password-requirements">
+                                <i class="bi bi-eye-slash invitation-password-toggle toggle-password-visibility"
+                                    role="button" aria-label="<%= text.password %>"></i>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="ConfirmPassword"><%= text.confirmation %></label>
+                            <div class="position-relative">
+                                <input class="form-control invitation-password-input" id="ConfirmPassword"
+                                    name="ConfirmPassword" type="password" autocomplete="new-password" required>
+                                <i class="bi bi-eye-slash invitation-password-toggle toggle-password-visibility"
+                                    role="button" aria-label="<%= text.confirmation %>"></i>
+                            </div>
+                        </div>
+                        <ul class="list-unstyled small mb-4" id="invitation-password-requirements">
+                            <li id="password-requirement-length" class="text-secondary">
+                                <i class="bi bi-circle-fill me-1" aria-hidden="true"></i><%= text.length %>
+                            </li>
+                            <li id="password-requirement-case" class="text-secondary">
+                                <i class="bi bi-circle-fill me-1" aria-hidden="true"></i><%= text.case %>
+                            </li>
+                            <li id="password-requirement-number-symbol" class="text-secondary">
+                                <i class="bi bi-circle-fill me-1" aria-hidden="true"></i><%= text.numberSymbol %>
+                            </li>
+                        </ul>
+                        <button class="btn btn-primary w-100" type="submit"><%= text.save %></button>
+                    </form>
+                <% } else { %>
+                    <div class="text-center">
+                        <i class="bi bi-exclamation-circle text-warning fs-1" aria-hidden="true"></i>
+                        <h1 class="h3 mt-2"><%= text.invalidTitle %></h1>
+                        <p class="text-secondary"><%= error || text.invalidBody %></p>
+                        <a class="btn btn-outline-primary" href="/login/<%= activeLanguage %>"><%= text.login %></a>
+                    </div>
+                <% } %>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<div class="modal" id="container-collaborator-invite" tabindex="-1"
+    data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <form id="frm-collaborator-invite" class="was-validated" novalidate>
+                <div class="modal-header">
+                    <div class="me-auto">
+                        <h4 class="modal-title f-roboto b"><%= labels.inviteTitle %></h4>
+                        <div class="text-secondary fs-5 d-none" id="collaborator-invite-subtitle"></div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                        aria-label="<%= labels.cancel %>"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="IDGruppoOperativo">
+                    <input type="hidden" name="IDProfiloUtente">
+                    <div class="alert alert-danger d-none" id="collaborator-invite-error"
+                        role="alert" aria-live="assertive"></div>
+                    <div class="row align-items-center">
+                        <div class="col-lg-6">
+                            <div class="mb-3">
+                                <label class="form-label" for="collaborator-invite-email">
+                                    <%= labels.email %>
+                                </label>
+                                <input class="form-control" id="collaborator-invite-email"
+                                    name="Email" type="email" maxlength="50" autocomplete="email" required>
+                                <div class="invalid-feedback"><%= labels.emailInvalid %></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="collaborator-invite-nome">
+                                    <%= labels.nome %>
+                                </label>
+                                <input class="form-control" id="collaborator-invite-nome"
+                                    name="Nome" maxlength="50" autocomplete="given-name">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="collaborator-invite-cognome">
+                                    <%= labels.cognome %>
+                                </label>
+                                <input class="form-control" id="collaborator-invite-cognome"
+                                    name="Cognome" maxlength="50" autocomplete="family-name">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="collaborator-invite-language">
+                                    <%= labels.inviteLanguage %>
+                                </label>
+                                <select class="form-select" id="collaborator-invite-language"
+                                    name="InvitationLanguage" required>
+                                    <option value="IT" <%= user.LanguageContext === 'IT' ? 'selected' : '' %>>Italiano</option>
+                                    <option value="GB" <%= user.LanguageContext === 'GB' ? 'selected' : '' %>>English</option>
+                                    <option value="ES" <%= user.LanguageContext === 'ES' ? 'selected' : '' %>>Español</option>
+                                    <option value="CN" <%= user.LanguageContext === 'CN' ? 'selected' : '' %>>中文</option>
+                                </select>
+                                <div class="invalid-feedback"><%= labels.languageInvalid %></div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6 text-center mt-4 mt-lg-0">
+                            <img class="img-fluid collaborator-invite-image"
+                                src="/images/invite-user.png" alt="<%= labels.inviteImageAlt %>">
+                        </div>
+                    </div>
+                    <div class="alert alert-info mt-3 mb-0" role="note">
+                        <%= labels.inviteInfo %>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <%= labels.cancel %>
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="btn-collaborator-invite">
+                        <%= labels.addCollaborator %>
+                        <span class="spinner-border spinner-border-sm ms-2 d-none"
+                            id="collaborator-invite-loader" role="status" aria-hidden="true"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<style>
+    .collaborator-invite-image {
+        max-height: 340px;
+        object-fit: contain;
+    }
+</style>
