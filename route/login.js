@@ -313,6 +313,7 @@ login.post('/register/verify', async (req, res) => {
             Nome: result.Nome,
             Cognome: result.Cognome,
             Email: result.Email,
+            CompanyName: staged.Denominazione,
             ActivePassword: 1,
             IsPublic: result.IsPublicAccount,
             IsVisible: result.IsVisible,

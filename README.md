@@ -27,6 +27,13 @@ continues to require a default profile; invitation acceptance creates a
 temporary authenticated session for the welcome dashboard without assigning
 any profile or permissions.
 
+## Account collegati
+
+Prima di distribuire il collegamento e lo switch degli account, applicare
+[linked-account-default.sql](sql/linked-account-default.sql) al database
+applicativo. Aggiunge `dbo.TAttoriContratti.IsDefault`, usato per memorizzare
+l'azienda predefinita tra quelle collegate.
+
 ## Team route
 
 Before deploying the Team page at `/teams`, apply

@@ -31,10 +31,30 @@ function buildUser(resultData, languageContext) {
         ActivePassword: resultData.ActivePassword,
         IsPublic: resultData.IsPublicAccount,
         IsVisible: resultData.IsVisible,
+        CompanyName: resultData.CompanyName || '',
         LanguageContext: activeLanguage,
         OffsetRows: config.OffsetRows,
         NextRows: config.NextRows
     };
+}
+
+async function addCompanyName(user) {
+    const request = new sql.Request();
+    request.input('IDAccount', sql.Int, user.IdAccount);
+    const result = await request.query(`
+        SELECT actor.Denominazione AS CompanyName
+        FROM dbo.TAccount account
+        INNER JOIN dbo.TAttoriContratti contract
+            ON contract.IDContratto = account.IDContratto
+        INNER JOIN dbo.TAttori actor
+            ON actor.IDAttore = contract.IDAttore
+        WHERE account.IDAccount = @IDAccount
+    `);
+    if (!result.recordset || result.recordset.length !== 1) {
+        throw new Error('The account company could not be resolved.');
+    }
+    user.CompanyName = result.recordset[0].CompanyName || '';
+    return user;
 }
 
 async function matchStoredAccounts(accounts, password) {
@@ -118,7 +138,7 @@ async function login(myRequest) {
             userId,
             password
         );
-        return JSON.stringify(user);
+        return JSON.stringify(await addCompanyName(user));
     } catch (error) {
         if (typeof error === 'string') {
             throw error;
@@ -133,4 +153,21 @@ async function login(myRequest) {
     }
 }
 
-module.exports = { login, matchStoredAccounts };
+async function getAccountSession(value, languageContext) {
+    const accountId = Number(value);
+    if (!Number.isSafeInteger(accountId) || accountId <= 0) {
+        throw new Error('Invalid account ID.');
+    }
+
+    await sql.connect(connection);
+    const request = new sql.Request();
+    request.input('IDAccount', sql.Int, accountId);
+    request.input('LanguageContext', sql.NVarChar(2), languageContext);
+    const result = await request.execute('SP_GET_LOGIN_SESSION');
+    if (!result.recordset || result.recordset.length !== 1) {
+        throw new Error('The account session could not be resolved.');
+    }
+    return addCompanyName(buildUser(result.recordset[0], languageContext));
+}
+
+module.exports = { login, matchStoredAccounts, getAccountSession };

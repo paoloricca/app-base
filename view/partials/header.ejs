@@ -1,11 +1,32 @@
 <%
 const userInitials = `${String(user.Nome || '').trim().charAt(0)}${String(user.Cognome || '').trim().charAt(0)}`.toUpperCase();
+const accountDisplayName = user.Nome && user.Cognome
+    ? `${String(user.Nome).trim()} ${String(user.Cognome).trim()}`.trim()
+    : '';
 const userMenuLabel = {
     IT: 'Menu utente',
     GB: 'User menu',
     ES: 'Menú de usuario',
     CN: '用户菜单'
 }[user.LanguageContext] || 'User menu';
+const switchAccountLabel = {
+    IT: 'Cambia account',
+    GB: 'Switch account',
+    ES: 'Cambiar de cuenta',
+    CN: '切换账户'
+}[user.LanguageContext] || 'Switch account';
+const linkAccountLabel = {
+    IT: 'Collega un altro account',
+    GB: 'Link another account',
+    ES: 'Vincular otra cuenta',
+    CN: '关联其他账户'
+}[user.LanguageContext] || 'Link another account';
+const closeLabel = {
+    IT: 'Chiudi',
+    GB: 'Close',
+    ES: 'Cerrar',
+    CN: '关闭'
+}[user.LanguageContext] || 'Close';
 %>
 <nav class="navbar navbar-expand-md navbar-dark mb-2 app-header-navbar" style="background-color:#1763a1; border-radius:0;">
     <div class="container-fluid app-header-navbar-content" style="background-color:#1763a1;">
@@ -54,12 +75,13 @@ const userMenuLabel = {
                         <div class="chat-notifications-list"></div>
                     </div>
                 </li>
-                <li class="nav-item dropdown">
+                <li class="nav-item dropdown" data-language="<%= user.LanguageContext %>">
                     <button class="btn p-0 border-0 bg-transparent app-header-user-trigger" type="button"
-                        data-bs-toggle="dropdown" aria-expanded="false" aria-label="<%= userMenuLabel %>">
+                        data-bs-toggle="dropdown" data-bs-auto-close="outside"
+                        aria-expanded="false" aria-label="<%= userMenuLabel %>">
                         <span class="app-header-user-avatar" aria-hidden="true"><%= userInitials || '?' %></span>
                     </button>
-                    <ul class="dropdown-menu dropdown-menu-end bg-light" style="width:250px;">
+                    <ul class="dropdown-menu dropdown-menu-end bg-light app-header-user-menu" id="user-menu-dropdown">
                         <li>
                             <span class="dropdown-item-text">
 							<% if (user.LanguageContext == "IT") { %>
@@ -111,6 +133,46 @@ const userMenuLabel = {
                             </a>
                         </li>
                         <li><hr class="dropdown-divider" /></li>
+                        <li class="app-header-account-section">
+                            <div class="app-header-account-summary">
+                                <span class="app-header-account-avatar" aria-hidden="true"><%= userInitials || '?' %></span>
+                                <div class="app-header-account-details">
+                                    <% if (accountDisplayName) { %>
+                                        <strong><%= accountDisplayName %></strong>
+                                    <% } %>
+                                    <% if (user.Email) { %>
+                                        <span><%= user.Email %></span>
+                                    <% } %>
+                                    <span class="app-header-account-company"<% if (!user.CompanyName) { %> hidden<% } %>><%= user.CompanyName || '' %></span>
+                                </div>
+                                <div class="dropdown dropstart app-header-account-switch">
+                                    <button class="btn btn-link app-header-account-switch-button" type="button"
+                                        data-bs-toggle="dropdown" aria-expanded="false" aria-label="<%= switchAccountLabel %>"
+                                        title="<%= switchAccountLabel %>">
+                                        <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
+                                    </button>
+                                    <div class="dropdown-menu app-header-account-switch-menu" id="linked-accounts-menu">
+                                        <div class="linked-accounts-heading">
+                                            <h5 class="dropdown-header fs-6 fw-bold text-body mb-0"><%= switchAccountLabel %></h5>
+                                            <button class="btn btn-link linked-accounts-close" type="button"
+                                                aria-label="<%= closeLabel %>" title="<%= closeLabel %>">
+                                                <i class="bi bi-x-lg" aria-hidden="true"></i>
+                                            </button>
+                                        </div>
+                                        <hr class="dropdown-divider my-2">
+                                        <div class="linked-accounts-list"></div>
+                                        <div class="linked-accounts-error small text-danger px-3 py-1 d-none" role="alert"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        <li><hr class="dropdown-divider" /></li>
+                        <li>
+                            <button class="dropdown-item app-header-link-account" type="button" id="open-link-account">
+                                <i class="bi bi-person-plus me-2" aria-hidden="true"></i><%= linkAccountLabel %>
+                            </button>
+                        </li>
+                        <li><hr class="dropdown-divider" /></li>
                         <li>
                             <button class="dropdown-item" type="button" id="logout">
                                 <% if (user.LanguageContext == "IT") { %>Esci<% } %>
@@ -125,6 +187,71 @@ const userMenuLabel = {
         </div>
     </div>
 </nav>
+<div class="modal fade" id="link-account-modal" tabindex="-1" aria-labelledby="link-account-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content app-link-account-modal" id="link-account-form" novalidate>
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="link-account-title">
+                    <i class="bi bi-person-plus me-2" aria-hidden="true"></i><%= linkAccountLabel %>
+                </h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-3">
+                    <% if (user.LanguageContext == "IT") { %>Inserisci le credenziali dell'account di sistema che desideri collegare al tuo profilo.<% } %>
+                    <% if (user.LanguageContext == "GB") { %>Enter the credentials for the account you want to link to your profile.<% } %>
+                    <% if (user.LanguageContext == "ES") { %>Introduce las credenciales de la cuenta que deseas vincular a tu perfil.<% } %>
+                    <% if (user.LanguageContext == "CN") { %>请输入要关联到账户的系统账号凭据。<% } %>
+                </p>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="linked-account-username">
+                        <% if (user.LanguageContext == "IT") { %>Username<% } %>
+                        <% if (user.LanguageContext == "GB") { %>Username<% } %>
+                        <% if (user.LanguageContext == "ES") { %>Usuario<% } %>
+                        <% if (user.LanguageContext == "CN") { %>用户名<% } %>
+                        <span class="text-danger" aria-hidden="true">*</span>
+                    </label>
+                    <input class="form-control" id="linked-account-username" name="Username"
+                        type="text" maxlength="150" autocomplete="username" required>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label fw-semibold" for="linked-account-password">
+                        <% if (user.LanguageContext == "IT") { %>Password<% } %>
+                        <% if (user.LanguageContext == "GB") { %>Password<% } %>
+                        <% if (user.LanguageContext == "ES") { %>Contraseña<% } %>
+                        <% if (user.LanguageContext == "CN") { %>密码<% } %>
+                        <span class="text-danger" aria-hidden="true">*</span>
+                    </label>
+                    <div class="position-relative">
+                        <input class="form-control app-link-account-password-field" id="linked-account-password" name="Password"
+                            type="password" maxlength="72" autocomplete="current-password" required>
+                        <button class="btn bi bi-eye-slash-fill app-link-account-password-toggle" type="button"
+                            id="toggle-linked-account-password"
+                            aria-label="<%= user.LanguageContext == 'IT' ? 'Mostra password' : user.LanguageContext == 'ES' ? 'Mostrar contraseña' : user.LanguageContext == 'CN' ? '显示密码' : 'Show password' %>">
+                        </button>
+                    </div>
+                </div>
+                <div class="alert alert-danger mt-3 mb-0 d-none" id="link-account-error" role="alert"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                    <% if (user.LanguageContext == "IT") { %>Annulla<% } %>
+                    <% if (user.LanguageContext == "GB") { %>Cancel<% } %>
+                    <% if (user.LanguageContext == "ES") { %>Cancelar<% } %>
+                    <% if (user.LanguageContext == "CN") { %>取消<% } %>
+                </button>
+                <button type="submit" class="btn btn-primary" id="submit-link-account">
+                    <i class="bi bi-person-plus me-1" aria-hidden="true"></i>
+                    <% if (user.LanguageContext == "IT") { %>Collega account<% } %>
+                    <% if (user.LanguageContext == "GB") { %>Link account<% } %>
+                    <% if (user.LanguageContext == "ES") { %>Vincular cuenta<% } %>
+                    <% if (user.LanguageContext == "CN") { %>关联账户<% } %>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
 <script src="/socket.io/socket.io.js" defer></script>
 <script src="/control-workflow-history-script" defer></script>
 <script src="/controller/workflow-chat-notifications.js" defer></script>
+<script src="/linked-accounts-script" defer></script>

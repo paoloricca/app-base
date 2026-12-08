@@ -170,6 +170,7 @@ router.post('/invitation/accept/:token', async (req, res) => {
             Nome: user.Nome || '',
             Cognome: user.Cognome || '',
             Email: user.Email,
+            CompanyName: user.CompanyName || '',
             ActivePassword: 1,
             IsPublic: true,
             IsVisible: true,
