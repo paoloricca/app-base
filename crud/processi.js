@@ -116,6 +116,13 @@ function GetProcessiManagement(myRequest) {
         ));
     }
 
+    const actorId = Number(myRequest.IdAttore);
+    if (!Number.isSafeInteger(actorId) || actorId <= 0) {
+        return Promise.reject(JSON.stringify(
+            new exception(sender, 'Invalid actor ID', 'ValidationError', '')
+        ));
+    }
+
     return new Promise((resolve, reject) => {
         try {
             sql.connect(connection, function (err) {
@@ -127,6 +134,7 @@ function GetProcessiManagement(myRequest) {
                 }
 
                 const request = new sql.Request();
+                request.input('IdAttore', sql.Int, actorId);
                 request.input('IdProcessoParent', sql.Int, parentId);
                 request.query(
                     `SELECT P.IDProcesso AS IDProc, P.IDProcessoParent,
@@ -141,8 +149,16 @@ function GetProcessiManagement(myRequest) {
                      LEFT JOIN dbo.TProcessiCulture AS C ON C.IDProcesso = P.IDProcesso
                      LEFT JOIN dbo.TProcessi AS PP ON PP.IDProcesso = P.IDProcessoParent
                      LEFT JOIN dbo.TProcessiCulture AS PC ON PC.IDProcesso = PP.IDProcesso
-                     WHERE (@IdProcessoParent IS NULL AND P.IDProcessoParent IS NULL)
-                        OR P.IDProcessoParent = @IdProcessoParent
+                     WHERE EXISTS (
+                               SELECT 1
+                               FROM dbo.TAttoriAbilitazioni AS ActorPermission
+                               WHERE ActorPermission.IDAttore = @IdAttore
+                                 AND ActorPermission.IDProcesso = P.IDProcesso
+                           )
+                       AND (
+                               (@IdProcessoParent IS NULL AND P.IDProcessoParent IS NULL)
+                               OR P.IDProcessoParent = @IdProcessoParent
+                           )
                      ORDER BY P.Ordine, P.IDProcesso`,
                     function (queryError, result) {
                         if (queryError) {

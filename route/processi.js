@@ -9,6 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const sessionUtil = require('../utils/session')
 const session = require('express-session');
+const breadcrumb = require('../crud/breadcrumb');
 
 processi.get('/processi-script', (req, res) => {
     const filePath = path.resolve(__dirname, '../controller/processi.js');
@@ -22,14 +23,25 @@ processi.get('/control-culture-textbox-script', (req, res) => {
     const filePath = path.resolve(__dirname, '../controls/ux/control.ux.culture.textbox.js');
     res.sendFile(filePath);
 });
-processi.get('/processi-gestione', function (req, res) {
-    if (sessionUtil.verifyUser(req, res)) {
+processi.get('/processi-gestione', async function (req, res) {
+    if (!sessionUtil.verifyUser(req, res)) {
+        return;
+    }
+
+    try {
+        const info = await breadcrumb.getBreadcrumbInfo(
+            req.session.user.LanguageContext,
+            'processi-gestione'
+        );
         res.set('Access-Control-Allow-Origin', '*');
         req.session.user.OffsetRows = 0;
         req.session.save();
         res.status(200).render('processi-gestione', {
-            user: req.session.user
+            user: req.session.user,
+            processPath: info.processPath
         });
+    } catch (error) {
+        res.status(500).send(error.message || 'Unable to load the Processes page.');
     }
 });
 processi.get('/processi-gestione/dati/:IdProcessoParent?', function (req, res) {
