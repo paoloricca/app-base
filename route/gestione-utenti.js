@@ -101,14 +101,14 @@ gestioneUtenti.get('/persone/:idpersona', async (req, res) => {
     }
 });
 
-gestioneUtenti.get('/persone/:idpersona/account', async (req, res) => {
+gestioneUtenti.get('/contratti/:idcontratto/account', async (req, res) => {
     if (sessionUtil.verifyUser(req, res)) {
         try {
             if (!await requirePermission(req, res, 'canAccount')) {
                 return;
             }
-            const account = await crud.GetPersonaAccount(
-                req.params.idpersona,
+            const account = await crud.GetContrattoAccount(
+                req.params.idcontratto,
                 req.session.user.IdAttore
             );
             res.status(200).json(new response('OK', account, null));
@@ -118,14 +118,14 @@ gestioneUtenti.get('/persone/:idpersona/account', async (req, res) => {
     }
 });
 
-gestioneUtenti.put('/persone/:idpersona/account', async (req, res) => {
+gestioneUtenti.put('/contratti/:idcontratto/account', async (req, res) => {
     if (sessionUtil.verifyUser(req, res)) {
         try {
             if (!await requirePermission(req, res, 'canAccount')) {
                 return;
             }
-            const account = await crud.SavePersonaAccount(
-                req.params.idpersona,
+            const account = await crud.SaveContrattoAccount(
+                req.params.idcontratto,
                 req.body,
                 req.session.user.IdAttore
             );

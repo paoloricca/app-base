@@ -177,33 +177,27 @@ async function GetPersone(options, idAttore, languageContext) {
         AND (@IsPublic IS NULL OR p.IsPublic = @IsPublic)`;
     const result = await request.query(`
         SELECT COUNT_BIG(*) AS TotalRecord
-        FROM (
-            SELECT DISTINCT p.IDPersona
-            ${from}
-        ) people;
+        ${from};
 
-        SELECT DISTINCT p.IDPersona, p.Nome, p.Cognome,
-            (
+        SELECT contract.IDContratto, p.IDPersona, p.Nome, p.Cognome,
+            COALESCE((
                 SELECT TOP (1) account.Username
-                FROM dbo.TAttoriContratti personContract
-                INNER JOIN dbo.TAccount account
-                    ON account.IDContratto = personContract.IDContratto
-                WHERE personContract.IDPersona = p.IDPersona
-                    AND personContract.IDAttore = @IDAttore
+                FROM dbo.TAccount account
+                WHERE account.IDContratto = contract.IDContratto
                 ORDER BY account.IDAccount DESC
-            ) AS Email,
+            ), contract.Email) AS Email,
             p.IsPublic, p.DataIstanza, p.IDIstanziatore
         ${from}
-        ORDER BY p.IDPersona DESC
+        ORDER BY p.IDPersona DESC, contract.IDContratto DESC
         OFFSET @OffsetRows ROWS FETCH NEXT @NextRows ROWS ONLY;
 
-        ;WITH PagePeople AS (
-            SELECT DISTINCT p.IDPersona
+        ;WITH PageContracts AS (
+            SELECT contract.IDContratto, p.IDPersona
             ${from}
-            ORDER BY p.IDPersona DESC
+            ORDER BY p.IDPersona DESC, contract.IDContratto DESC
             OFFSET @OffsetRows ROWS FETCH NEXT @NextRows ROWS ONLY
         )
-        SELECT DISTINCT PagePeople.IDPersona, UserProfile.IDGruppoOperativo,
+        SELECT PageContracts.IDContratto, UserProfile.IDGruppoOperativo,
             UserProfile.IDProfiloUtente,
             COALESCE(
                 NULLIF(CASE @LanguageContext
@@ -215,10 +209,9 @@ async function GetPersone(options, idAttore, languageContext) {
                 UserProfile.Descrizione
             ) AS Description,
             CAST(CASE WHEN ProfileResource.IsDefault = 1 THEN 1 ELSE 0 END AS bit) AS IsDefault
-        FROM PagePeople
+        FROM PageContracts
         INNER JOIN dbo.TAttoriContratti Contract
-            ON Contract.IDPersona = PagePeople.IDPersona
-            AND Contract.IDAttore = @IDAttore
+            ON Contract.IDContratto = PageContracts.IDContratto
         INNER JOIN dbo.TAccount Account ON Account.IDContratto = Contract.IDContratto
         INNER JOIN dbo.TProfiliUtenteRisorse ProfileResource
             ON ProfileResource.IDAccount = Account.IDAccount
@@ -227,12 +220,12 @@ async function GetPersone(options, idAttore, languageContext) {
             ON UserProfile.IDOwner = ProfileResource.IDOwner
             AND UserProfile.IDGruppoOperativo = ProfileResource.IDGruppoOperativo
             AND UserProfile.IDProfiloUtente = ProfileResource.IDProfiloUtente
-        ORDER BY PagePeople.IDPersona, IsDefault DESC, Description;
+        ORDER BY PageContracts.IDContratto, IsDefault DESC, Description;
     `);
 
-    const profilesByPerson = new Map();
+    const profilesByContract = new Map();
     result.recordsets[2].forEach((profile) => {
-        const profiles = profilesByPerson.get(profile.IDPersona) || [];
+        const profiles = profilesByContract.get(profile.IDContratto) || [];
         const existing = profiles.find((item) =>
             item.IDGruppoOperativo === profile.IDGruppoOperativo &&
             item.IDProfiloUtente === profile.IDProfiloUtente
@@ -242,11 +235,11 @@ async function GetPersone(options, idAttore, languageContext) {
         } else {
             profiles.push(profile);
         }
-        profilesByPerson.set(profile.IDPersona, profiles);
+        profilesByContract.set(profile.IDContratto, profiles);
     });
 
     const people = result.recordsets[1].map((person) => Object.assign({}, person, {
-        Profiles: profilesByPerson.get(person.IDPersona) || []
+        Profiles: profilesByContract.get(person.IDContratto) || []
     }));
     return {
         resultdata: people,
@@ -316,19 +309,19 @@ async function GetGestioneUtentiPermissions(value) {
     }, { canInsert: false, canEdit: false, canDelete: false, canAccount: false });
 }
 
-async function GetPersonaAccount(value, idAttore) {
+async function GetContrattoAccount(value, idAttore) {
     const id = parseId(value);
     const actorId = parseSessionActorId(idAttore);
     await sql.connect(connection);
     const request = new sql.Request();
-    request.input('IDPersona', sql.Int, id);
+    request.input('IDContratto', sql.Int, id);
     request.input('IDAttore', sql.Int, actorId);
     const result = await request.query(`
         SELECT a.IDAccount, a.Username AS Email, a.Password,
             a.IsPublic, a.IsVisible
         FROM dbo.TAttoriContratti contract
         INNER JOIN dbo.TAccount a ON a.IDContratto = contract.IDContratto
-        WHERE contract.IDPersona = @IDPersona
+        WHERE contract.IDContratto = @IDContratto
           AND contract.IDAttore = @IDAttore
     `);
     if (result.recordset.length > 1) {
@@ -350,7 +343,7 @@ async function GetPersonaAccount(value, idAttore) {
     };
 }
 
-async function SavePersonaAccount(value, body, idAttore) {
+async function SaveContrattoAccount(value, body, idAttore) {
     const id = parseId(value);
     const actorId = parseSessionActorId(idAttore);
     const fields = readAccountFields(body);
@@ -360,27 +353,27 @@ async function SavePersonaAccount(value, body, idAttore) {
     const transaction = new sql.Transaction();
     await transaction.begin();
     try {
-        const personRequest = new sql.Request(transaction);
-        personRequest.input('IDPersona', sql.Int, id);
-        const personResult = await personRequest.query(`
-            SELECT IDPersona
-            FROM dbo.TPersone
-            WHERE IDPersona = @IDPersona
+        const contractRequest = new sql.Request(transaction);
+        contractRequest.input('IDContratto', sql.Int, id);
+        contractRequest.input('IDAttore', sql.Int, actorId);
+        const contractResult = await contractRequest.query(`
+            SELECT IDContratto, IDPersona
+            FROM dbo.TAttoriContratti WITH (UPDLOCK, HOLDLOCK)
+            WHERE IDContratto = @IDContratto
+              AND IDAttore = @IDAttore
         `);
-        if (personResult.recordset.length === 0) {
+        if (contractResult.recordset.length === 0) {
             throw createError('PERSON_NOT_FOUND');
         }
 
         const accountRequest = new sql.Request(transaction);
-        accountRequest.input('IDPersona', sql.Int, id);
-        accountRequest.input('IDAttore', sql.Int, actorId);
+        accountRequest.input('IDContratto', sql.Int, id);
         const accountResult = await accountRequest.query(`
-            SELECT contract.IDContratto, a.IDAccount, a.Password
-            FROM dbo.TAttoriContratti contract WITH (UPDLOCK, HOLDLOCK)
+            SELECT a.IDAccount, a.Password
+            FROM dbo.TAttoriContratti contract
             LEFT JOIN dbo.TAccount a WITH (UPDLOCK, HOLDLOCK)
                 ON a.IDContratto = contract.IDContratto
-            WHERE contract.IDPersona = @IDPersona
-              AND contract.IDAttore = @IDAttore
+            WHERE contract.IDContratto = @IDContratto
         `);
         if (accountResult.recordset.length > 1) {
             throw createError('MULTIPLE_PERSON_ACCOUNTS');
@@ -394,8 +387,7 @@ async function SavePersonaAccount(value, body, idAttore) {
             savedPassword = accountResult.recordset[0].Password || '';
             const updateRequest = new sql.Request(transaction);
             updateRequest.input('IDAccount', sql.Int, accountId);
-            updateRequest.input('IDPersona', sql.Int, id);
-            updateRequest.input('IDAttore', sql.Int, actorId);
+            updateRequest.input('IDContratto', sql.Int, id);
             updateRequest.input('Email', sql.VarChar(50), fields.email);
             updateRequest.input('IsPublic', sql.Bit, isPublic);
             updateRequest.input('IsVisible', sql.Bit, fields.isVisible);
@@ -410,41 +402,23 @@ async function SavePersonaAccount(value, body, idAttore) {
                 FROM dbo.TAttoriContratti contract
                 INNER JOIN dbo.TAccount account ON account.IDContratto = contract.IDContratto
                 WHERE account.IDAccount = @IDAccount
-                  AND contract.IDPersona = @IDPersona
-                  AND contract.IDAttore = @IDAttore;
+                  AND contract.IDContratto = @IDContratto;
             `);
         } else {
             created = true;
             const password = generateAccountPassword();
-            let contractId;
-            if (accountResult.recordset.length === 1) {
-                contractId = accountResult.recordset[0].IDContratto;
-                const contractRequest = new sql.Request(transaction);
-                contractRequest.input('IDContratto', sql.Int, contractId);
-                contractRequest.input('Email', sql.VarChar(50), fields.email);
-                contractRequest.input('IsVisible', sql.Bit, fields.isVisible);
-                await contractRequest.query(`
-                    UPDATE dbo.TAttoriContratti
-                    SET Email = @Email, IsVisible = @IsVisible
-                    WHERE IDContratto = @IDContratto
-                `);
-            } else {
-                const contractRequest = new sql.Request(transaction);
-                contractRequest.input('IDAttore', sql.Int, actorId);
-                contractRequest.input('IDPersona', sql.Int, id);
-                contractRequest.input('Email', sql.VarChar(50), fields.email);
-                contractRequest.input('IsVisible', sql.Bit, fields.isVisible);
-                const contractResult = await contractRequest.query(`
-                    INSERT INTO dbo.TAttoriContratti
-                        (IDAttore, IDPersona, Email, IsVisible, DataIstanza)
-                    OUTPUT INSERTED.IDContratto
-                    VALUES (@IDAttore, @IDPersona, @Email, @IsVisible, GETDATE())
-                `);
-                contractId = contractResult.recordset[0].IDContratto;
-            }
+            const updateContractRequest = new sql.Request(transaction);
+            updateContractRequest.input('IDContratto', sql.Int, id);
+            updateContractRequest.input('Email', sql.VarChar(50), fields.email);
+            updateContractRequest.input('IsVisible', sql.Bit, fields.isVisible);
+            await updateContractRequest.query(`
+                UPDATE dbo.TAttoriContratti
+                SET Email = @Email, IsVisible = @IsVisible
+                WHERE IDContratto = @IDContratto
+            `);
 
             const insertRequest = new sql.Request(transaction);
-            insertRequest.input('IDContratto', sql.Int, contractId);
+            insertRequest.input('IDContratto', sql.Int, id);
             insertRequest.input('Username', sql.VarChar(50), fields.email);
             insertRequest.input('Password', sql.VarChar(15), password);
             insertRequest.input('IsPublic', sql.Bit, isPublic);
@@ -471,7 +445,7 @@ async function SavePersonaAccount(value, body, idAttore) {
 
         if (!fields.isVisible) {
             const visibilityRequest = new sql.Request(transaction);
-            visibilityRequest.input('IDPersona', sql.Int, id);
+            visibilityRequest.input('IDPersona', sql.Int, contractResult.recordset[0].IDPersona);
             await visibilityRequest.query(`
                 UPDATE dbo.TPersone
                 SET IsPublic = 0
@@ -1079,8 +1053,8 @@ module.exports = {
     GetPersone,
     GetPersona,
     GetGestioneUtentiPermissions,
-    GetPersonaAccount,
-    SavePersonaAccount,
+    GetContrattoAccount,
+    SaveContrattoAccount,
     CreatePersona,
     CreateCollaboratorInvitation,
     DeletePendingCollaboratorInvitation,

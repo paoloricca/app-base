@@ -16,7 +16,8 @@ $(function () {
     const filterTooltipTriggers = $('.btn-filter-close, .btn-filter-open');
     let permissions = { canInsert: false, canEdit: false, canDelete: false, canAccount: false };
     let currentUserId = null;
-    let accountUserId = null;
+    let accountContractId = null;
+    let accountPersonId = null;
     let accountDeleteContext = null;
     let activeUsersMenu = null;
     let activeFilters = { nome: '', cognome: '', isPublic: '' };
@@ -265,7 +266,7 @@ $(function () {
                         deleteDialog.confirmDelete.show(deleteDialog);
                     });
                     rowElement.find('.btn-user-account').on('click', function () {
-                        openAccount(row.IDPersona);
+                        openAccount(row.IDContratto, row.IDPersona);
                     });
                 });
             }).fail(function (xhr) {
@@ -363,7 +364,8 @@ $(function () {
                 return;
             }
             accountDeleteContext = null;
-            accountUserId = null;
+            accountContractId = null;
+            accountPersonId = null;
             loadUsers(JSON.parse(pager.attr('data-options')).pageIndex);
         }).fail(function (xhr) {
             ShowError(xhr.responseText || xhr.statusText, 'GestioneUtenti');
@@ -380,7 +382,8 @@ $(function () {
         const context = accountDeleteContext;
         const reopen = function () {
             accountDeleteContext = null;
-            accountUserId = context.id;
+            accountContractId = context.contractId;
+            accountPersonId = context.personId;
             $('#user-account-email').val(context.email);
             $('#user-account-password').val(context.password).attr('type', context.passwordType);
             $('#frm-user-account .show-hide-password')
@@ -404,11 +407,12 @@ $(function () {
         reopen();
     }
 
-    function openAccount(id) {
+    function openAccount(contractId, personId) {
         if (!permissions.canAccount) {
             return;
         }
-        accountUserId = id;
+        accountContractId = contractId;
+        accountPersonId = personId;
         $('#frm-user-account')[0].reset();
         $('#user-account-password').val('').attr('type', 'password');
         $('#frm-user-account .show-hide-password')
@@ -417,7 +421,7 @@ $(function () {
         $('#user-account-password-note').text('');
         $('#user-account-delete-error').addClass('d-none').text('');
         $('#btn-user-account-save').prop('disabled', true);
-        $.get('/persone/' + encodeURIComponent(id) + '/account').done(function (response) {
+        $.get('/contratti/' + encodeURIComponent(contractId) + '/account').done(function (response) {
             if (response.status !== 'OK') {
                 showError(response);
                 return;
@@ -442,7 +446,7 @@ $(function () {
     function saveAccount() {
         const submitButton = $('#btn-user-account-save').prop('disabled', true);
         $.ajax({
-            url: '/persone/' + encodeURIComponent(accountUserId) + '/account',
+            url: '/contratti/' + encodeURIComponent(accountContractId) + '/account',
             type: 'PUT',
             data: {
                 Email: $('#user-account-email').val(),
@@ -475,11 +479,12 @@ $(function () {
         saveAccount();
     });
     $('#btn-user-account-delete').on('click', function () {
-        if (!permissions.canDelete || accountUserId === null) {
+        if (!permissions.canDelete || accountContractId === null) {
             return;
         }
         accountDeleteContext = {
-            id: accountUserId,
+            contractId: accountContractId,
+            personId: accountPersonId,
             email: $('#user-account-email').val(),
             password: $('#user-account-password').val(),
             passwordType: $('#user-account-password').attr('type'),
@@ -488,7 +493,7 @@ $(function () {
             isVisible: $('#user-account-is-visible').prop('checked'),
             cancelled: false
         };
-        const id = accountUserId;
+        const id = accountPersonId;
         $('#container-user-account').one('hidden.bs.modal', function () {
             deleteDialog.data('delete-id', id);
             deleteDialog.find('.modal-body .alert').addClass('d-none').text('');
@@ -506,7 +511,8 @@ $(function () {
             .addClass('bi-eye-slash-fill');
         $('#user-account-password-note').text('');
         $('#btn-user-account-save').prop('disabled', false);
-        accountUserId = null;
+        accountContractId = null;
+        accountPersonId = null;
     });
 
     $.get('/gestione-utenti-permissions').done(function (response) {
