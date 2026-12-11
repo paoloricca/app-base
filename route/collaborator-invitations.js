@@ -3,6 +3,7 @@ const path = require('path');
 const bcrypt = require('bcrypt');
 const config = require('../utils/config');
 const crud = require('../crud/persone');
+const loginCrud = require('../crud/login');
 const invitations = require('../utils/collaborator-invitations');
 
 const router = express.Router();
@@ -16,6 +17,7 @@ const ACCEPT_MESSAGES = {
         INVALID_PASSWORD_CASE: 'La password deve contenere una lettera maiuscola e una minuscola.',
         INVALID_PASSWORD_NUMBER_SYMBOL: 'La password deve contenere un numero o uno dei simboli @ # $ %.',
         PASSWORD_MISMATCH: 'Le password non coincidono.',
+        INVALID_CREDENTIALS: 'Username o password non validi per l’account associato all’invito.',
         SESSION_SAVE_FAILED: 'Account attivato, ma non è stato possibile avviare la sessione. Riprova ad accedere.',
         ACCEPT_FAILED: 'Non è stato possibile attivare l’account. Riprova più tardi.'
     },
@@ -27,6 +29,7 @@ const ACCEPT_MESSAGES = {
         INVALID_PASSWORD_CASE: 'The password must contain an uppercase and a lowercase letter.',
         INVALID_PASSWORD_NUMBER_SYMBOL: 'The password must contain a number or one of these symbols: @ # $ %.',
         PASSWORD_MISMATCH: 'The passwords do not match.',
+        INVALID_CREDENTIALS: 'The username or password is not valid for the account associated with this invitation.',
         SESSION_SAVE_FAILED: 'Your account is active, but your session could not be started. Please try signing in again.',
         ACCEPT_FAILED: 'The account could not be activated. Please try again later.'
     },
@@ -38,6 +41,7 @@ const ACCEPT_MESSAGES = {
         INVALID_PASSWORD_CASE: 'La contraseña debe incluir una letra mayúscula y una minúscula.',
         INVALID_PASSWORD_NUMBER_SYMBOL: 'La contraseña debe incluir un número o uno de estos símbolos: @ # $ %.',
         PASSWORD_MISMATCH: 'Las contraseñas no coinciden.',
+        INVALID_CREDENTIALS: 'El usuario o la contraseña no son válidos para la cuenta asociada a esta invitación.',
         SESSION_SAVE_FAILED: 'La cuenta está activa, pero no se pudo iniciar la sesión. Intenta iniciar sesión de nuevo.',
         ACCEPT_FAILED: 'No se pudo activar la cuenta. Inténtalo de nuevo más tarde.'
     },
@@ -49,6 +53,7 @@ const ACCEPT_MESSAGES = {
         INVALID_PASSWORD_CASE: '密码必须包含一个大写字母和一个小写字母。',
         INVALID_PASSWORD_NUMBER_SYMBOL: '密码必须包含数字或以下符号之一：@ # $ %。',
         PASSWORD_MISMATCH: '两次输入的密码不一致。',
+        INVALID_CREDENTIALS: '此邀请关联账户的用户名或密码无效。',
         SESSION_SAVE_FAILED: '账户已激活，但无法启动会话。请重新尝试登录。',
         ACCEPT_FAILED: '无法激活账户，请稍后重试。'
     }
@@ -74,8 +79,17 @@ function renderAcceptance(res, language, invitation, errorCode, status) {
         language,
         invitation,
         error: errorCode ? ACCEPT_MESSAGES[language][errorCode] : null,
+        hasExistingAccount: Boolean(invitation && invitation.hasExistingAccount),
         invalid: !invitation
     });
+}
+
+async function loadInvitation(token) {
+    const invitation = await invitations.getInvitation(token);
+    if (invitation) {
+        invitation.hasExistingAccount = await crud.HasPublicAccountForEmail(invitation.email);
+    }
+    return invitation;
 }
 
 router.get('/collaborator-invitation-script', (req, res) => {
@@ -85,7 +99,7 @@ router.get('/collaborator-invitation-script', (req, res) => {
 router.get('/invitation/accept/:token', async (req, res) => {
     const language = getLanguage(config.LanguageContext);
     try {
-        const invitation = await invitations.getInvitation(req.params.token);
+        const invitation = await loadInvitation(req.params.token);
         if (!invitation) {
             return renderAcceptance(res, language, null, 'INVALID_INVITATION', 410);
         }
@@ -115,7 +129,7 @@ router.post('/invitation/accept/:token', async (req, res) => {
     try {
         lockToken = await invitations.acquireInvitationLock(token);
         if (!lockToken) {
-            invitation = await invitations.getInvitation(token);
+            invitation = await loadInvitation(token);
             return renderAcceptance(
                 res,
                 getLanguage(invitation && invitation.language),
@@ -124,27 +138,80 @@ router.post('/invitation/accept/:token', async (req, res) => {
                 invitation ? 409 : 410
             );
         }
-        invitation = await invitations.getInvitation(token);
+        invitation = await loadInvitation(token);
         if (!invitation) {
             return renderAcceptance(res, language, null, 'INVALID_INVITATION', 410);
         }
 
         const invitedLanguage = getLanguage(invitation.language);
-        const password = req.body.NewPassword;
-        const confirmation = req.body.ConfirmPassword;
-        const passwordError = invitations.validateInvitationPassword(password, confirmation);
-        if (passwordError) {
-            return renderAcceptance(
-                res,
-                invitedLanguage,
-                invitation,
-                passwordError,
-                400
-            );
-        }
+        let user;
+        if (invitation.hasExistingAccount) {
+            const username = typeof req.body.Username === 'string'
+                ? req.body.Username.trim().toLowerCase()
+                : '';
+            const password = typeof req.body.Password === 'string' ? req.body.Password : '';
+            if (username !== invitation.email.trim().toLowerCase() || !password) {
+                return renderAcceptance(
+                    res,
+                    invitedLanguage,
+                    invitation,
+                    'INVALID_CREDENTIALS',
+                    401
+                );
+            }
 
-        const passwordHash = await bcrypt.hash(password, 12);
-        const user = await crud.ActivateCollaboratorInvitation(invitation, passwordHash);
+            let existingUser;
+            try {
+                existingUser = JSON.parse(await loginCrud.login({
+                    LanguageContext: invitedLanguage,
+                    Userid: username,
+                    Password: password
+                }));
+            } catch (error) {
+                let failure = null;
+                if (typeof error === 'string') {
+                    try {
+                        failure = JSON.parse(error);
+                    } catch (parseError) {
+                        failure = null;
+                    }
+                }
+                if (failure && ['AuthenticationError', 'login'].includes(failure.name)) {
+                    return renderAcceptance(
+                        res,
+                        invitedLanguage,
+                        invitation,
+                        'INVALID_CREDENTIALS',
+                        401
+                    );
+                }
+                throw error;
+            }
+            if (!Number.isSafeInteger(existingUser.IdAccount) || existingUser.IdAccount <= 0) {
+                throw new Error('The authenticated invitation account could not be resolved.');
+            }
+            user = await crud.ActivateCollaboratorInvitation(
+                invitation,
+                null,
+                existingUser.IdAccount
+            );
+        } else {
+            const password = req.body.NewPassword;
+            const confirmation = req.body.ConfirmPassword;
+            const passwordError = invitations.validateInvitationPassword(password, confirmation);
+            if (passwordError) {
+                return renderAcceptance(
+                    res,
+                    invitedLanguage,
+                    invitation,
+                    passwordError,
+                    400
+                );
+            }
+
+            const passwordHash = await bcrypt.hash(password, 12);
+            user = await crud.ActivateCollaboratorInvitation(invitation, passwordHash);
+        }
         activated = true;
         try {
             await invitations.consumeInvitation(token, invitation);
@@ -209,13 +276,14 @@ router.post('/invitation/accept/:token', async (req, res) => {
             || error.code === 'INVALID_PASSWORD_LENGTH'
             || error.code === 'INVALID_PASSWORD_CASE'
             || error.code === 'INVALID_PASSWORD_NUMBER_SYMBOL'
-            || error.code === 'PASSWORD_MISMATCH') {
+            || error.code === 'PASSWORD_MISMATCH'
+            || error.code === 'INVALID_CREDENTIALS') {
             return renderAcceptance(
                 res,
                 getLanguage(invitation && invitation.language),
                 invitation,
                 error.code,
-                400
+                error.code === 'INVALID_CREDENTIALS' ? 401 : 400
             );
         }
         console.error('[Collaborator Invitation Acceptance Error]', error);

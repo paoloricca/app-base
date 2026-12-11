@@ -93,47 +93,49 @@
 
         const password = $('#NewPassword');
         const confirmation = $('#ConfirmPassword');
-        const requirements = {
-            length: function (value) { return value.length >= 10; },
-            mixedCase: function (value) { return /[a-z]/.test(value) && /[A-Z]/.test(value); },
-            numberOrSymbol: function (value) { return /[\d@#$%]/.test(value); }
-        };
-        const requirementInputs = {
-            length: $('#password-requirement-length'),
-            mixedCase: $('#password-requirement-case'),
-            numberOrSymbol: $('#password-requirement-number-symbol')
-        };
+        if (password.length && confirmation.length) {
+            const requirements = {
+                length: function (value) { return value.length >= 10; },
+                mixedCase: function (value) { return /[a-z]/.test(value) && /[A-Z]/.test(value); },
+                numberOrSymbol: function (value) { return /[\d@#$%]/.test(value); }
+            };
+            const requirementInputs = {
+                length: $('#password-requirement-length'),
+                mixedCase: $('#password-requirement-case'),
+                numberOrSymbol: $('#password-requirement-number-symbol')
+            };
 
-        function updatePasswordRequirements() {
-            Object.keys(requirements).forEach(function (name) {
-                const valid = requirements[name](password.val());
-                requirementInputs[name]
-                    .toggleClass('text-success', valid)
-                    .toggleClass('text-secondary', !valid)
-                    .find('i')
-                    .toggleClass('bi-check-lg', valid)
-                    .toggleClass('bi-circle-fill', !valid);
-            });
-            password[0].setCustomValidity(
-                Object.keys(requirements).every(function (name) {
-                    return requirements[name](password.val());
-                }) ? '' : form.data('password-policy-error')
-            );
-            confirmation[0].setCustomValidity(
-                confirmation.val() === password.val()
-                    ? ''
-                    : form.data('password-confirmation-error')
-            );
-        }
-
-        form.on('input', '#NewPassword, #ConfirmPassword', updatePasswordRequirements);
-        form.on('submit', function (event) {
-            updatePasswordRequirements();
-            if (!form[0].checkValidity()) {
-                event.preventDefault();
-                form[0].reportValidity();
+            function updatePasswordRequirements() {
+                Object.keys(requirements).forEach(function (name) {
+                    const valid = requirements[name](password.val());
+                    requirementInputs[name]
+                        .toggleClass('text-success', valid)
+                        .toggleClass('text-secondary', !valid)
+                        .find('i')
+                        .toggleClass('bi-check-lg', valid)
+                        .toggleClass('bi-circle-fill', !valid);
+                });
+                password[0].setCustomValidity(
+                    Object.keys(requirements).every(function (name) {
+                        return requirements[name](password.val());
+                    }) ? '' : form.data('password-policy-error')
+                );
+                confirmation[0].setCustomValidity(
+                    confirmation.val() === password.val()
+                        ? ''
+                        : form.data('password-confirmation-error')
+                );
             }
-        });
+
+            form.on('input', '#NewPassword, #ConfirmPassword', updatePasswordRequirements);
+            form.on('submit', function (event) {
+                updatePasswordRequirements();
+                if (!form[0].checkValidity()) {
+                    event.preventDefault();
+                    form[0].reportValidity();
+                }
+            });
+        }
         form.on('click', '.toggle-password-visibility', function () {
             const input = $(this).siblings('input');
             const show = input.attr('type') === 'password';

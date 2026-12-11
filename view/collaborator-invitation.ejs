@@ -2,15 +2,20 @@
 const copy = {
     IT: {
         pageTitle: 'Imposta la tua nuova password',
+        existingPageTitle: 'Accedi per accettare l’invito',
         welcome: (company) => `${company} ti dà il benvenuto!`,
         intro: 'Il tuo invito è pronto. Imposta una nuova password personale per attivare il tuo account e accedere.',
+        existingIntro: 'Hai già un account con questo indirizzo e-mail. Accedi con le credenziali esistenti per collegare il nuovo contratto al tuo profilo.',
         email: 'Indirizzo e-mail',
+        username: 'Username',
+        existingPassword: 'Password',
         password: 'Nuova password',
         confirmation: 'Conferma nuova password',
         length: 'Almeno 10 caratteri',
         case: 'Una lettera maiuscola e una minuscola',
         numberSymbol: 'Un numero o un simbolo speciale (@#$%)',
         save: 'Salva e accedi',
+        loginAccept: 'Accedi e accetta l’invito',
         invalidTitle: 'Invito non disponibile',
         invalidBody: 'Questo invito non è valido, è scaduto o è già stato utilizzato.',
         passwordPolicyError: 'La password non soddisfa i requisiti.',
@@ -19,15 +24,20 @@ const copy = {
     },
     GB: {
         pageTitle: 'Set your new password',
+        existingPageTitle: 'Sign in to accept the invitation',
         welcome: (company) => `Welcome to ${company}!`,
         intro: 'Your invitation is ready. Set a new personal password to activate your account and sign in.',
+        existingIntro: 'You already have an account with this e-mail address. Sign in with your existing credentials to link the new contract to your profile.',
         email: 'E-mail address',
+        username: 'Username',
+        existingPassword: 'Password',
         password: 'New password',
         confirmation: 'Confirm new password',
         length: 'At least 10 characters',
         case: 'An uppercase and a lowercase letter',
         numberSymbol: 'A number or a special symbol (@#$%)',
         save: 'Save and sign in',
+        loginAccept: 'Sign in and accept invitation',
         invalidTitle: 'Invitation unavailable',
         invalidBody: 'This invitation is invalid, has expired, or has already been used.',
         passwordPolicyError: 'The password does not meet the requirements.',
@@ -36,15 +46,20 @@ const copy = {
     },
     ES: {
         pageTitle: 'Establece tu nueva contraseña',
+        existingPageTitle: 'Inicia sesión para aceptar la invitación',
         welcome: (company) => `¡${company} te da la bienvenida!`,
         intro: 'Tu invitación está lista. Establece una nueva contraseña personal para activar tu cuenta e iniciar sesión.',
+        existingIntro: 'Ya tienes una cuenta con esta dirección de correo electrónico. Inicia sesión con tus credenciales actuales para vincular el nuevo contrato a tu perfil.',
         email: 'Dirección de correo electrónico',
+        username: 'Usuario',
+        existingPassword: 'Contraseña',
         password: 'Nueva contraseña',
         confirmation: 'Confirma la nueva contraseña',
         length: 'Al menos 10 caracteres',
         case: 'Una letra mayúscula y una minúscula',
         numberSymbol: 'Un número o un símbolo especial (@#$%)',
         save: 'Guardar e iniciar sesión',
+        loginAccept: 'Iniciar sesión y aceptar la invitación',
         invalidTitle: 'Invitación no disponible',
         invalidBody: 'Esta invitación no es válida, ha caducado o ya se ha utilizado.',
         passwordPolicyError: 'La contraseña no cumple los requisitos.',
@@ -53,15 +68,20 @@ const copy = {
     },
     CN: {
         pageTitle: '设置新密码',
+        existingPageTitle: '登录并接受邀请',
         welcome: (company) => `欢迎加入 ${company}！`,
         intro: '您的邀请已准备就绪。请设置个人密码以激活账户并登录。',
+        existingIntro: '此电子邮箱已有账户。请使用现有凭据登录，将新合同关联到您的个人资料。',
         email: '电子邮箱',
+        username: '用户名',
+        existingPassword: '密码',
         password: '新密码',
         confirmation: '确认新密码',
         length: '至少 10 个字符',
         case: '包含一个大写字母和一个小写字母',
         numberSymbol: '包含数字或特殊符号 (@#$%)',
         save: '保存并登录',
+        loginAccept: '登录并接受邀请',
         invalidTitle: '邀请不可用',
         invalidBody: '此邀请无效、已过期或已使用。',
         passwordPolicyError: '密码不符合要求。',
@@ -72,11 +92,12 @@ const copy = {
 const activeLanguage = copy[language] ? language : 'IT';
 const text = copy[activeLanguage];
 const companyName = invitation && invitation.companyName ? invitation.companyName : '';
+const pageTitle = hasExistingAccount ? text.existingPageTitle : text.pageTitle;
 %>
 <!DOCTYPE html>
 <html lang="<%= activeLanguage %>">
 <head>
-    <title><%= text.pageTitle %></title>
+    <title><%= pageTitle %></title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="referrer" content="no-referrer">
@@ -104,49 +125,70 @@ const companyName = invitation && invitation.companyName ? invitation.companyNam
             <div class="card-body p-4 p-md-5">
                 <% if (invitation) { %>
                     <h1 class="h3 text-center mb-2"><%= text.welcome(companyName) %></h1>
-                    <p class="text-secondary text-center mb-4"><%= text.intro %></p>
+                    <p class="text-secondary text-center mb-4">
+                        <%= hasExistingAccount ? text.existingIntro : text.intro %>
+                    </p>
                     <% if (error) { %>
                         <div class="alert alert-danger" role="alert"><%= error %></div>
                     <% } %>
                     <form id="frm-invitation-password" method="post" novalidate
                         data-password-policy-error="<%= text.passwordPolicyError %>"
                         data-password-confirmation-error="<%= text.confirmationError %>">
-                        <div class="mb-3">
-                            <label class="form-label" for="InvitationEmail"><%= text.email %></label>
-                            <input class="form-control" id="InvitationEmail" type="email"
-                                value="<%= invitation.email %>" readonly autocomplete="username">
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label" for="NewPassword"><%= text.password %></label>
-                            <div class="position-relative">
-                                <input class="form-control invitation-password-input" id="NewPassword"
-                                    name="NewPassword" type="password" autocomplete="new-password"
-                                    required aria-describedby="invitation-password-requirements">
-                                <i class="bi bi-eye-slash invitation-password-toggle toggle-password-visibility"
-                                    role="button" aria-label="<%= text.password %>"></i>
+                        <% if (hasExistingAccount) { %>
+                            <div class="mb-3">
+                                <label class="form-label" for="Username"><%= text.username %></label>
+                                <input class="form-control" id="Username" name="Username" type="text"
+                                    value="<%= invitation.email %>" readonly autocomplete="username" required>
                             </div>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label" for="ConfirmPassword"><%= text.confirmation %></label>
-                            <div class="position-relative">
-                                <input class="form-control invitation-password-input" id="ConfirmPassword"
-                                    name="ConfirmPassword" type="password" autocomplete="new-password" required>
-                                <i class="bi bi-eye-slash invitation-password-toggle toggle-password-visibility"
-                                    role="button" aria-label="<%= text.confirmation %>"></i>
+                            <div class="mb-3">
+                                <label class="form-label" for="Password"><%= text.existingPassword %></label>
+                                <div class="position-relative">
+                                    <input class="form-control invitation-password-input" id="Password"
+                                        name="Password" type="password" autocomplete="current-password" required>
+                                    <i class="bi bi-eye-slash invitation-password-toggle toggle-password-visibility"
+                                        role="button" aria-label="<%= text.existingPassword %>"></i>
+                                </div>
                             </div>
-                        </div>
-                        <ul class="list-unstyled small mb-4" id="invitation-password-requirements">
-                            <li id="password-requirement-length" class="text-secondary">
-                                <i class="bi bi-circle-fill me-1" aria-hidden="true"></i><%= text.length %>
-                            </li>
-                            <li id="password-requirement-case" class="text-secondary">
-                                <i class="bi bi-circle-fill me-1" aria-hidden="true"></i><%= text.case %>
-                            </li>
-                            <li id="password-requirement-number-symbol" class="text-secondary">
-                                <i class="bi bi-circle-fill me-1" aria-hidden="true"></i><%= text.numberSymbol %>
-                            </li>
-                        </ul>
-                        <button class="btn btn-primary w-100" type="submit"><%= text.save %></button>
+                        <% } else { %>
+                            <div class="mb-3">
+                                <label class="form-label" for="InvitationEmail"><%= text.email %></label>
+                                <input class="form-control" id="InvitationEmail" type="email"
+                                    value="<%= invitation.email %>" readonly autocomplete="username">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="NewPassword"><%= text.password %></label>
+                                <div class="position-relative">
+                                    <input class="form-control invitation-password-input" id="NewPassword"
+                                        name="NewPassword" type="password" autocomplete="new-password"
+                                        required aria-describedby="invitation-password-requirements">
+                                    <i class="bi bi-eye-slash invitation-password-toggle toggle-password-visibility"
+                                        role="button" aria-label="<%= text.password %>"></i>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="ConfirmPassword"><%= text.confirmation %></label>
+                                <div class="position-relative">
+                                    <input class="form-control invitation-password-input" id="ConfirmPassword"
+                                        name="ConfirmPassword" type="password" autocomplete="new-password" required>
+                                    <i class="bi bi-eye-slash invitation-password-toggle toggle-password-visibility"
+                                        role="button" aria-label="<%= text.confirmation %>"></i>
+                                </div>
+                            </div>
+                            <ul class="list-unstyled small mb-4" id="invitation-password-requirements">
+                                <li id="password-requirement-length" class="text-secondary">
+                                    <i class="bi bi-circle-fill me-1" aria-hidden="true"></i><%= text.length %>
+                                </li>
+                                <li id="password-requirement-case" class="text-secondary">
+                                    <i class="bi bi-circle-fill me-1" aria-hidden="true"></i><%= text.case %>
+                                </li>
+                                <li id="password-requirement-number-symbol" class="text-secondary">
+                                    <i class="bi bi-circle-fill me-1" aria-hidden="true"></i><%= text.numberSymbol %>
+                                </li>
+                            </ul>
+                        <% } %>
+                        <button class="btn btn-primary w-100" type="submit">
+                            <%= hasExistingAccount ? text.loginAccept : text.save %>
+                        </button>
                     </form>
                 <% } else { %>
                     <div class="text-center">

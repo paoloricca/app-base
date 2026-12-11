@@ -845,7 +845,21 @@ async function DeletePendingCollaboratorInvitation(invitation) {
     }
 }
 
-async function ActivateCollaboratorInvitation(invitation, passwordHash) {
+async function HasPublicAccountForEmail(email) {
+    await sql.connect(connection);
+    const request = new sql.Request();
+    request.input('Email', sql.VarChar(50), email.trim().toLowerCase());
+    const result = await request.query(`
+        SELECT TOP (1) IDAccount
+        FROM dbo.TAccount
+        WHERE LOWER(LTRIM(RTRIM(Username))) = @Email
+          AND IsPublic = 1
+          AND IsVisible = 1
+    `);
+    return Boolean(result.recordset && result.recordset.length);
+}
+
+async function ActivateCollaboratorInvitation(invitation, passwordHash, existingAccountId) {
     await sql.connect(connection);
     const transaction = new sql.Transaction();
     await transaction.begin();
@@ -904,37 +918,106 @@ async function ActivateCollaboratorInvitation(invitation, passwordHash) {
         }
         const user = accountResult.recordset[0];
 
+        if (existingAccountId) {
+            const existingAccountRequest = new sql.Request(transaction);
+            existingAccountRequest.input('IDAccount', sql.Int, existingAccountId);
+            existingAccountRequest.input('Email', sql.VarChar(50), invitation.email);
+            const existingAccountResult = await existingAccountRequest.query(`
+                SELECT contract.IDPersona, person.Nome, person.Cognome
+                FROM dbo.TAccount account WITH (UPDLOCK, HOLDLOCK)
+                INNER JOIN dbo.TAttoriContratti contract WITH (UPDLOCK, HOLDLOCK)
+                    ON contract.IDContratto = account.IDContratto
+                INNER JOIN dbo.TPersone person WITH (UPDLOCK, HOLDLOCK)
+                    ON person.IDPersona = contract.IDPersona
+                WHERE account.IDAccount = @IDAccount
+                  AND LOWER(LTRIM(RTRIM(account.Username))) = @Email
+                  AND account.IsPublic = 1
+                  AND account.IsVisible = 1
+                  AND contract.IsVisible = 1
+            `);
+            if (!existingAccountResult.recordset || existingAccountResult.recordset.length !== 1) {
+                throw createError('INVALID_CREDENTIALS');
+            }
+
+            const existingPerson = existingAccountResult.recordset[0];
+            const updateContractRequest = new sql.Request(transaction);
+            updateContractRequest.input('IDContratto', sql.Int, invitation.IDContratto);
+            updateContractRequest.input('IDPersona', sql.Int, invitation.IDPersona);
+            updateContractRequest.input('NewIDPersona', sql.Int, existingPerson.IDPersona);
+            await updateContractRequest.query(`
+                UPDATE dbo.TAttoriContratti
+                SET IDPersona = @NewIDPersona, IsDefault = 1
+                WHERE IDContratto = @IDContratto
+                  AND IDPersona = @IDPersona
+                  AND IsVisible = 1;
+                IF @@ROWCOUNT <> 1
+                    THROW 51023, 'The invitation contract could not be linked to the account person.', 1;
+
+                UPDATE dbo.TAttoriContratti
+                SET IsDefault = 0
+                WHERE IDPersona = @NewIDPersona
+                  AND IDContratto <> @IDContratto;
+            `);
+
+            const deletePendingPersonRequest = new sql.Request(transaction);
+            deletePendingPersonRequest.input('IDPersona', sql.Int, invitation.IDPersona);
+            await deletePendingPersonRequest.query(`
+                DELETE FROM dbo.TPersone
+                WHERE IDPersona = @IDPersona
+                  AND IsPublic = 0
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM dbo.TAttoriContratti
+                      WHERE IDPersona = @IDPersona
+                  )
+            `);
+            user.IDPersona = existingPerson.IDPersona;
+            user.Nome = existingPerson.Nome;
+            user.Cognome = existingPerson.Cognome;
+        }
+
         const updateAccountRequest = new sql.Request(transaction);
         updateAccountRequest.input('IDAccount', sql.Int, invitation.IDAccount);
-        updateAccountRequest.input('PasswordHash', sql.VarChar(255), passwordHash);
-        const accountUpdate = await updateAccountRequest.query(`
-            UPDATE dbo.TAccount
-            SET Password = @PasswordHash, IsPublic = 1
-            WHERE IDAccount = @IDAccount AND IsPublic = 0
-        `);
+        let accountUpdate;
+        if (existingAccountId) {
+            accountUpdate = await updateAccountRequest.query(`
+                UPDATE dbo.TAccount
+                SET IsPublic = 1
+                WHERE IDAccount = @IDAccount AND IsPublic = 0
+            `);
+        } else {
+            updateAccountRequest.input('PasswordHash', sql.VarChar(255), passwordHash);
+            accountUpdate = await updateAccountRequest.query(`
+                UPDATE dbo.TAccount
+                SET Password = @PasswordHash, IsPublic = 1
+                WHERE IDAccount = @IDAccount AND IsPublic = 0
+            `);
+        }
         if (!accountUpdate.rowsAffected || accountUpdate.rowsAffected[0] !== 1) {
             throw createError('INVALID_INVITATION');
         }
 
-        const updatePersonRequest = new sql.Request(transaction);
-        updatePersonRequest.input('IDPersona', sql.Int, invitation.IDPersona);
-        const personUpdate = await updatePersonRequest.query(`
-            UPDATE dbo.TPersone
-            SET IsPublic = 1
-            WHERE IDPersona = @IDPersona
-        `);
-        if (!personUpdate.rowsAffected || personUpdate.rowsAffected[0] !== 1) {
-            throw createError('INVALID_INVITATION');
-        }
+        if (!existingAccountId) {
+            const updatePersonRequest = new sql.Request(transaction);
+            updatePersonRequest.input('IDPersona', sql.Int, invitation.IDPersona);
+            const personUpdate = await updatePersonRequest.query(`
+                UPDATE dbo.TPersone
+                SET IsPublic = 1
+                WHERE IDPersona = @IDPersona
+            `);
+            if (!personUpdate.rowsAffected || personUpdate.rowsAffected[0] !== 1) {
+                throw createError('INVALID_INVITATION');
+            }
 
-        const logRequest = new sql.Request(transaction);
-        logRequest.input('IDAccount', sql.Int, invitation.IDAccount);
-        logRequest.input('Email', sql.NVarChar(200), user.Email);
-        logRequest.input('PasswordHash', sql.NVarChar(255), passwordHash);
-        await logRequest.query(`
-            INSERT INTO dbo.TAccountLog (IDAccount, Email, Password, DataRegistrazione)
-            VALUES (@IDAccount, @Email, @PasswordHash, CONVERT(date, GETDATE()))
-        `);
+            const logRequest = new sql.Request(transaction);
+            logRequest.input('IDAccount', sql.Int, invitation.IDAccount);
+            logRequest.input('Email', sql.NVarChar(200), user.Email);
+            logRequest.input('PasswordHash', sql.NVarChar(255), passwordHash);
+            await logRequest.query(`
+                INSERT INTO dbo.TAccountLog (IDAccount, Email, Password, DataRegistrazione)
+                VALUES (@IDAccount, @Email, @PasswordHash, CONVERT(date, GETDATE()))
+            `);
+        }
 
         await transaction.commit();
         return user;
@@ -1001,6 +1084,7 @@ module.exports = {
     CreatePersona,
     CreateCollaboratorInvitation,
     DeletePendingCollaboratorInvitation,
+    HasPublicAccountForEmail,
     ActivateCollaboratorInvitation,
     UpdatePersona,
     DeletePersona,
