@@ -1030,5 +1030,28 @@ $(function () {
             });
         });
 
+    var onboardingParams = new URLSearchParams(window.location.search);
+    if (onboardingParams.get('onboardingCreate') === '1') {
+        createProcessForParent(null, null, null);
+        var onboardingModelId = Number(onboardingParams.get('modelId'));
+        var onboardingVersionId = Number(onboardingParams.get('modelVersionId'));
+        if (Number.isSafeInteger(onboardingModelId) && onboardingModelId > 0 &&
+            Number.isSafeInteger(onboardingVersionId) && onboardingVersionId > 0) {
+            $modelSelect.data('selectedModel', onboardingModelId);
+            $versionSelect.data('selectedVersion', onboardingVersionId);
+            $processSwitch.prop('checked', true).trigger('change');
+            loadProcessModels(onboardingModelId, onboardingVersionId);
+        }
+
+        var onboardingWorkflowId = Number(onboardingParams.get('workflowId'));
+        var onboardingWorkflowVersionId = Number(onboardingParams.get('workflowVersionId'));
+        if (Number.isSafeInteger(onboardingWorkflowId) && onboardingWorkflowId > 0 &&
+            Number.isSafeInteger(onboardingWorkflowVersionId) && onboardingWorkflowVersionId > 0) {
+            $workflowSelect.data('selectedWorkflow', onboardingWorkflowId);
+            $workflowVersionSelect.data('selectedVersion', onboardingWorkflowVersionId);
+            $workflowSwitch.prop('checked', true).trigger('change');
+        }
+    }
+
     ControlProcessi.processi.load(null, ControlProcessi);
 });

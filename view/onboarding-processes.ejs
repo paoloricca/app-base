@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Web APP DC - Configura processi e workflow</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <%- include('partials/head'); %>
+    <script type="text/javascript" src="/utility-script"></script>
+    <script type="text/javascript" src="/processi-script"></script>
+    <script type="text/javascript" src="/onboarding-processes-script"></script>
+    <script type="text/javascript" src="/logout-script"></script>
+</head>
+<body>
+    <%- include('partials/header'); %>
+    <input type="hidden" id="LanguageContext" value="<%= user.LanguageContext %>">
+    <main class="onboarding-chooser-page">
+        <a class="onboarding-back-link" href="/dashboard">
+            <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>
+            <span class="onboarding-back-text"></span>
+        </a>
+        <header class="onboarding-page-heading">
+            <h1 class="onboarding-process-title"></h1>
+            <p class="onboarding-process-subtitle"></p>
+        </header>
+        <div class="alert alert-danger d-none onboarding-process-error" role="alert"></div>
+        <div class="onboarding-template-grid">
+            <article class="onboarding-template-card">
+                <span class="onboarding-template-icon" aria-hidden="true"><i class="bi bi-plus-lg"></i></span>
+                <h2 class="onboarding-start-title"></h2>
+                <p class="onboarding-start-description"></p>
+                <a class="btn btn-outline-primary onboarding-start-link" href="/processi-gestione?onboardingCreate=1">
+                    <span class="onboarding-start-action"></span>
+                    <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i>
+                </a>
+            </article>
+            <div class="onboarding-template-loading text-secondary text-center p-4">
+                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                <span class="onboarding-loading-text"></span>
+            </div>
+            <div class="onboarding-template-empty d-none text-secondary text-center p-4"></div>
+            <div class="onboarding-template-cards"></div>
+        </div>
+        <div class="text-center mt-4 onboarding-workflow-hint d-none">
+            <span class="onboarding-workflow-hint-text"></span>
+            <a href="/workflow-catalog" class="onboarding-workflow-link"></a>
+        </div>
+    </main>
+</body>
+</html>

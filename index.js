@@ -48,6 +48,7 @@ app.use('/', require('./route/password-recovery'));
 app.use('/', require('./route/logout'));
 app.use('/', require('./route/fileupload'));
 app.use('/', require('./route/dashboard'));
+app.use('/', require('./route/onboarding'));
 app.use('/', require('./route/account'));
 app.use('/', require('./route/forms/forms'));
 app.use('/', require('./route/dynamic-forms'));
@@ -100,9 +101,7 @@ app.use(express.static(__dirname));
 
 app.get('/', (req, res) => {
     if (sessionUtil.verifyUser(req, res)) {
-        res.render('dashboard', {
-            user: req.session.user
-        });
+        res.redirect('/dashboard');
     }
 });
 app.use(function (req, res, next) {

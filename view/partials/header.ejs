@@ -27,11 +27,38 @@ const closeLabel = {
     ES: 'Cerrar',
     CN: '关闭'
 }[user.LanguageContext] || 'Close';
+const companyBranding = typeof branding !== 'undefined' && branding ? branding : {};
+const storedBrandColor = companyBranding.primaryColor || user.AppColor || '';
+const companyBrandColor = /^#[0-9a-f]{6}$/i.test(storedBrandColor)
+    ? storedBrandColor
+    : '#1763a1';
+const storedCompanyLogo = companyBranding.logo || user.CompanyLogo || '';
+const companyLogo = typeof storedCompanyLogo === 'string' && storedCompanyLogo
+    ? storedCompanyLogo
+    : '';
+const companyName = String(user.CompanyName || '').trim();
+const companyNameParts = companyName.split(/\s+/).filter(Boolean);
+const companyInitials = companyNameParts.length > 1
+    ? (companyNameParts[0].charAt(0) + companyNameParts[1].charAt(0)).toUpperCase()
+    : companyName.slice(0, 2).toUpperCase();
+const isAdministrator = user.IsAdministrator === true || user.IsAdministrator === 1;
+const companySettingsLabel = {
+    IT: 'Impostazioni azienda',
+    GB: 'Company settings',
+    ES: 'Configuración de empresa',
+    CN: '企业设置'
+}[user.LanguageContext] || 'Company settings';
 %>
-<nav class="navbar navbar-expand-md navbar-dark mb-2 app-header-navbar" style="background-color:#1763a1; border-radius:0;">
-    <div class="container-fluid app-header-navbar-content" style="background-color:#1763a1;">
+<nav class="navbar navbar-expand-md navbar-dark mb-2 app-header-navbar" style="background-color:<%= companyBrandColor %>; border-radius:0;">
+    <div class="container-fluid app-header-navbar-content" style="background-color:<%= companyBrandColor %>;">
         <a class="navbar-brand me-auto p-0 pe-2" href="/dashboard">
-            <img class="app-header-logo" src="/images/ps-logo.png" alt="DC Platform">
+            <span class="app-header-brand-mark">
+                <% if (companyLogo) { %>
+                    <img class="app-header-logo" src="<%= companyLogo %>" alt="<%= companyName || 'Company logo' %>">
+                <% } else { %>
+                    <span class="app-header-company-initials" style="color:<%= companyBrandColor %>" aria-label="<%= companyName || 'Company' %>"><%= companyInitials || '?' %></span>
+                <% } %>
+            </span>
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
@@ -100,6 +127,11 @@ const closeLabel = {
                             </span>
                         </li>
                         <li><hr class="dropdown-divider" /></li>
+                        <% if (isAdministrator) { %>
+                            <li>
+                                <a class="dropdown-item" href="/onboarding/branding"><%= companySettingsLabel %></a>
+                            </li>
+                        <% } %>
                         <li>
                             <a class="dropdown-item" href="/account/<%= user.LanguageContext %>">
 						        <% if (user.LanguageContext == "IT") { %>

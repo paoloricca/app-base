@@ -75,6 +75,83 @@
             }
         };
         var text = labels[language] || labels.IT;
+        var onboardingText = {
+            IT: {
+                title: '👋 Benvenuto nella tua piattaforma!',
+                subtitle: 'Primi passi per configurare la tua organizzazione',
+                progress: function (count) { return count + ' di 4 completati (' + (count * 25) + '%)'; },
+                completed: 'Completato',
+                go: 'Vai',
+                success: 'Configurazione completata! Il tuo spazio di lavoro è pronto',
+                steps: [
+                    ['Crea la tua organizzazione', 'La tua organizzazione è pronta.'],
+                    ['Invita i tuoi primi collaboratori', 'Aggiungi i membri del team e assegna i profili operativi.'],
+                    ['Configura i tuoi processi e workflow', 'Parti da zero oppure attiva un modello pronto.'],
+                    ['Personalizza logo e colori aziendali', 'Configura l’identità visiva della tua organizzazione.']
+                ]
+            },
+            GB: {
+                title: '👋 Welcome to your platform!',
+                subtitle: 'First steps to set up your organization',
+                progress: function (count) { return count + ' of 4 completed (' + (count * 25) + '%)'; },
+                completed: 'Completed',
+                go: 'Go',
+                success: 'Setup complete! Your workspace is ready',
+                steps: [
+                    ['Create your organization', 'Your organization is ready.'],
+                    ['Invite your first collaborators', 'Add team members and assign their operating profiles.'],
+                    ['Configure processes and workflows', 'Start from scratch or activate an existing model.'],
+                    ['Customize your company logo and colors', 'Set your organization’s visual identity.']
+                ]
+            },
+            ES: {
+                title: '👋 ¡Te damos la bienvenida a tu plataforma!',
+                subtitle: 'Primeros pasos para configurar tu organización',
+                progress: function (count) { return count + ' de 4 completados (' + (count * 25) + '%)'; },
+                completed: 'Completado',
+                go: 'Ir',
+                success: '¡Configuración completada! Tu espacio de trabajo está listo',
+                steps: [
+                    ['Crea tu organización', 'Tu organización está lista.'],
+                    ['Invita a tus primeros colaboradores', 'Añade miembros al equipo y asigna perfiles operativos.'],
+                    ['Configura tus procesos y flujos de trabajo', 'Empieza desde cero o activa un modelo existente.'],
+                    ['Personaliza el logo y los colores de la empresa', 'Configura la identidad visual de tu organización.']
+                ]
+            },
+            CN: {
+                title: '👋 欢迎使用您的平台！',
+                subtitle: '设置组织的第一步',
+                progress: function (count) { return '已完成 ' + count + ' 项，共 4 项（' + (count * 25) + '%）'; },
+                completed: '已完成',
+                go: '前往',
+                success: '配置已完成！您的工作区已准备就绪',
+                steps: [
+                    ['创建组织', '您的组织已准备就绪。'],
+                    ['邀请首批协作者', '添加团队成员并分配操作配置。'],
+                    ['配置流程和工作流', '从头开始，或启用现有模板。'],
+                    ['自定义公司徽标和颜色', '设置组织的视觉标识。']
+                ]
+            }
+        }[language] || {
+            title: '👋 Benvenuto nella tua piattaforma!',
+            subtitle: 'Primi passi per configurare la tua organizzazione',
+            progress: function (count) { return count + ' di 4 completati (' + (count * 25) + '%)'; },
+            completed: 'Completato',
+            go: 'Vai',
+            success: 'Configurazione completata! Il tuo spazio di lavoro è pronto',
+            steps: [
+                ['Crea la tua organizzazione', 'La tua organizzazione è pronta.'],
+                ['Invita i tuoi primi collaboratori', 'Aggiungi i membri del team e assegna i profili operativi.'],
+                ['Configura i tuoi processi e workflow', 'Parti da zero oppure attiva un modello pronto.'],
+                ['Personalizza logo e colori aziendali', 'Configura l’identità visiva della tua organizzazione.']
+            ]
+        };
+        var onboardingRoutes = [
+            null,
+            '/gestione-utenti',
+            '/onboarding/processes',
+            '/onboarding/branding'
+        ];
         var $processPage = $('.dashboard-process-page');
         var $processHeading = $('.dashboard-process-heading');
         var $operationPage = $('.dashboard-operation-page');
@@ -84,6 +161,9 @@
         var $cards = $('.dashboard-state-cards');
         var $filters = $('.dashboard-state-filters');
         var $rows = $('.dashboard-records');
+        var $onboardingShell = $('.admin-onboarding-shell');
+        var onboardingPoll = null;
+        var onboardingRequestPending = false;
 
         function unwrap(response) {
             if (!response || response.status !== 'OK') {
@@ -105,6 +185,91 @@
 
         function setLoading(isLoading) {
             $('.dashboard-loading').toggleClass('d-none', !isLoading);
+        }
+
+        function renderOnboarding(steps) {
+            var completed = 0;
+            var $stepList = $('.admin-onboarding-steps').empty();
+            onboardingText.steps.forEach(function (step, index) {
+                var isComplete = Boolean(steps[['organization', 'team', 'process', 'branding'][index]]);
+                var $row = $('<div>', {
+                    class: 'admin-onboarding-step' + (isComplete ? ' is-complete' : '')
+                });
+                $('<span>', {
+                    class: 'admin-onboarding-step-number',
+                    text: isComplete ? '✓' : String(index + 1),
+                    'aria-hidden': 'true'
+                }).appendTo($row);
+                var $copy = $('<div>', { class: 'admin-onboarding-step-copy' });
+                $('<strong>', { text: step[0] }).appendTo($copy);
+                $('<span>', { text: step[1] }).appendTo($copy);
+                $row.append($copy);
+                if (isComplete) {
+                    completed++;
+                    $('<span>', {
+                        class: 'admin-onboarding-complete-badge',
+                        text: onboardingText.completed
+                    }).appendTo($row);
+                } else if (onboardingRoutes[index]) {
+                    $('<a>', {
+                        class: 'btn btn-outline-primary btn-sm admin-onboarding-go',
+                        href: onboardingRoutes[index],
+                        text: onboardingText.go + ' →'
+                    }).appendTo($row);
+                }
+                $stepList.append($row);
+            });
+            $('.admin-onboarding-title').text(onboardingText.title);
+            $('.admin-onboarding-subtitle').text(onboardingText.subtitle);
+            $('.admin-onboarding-progress-copy').text(onboardingText.progress(completed));
+            $('.admin-onboarding-progress')
+                .attr('aria-valuenow', completed)
+                .attr('aria-label', onboardingText.progress(completed));
+            $('.admin-onboarding-progress-bar').css('width', (completed * 25) + '%');
+            return completed;
+        }
+
+        function finishOnboarding() {
+            $('.admin-onboarding-intro, .admin-onboarding-steps').addClass('d-none');
+            $('.admin-onboarding-success')
+                .removeClass('d-none')
+                .text(onboardingText.success);
+            if (onboardingPoll) {
+                window.clearInterval(onboardingPoll);
+            }
+            window.setTimeout(function () {
+                $onboardingShell.remove();
+                $processPage.removeClass('d-none');
+                loadProcessCards();
+            }, 1800);
+        }
+
+        function pollOnboarding() {
+            if (onboardingRequestPending) {
+                return;
+            }
+            onboardingRequestPending = true;
+            $.getJSON('/dashboard/api/onboarding/status')
+                .done(function (response) {
+                    try {
+                        var status = unwrap(response);
+                        if (!status || !status.isAdministrator || !status.steps) {
+                            throw new Error('Invalid onboarding status response.');
+                        }
+                        if (renderOnboarding(status.steps) === 4) {
+                            finishOnboarding();
+                        }
+                    } catch (error) {
+                        showError(error.message);
+                    }
+                })
+                .fail(function (xhr) {
+                    var responseError = xhr.responseJSON && xhr.responseJSON.error;
+                    showError(responseError && (responseError.message || responseError) || text.error);
+                })
+                .always(function () {
+                    onboardingRequestPending = false;
+                });
         }
 
         function stateColor(value) {
@@ -523,6 +688,20 @@
         $('.dashboard-next').on('click', function () {
             loadPage(pageIndex + 1);
         });
-        loadProcessCards();
+        if ($onboardingShell.length) {
+            var initialSteps = {
+                organization: $onboardingShell.attr('data-organization-completed') === '1',
+                team: $onboardingShell.attr('data-team-completed') === '1',
+                process: $onboardingShell.attr('data-process-completed') === '1',
+                branding: $onboardingShell.attr('data-branding-completed') === '1'
+            };
+            if (renderOnboarding(initialSteps) === 4) {
+                finishOnboarding();
+            } else {
+                onboardingPoll = window.setInterval(pollOnboarding, 5000);
+            }
+        } else {
+            loadProcessCards();
+        }
     });
 }(jQuery));

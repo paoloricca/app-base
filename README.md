@@ -27,6 +27,21 @@ continues to require a default profile; invitation acceptance creates a
 temporary authenticated session for the welcome dashboard without assigning
 any profile or permissions.
 
+## Guida introduttiva amministratore
+
+La dashboard mostra agli account associati al gruppo e al profilo
+`Amministratore` i quattro passaggi iniziali. Lo stato viene ricalcolato dal
+database per l'organizzazione: collaborazione presente, processo con modello e
+form attivi associato a un workflow attivo, e logo/colori configurati oppure
+skip persistente. Al completamento la dashboard mostra una conferma e passa
+alla vista operativa. La scelta dei processi elenca i modelli dell'attore e
+riutilizza le versioni già disponibili.
+
+La configurazione branding usa `dbo.TAttori.ImageLogo`, `AppColor`,
+`AppColorLight` e `BrandingSkip`. I colori di default previsti per distinguere
+una personalizzazione sono `#135896` e `#e8f1fa`; verificare che
+`BrandingSkip` sia presente nei database esistenti prima del rilascio.
+
 ## Account collegati
 
 Prima di distribuire il collegamento e lo switch degli account, applicare

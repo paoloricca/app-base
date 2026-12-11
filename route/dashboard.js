@@ -10,6 +10,7 @@ const sessionUtil = require('../utils/session')
 const session = require('express-session');
 const response = require('../model/response');
 const crud = require('../crud/dashboard');
+const onboarding = require('../crud/onboarding');
 //var response = require('../model/response');
 
 // Define routes
@@ -25,7 +26,7 @@ dashboard.get('/utility-script', (req, res) => {
     const filePath = path.resolve(__dirname, '../utils/utility.js');
     res.sendFile(filePath);
 });
-dashboard.get('/dashboard', function (req, res) {
+dashboard.get('/dashboard', async function (req, res) {
     if (sessionUtil.verifyUser(req, res)) {
         if (req.session.user.ActivePassword == 0) {
             res.render('password-edit', {
@@ -34,13 +35,33 @@ dashboard.get('/dashboard', function (req, res) {
                 error: null
             });
         } else {
-            const collaboratorWelcome = req.session.collaboratorWelcome || null;
-            delete req.session.collaboratorWelcome;
-            res.status(200).render('dashboard', {
-                user: req.session.user,
-                LanguageContext: req.session.user.LanguageContext,
-                collaboratorWelcome
-            });
+            try {
+                const collaboratorWelcome = req.session.collaboratorWelcome || null;
+                const onboardingStatus = await onboarding.getStatus(
+                    Number(req.session.user.IdAttore),
+                    Number(req.session.user.IdAccount)
+                );
+                req.session.user.IsAdministrator = onboardingStatus.isAdministrator;
+                req.session.user.CompanyLogo = onboardingStatus.branding.logo;
+                req.session.user.AppColor = onboardingStatus.branding.primaryColor;
+                req.session.user.AppColorLight = onboardingStatus.branding.lightColor;
+                const onboardingSuccess = onboardingStatus.isAdministrator &&
+                    onboardingStatus.completed === 4 &&
+                    Boolean(req.session.onboardingPending);
+                req.session.onboardingPending = onboardingStatus.isAdministrator &&
+                    onboardingStatus.completed < 4;
+                delete req.session.collaboratorWelcome;
+                res.status(200).render('dashboard', {
+                    user: req.session.user,
+                    LanguageContext: req.session.user.LanguageContext,
+                    collaboratorWelcome,
+                    onboardingStatus,
+                    onboardingSuccess
+                });
+            } catch (error) {
+                console.error('[Dashboard Onboarding Status Error]', error);
+                res.status(500).send('The dashboard could not be loaded.');
+            }
         }
     }
 });

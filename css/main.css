@@ -877,14 +877,31 @@ li.submenu a[role="button"].show::after {
     font-size: 1rem;
     line-height: 1.2;
 }
+.app-header-brand-mark {
+    display: grid;
+    min-width: 48px;
+    height: 44px;
+    place-items: center;
+    padding: 3px 7px;
+    border-radius: 8px;
+    background: #fff;
+}
 .app-header-logo {
     display: block;
     width: auto;
     height: auto;
-    max-width: 150px;
-    max-height: 48px;
+    max-width: 142px;
+    max-height: 38px;
     object-fit: contain;
-    border-radius: 2px;
+}
+.app-header-company-initials {
+    display: grid;
+    min-width: 34px;
+    height: 34px;
+    place-items: center;
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1;
 }
 .app-header-navbar .navbar-nav .nav-link {
     padding-top: 0.25rem;
@@ -2643,3 +2660,269 @@ a, btn {
 .chat-notifications-row span { display: block; }
 .chat-notifications-row .chat-notifications-time { float: right; font-size: .8rem; margin-left: .5rem; }
 .chat-notifications-preview { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.admin-onboarding-shell {
+    display: grid;
+    min-height: calc(100vh - 112px);
+    place-items: center;
+    padding: 1.5rem 0;
+}
+
+.admin-onboarding-card {
+    width: min(100%, 664px);
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    border-radius: .75rem;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, .08);
+}
+
+.admin-onboarding-intro {
+    padding: 1.5rem 1.25rem 1.25rem;
+}
+
+.admin-onboarding-title {
+    margin: 0 0 .35rem;
+    color: #172033;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.admin-onboarding-subtitle {
+    margin: 0 0 1.25rem;
+    color: #64748b;
+    font-size: .95rem;
+}
+
+.admin-onboarding-progress-copy {
+    margin-bottom: .45rem;
+    color: #475569;
+    font-size: .82rem;
+    font-weight: 600;
+}
+
+.admin-onboarding-progress {
+    height: .45rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #e7eaf0;
+}
+
+.admin-onboarding-progress-bar {
+    border-radius: inherit;
+    background: #2459cc;
+    transition: width .35s ease;
+}
+
+.admin-onboarding-step {
+    display: flex;
+    min-height: 4.1rem;
+    align-items: center;
+    gap: .85rem;
+    padding: .8rem 1.25rem;
+    border-top: 1px solid #edf0f4;
+}
+
+.admin-onboarding-step-number {
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    flex: 0 0 2rem;
+    place-items: center;
+    border-radius: 50%;
+    background: #f0f4f9;
+    color: #526b87;
+    font-weight: 700;
+}
+
+.admin-onboarding-step-copy {
+    display: grid;
+    min-width: 0;
+    flex: 1;
+    gap: .15rem;
+    color: #253044;
+    font-size: .9rem;
+}
+
+.admin-onboarding-step-copy span {
+    color: #64748b;
+    font-size: .82rem;
+}
+
+.admin-onboarding-step.is-complete .admin-onboarding-step-number {
+    background: #dcfce7;
+    color: #16834a;
+}
+
+.admin-onboarding-step.is-complete .admin-onboarding-step-copy strong {
+    color: #8792a2;
+    text-decoration: line-through;
+}
+
+.admin-onboarding-complete-badge {
+    border-radius: 999px;
+    background: #dcfce7;
+    color: #187747;
+    font-size: .75rem;
+    font-weight: 600;
+    padding: .25rem .55rem;
+}
+
+.admin-onboarding-go {
+    flex: 0 0 auto;
+    min-width: 4.4rem;
+}
+
+.admin-onboarding-success {
+    padding: 3rem 1.5rem;
+    color: #1763a1;
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.onboarding-chooser-page,
+.onboarding-branding-page {
+    min-height: calc(100vh - 100px);
+    padding: 1.5rem 1rem 3rem;
+    background: #f8fafc;
+}
+
+.onboarding-back-link {
+    color: #1763a1;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.onboarding-page-heading {
+    max-width: 850px;
+    margin: 2rem auto 2.5rem;
+    text-align: center;
+}
+
+.onboarding-page-heading h1 {
+    color: #172033;
+    font-size: clamp(1.7rem, 3vw, 2.25rem);
+    font-weight: 700;
+}
+
+.onboarding-page-heading p {
+    color: #64748b;
+    font-size: 1rem;
+}
+
+.onboarding-template-grid {
+    display: grid;
+    max-width: 1120px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 1.25rem;
+    margin: 0 auto;
+}
+
+.onboarding-template-cards {
+    display: contents;
+}
+
+.onboarding-template-card {
+    display: flex;
+    min-height: 315px;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.5rem;
+    border: 1px solid #e0e6ee;
+    border-radius: .75rem;
+    background: #fff;
+    box-shadow: 0 5px 16px rgba(15, 23, 42, .05);
+    text-align: center;
+}
+
+.onboarding-template-icon {
+    display: grid;
+    width: 3.75rem;
+    height: 3.75rem;
+    flex: 0 0 3.75rem;
+    place-items: center;
+    margin-bottom: 1.1rem;
+    border-radius: 50%;
+    background: #eff6ff;
+    color: #3569d4;
+    font-size: 1.55rem;
+}
+
+.onboarding-template-card h2 {
+    color: #172033;
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.onboarding-template-card p {
+    flex: 1;
+    color: #64748b;
+    font-size: .9rem;
+    line-height: 1.55;
+}
+
+.onboarding-template-card .btn {
+    width: 100%;
+    margin-top: 1.25rem;
+}
+
+.onboarding-template-tag {
+    display: inline-block;
+    margin: -.25rem 0 .75rem;
+    border-radius: 999px;
+    background: #e0f2fe;
+    color: #1763a1;
+    font-size: .75rem;
+    font-weight: 600;
+    padding: .25rem .7rem;
+}
+
+.onboarding-branding-card {
+    width: min(100%, 680px);
+    margin: 0 auto;
+    border: 1px solid #e0e6ee;
+    border-radius: .75rem;
+    box-shadow: 0 5px 16px rgba(15, 23, 42, .05);
+}
+
+.onboarding-branding-preview {
+    display: flex;
+    min-height: 100px;
+    align-items: center;
+    justify-content: center;
+    border-radius: .5rem;
+    background: var(--onboarding-brand-light, #e8f1fa);
+}
+
+.onboarding-branding-preview img {
+    max-width: min(80%, 280px);
+    max-height: 72px;
+    object-fit: contain;
+}
+
+.onboarding-branding-preview-placeholder {
+    color: var(--onboarding-brand-primary, #135896);
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+@media (max-width: 575.98px) {
+    .admin-onboarding-step {
+        flex-wrap: wrap;
+        gap: .65rem;
+        padding: .8rem 1rem;
+    }
+
+    .admin-onboarding-step-copy {
+        flex-basis: calc(100% - 3rem);
+    }
+
+    .admin-onboarding-complete-badge,
+    .admin-onboarding-go {
+        margin-left: 2.65rem;
+    }
+
+    .admin-onboarding-intro {
+        padding: 1.25rem 1rem 1rem;
+    }
+}

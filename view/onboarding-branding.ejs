@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Web APP DC - Impostazioni azienda</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <%- include('partials/head'); %>
+    <script type="text/javascript" src="/utility-script"></script>
+    <script type="text/javascript" src="/processi-script"></script>
+    <script type="text/javascript" src="/onboarding-branding-script"></script>
+    <script type="text/javascript" src="/logout-script"></script>
+</head>
+<body>
+    <%- include('partials/header'); %>
+    <input type="hidden" id="LanguageContext" value="<%= user.LanguageContext %>">
+    <main class="onboarding-branding-page">
+        <a class="onboarding-back-link" href="/dashboard">
+            <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>
+            <span class="onboarding-branding-back"></span>
+        </a>
+        <header class="onboarding-page-heading">
+            <h1 class="onboarding-branding-title"></h1>
+            <p class="onboarding-branding-subtitle"></p>
+        </header>
+        <div class="card onboarding-branding-card">
+            <form id="onboarding-branding-form" novalidate>
+                <div class="card-body p-4">
+                    <div class="onboarding-branding-preview mb-4"
+                        style="--onboarding-brand-primary:<%= branding.primaryColor %>;--onboarding-brand-light:<%= branding.lightColor %>">
+                        <% if (branding.logo) { %>
+                            <img class="onboarding-branding-preview-logo" src="<%= branding.logo %>" alt="Logo aziendale">
+                            <span class="onboarding-branding-preview-placeholder d-none"></span>
+                        <% } else { %>
+                            <span class="onboarding-branding-preview-placeholder"><%= user.CompanyName || 'La tua organizzazione' %></span>
+                            <img class="onboarding-branding-preview-logo d-none" alt="Logo aziendale">
+                        <% } %>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="onboarding-branding-logo"></label>
+                        <input class="form-control" id="onboarding-branding-logo" name="logo" type="file"
+                            accept="image/png,image/jpeg,image/gif,image/webp"
+                            data-current-logo="<%= branding.logo %>">
+                        <div class="form-text onboarding-branding-logo-hint"></div>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <label class="form-label fw-semibold" for="onboarding-branding-primary"></label>
+                            <input class="form-control form-control-color w-100" id="onboarding-branding-primary"
+                                name="primaryColor" type="color" value="<%= branding.primaryColor %>" required>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label fw-semibold" for="onboarding-branding-light"></label>
+                            <input class="form-control form-control-color w-100" id="onboarding-branding-light"
+                                name="lightColor" type="color" value="<%= branding.lightColor %>" required>
+                        </div>
+                    </div>
+                    <div class="alert mt-3 d-none onboarding-branding-message" role="status"></div>
+                </div>
+                <div class="card-footer d-flex flex-wrap justify-content-between gap-2 p-3">
+                    <div class="form-check form-switch d-flex align-items-center gap-2 m-0">
+                        <input class="form-check-input onboarding-branding-skip" type="checkbox" role="switch"
+                            id="onboarding-branding-skip" <% if (branding.skipped) { %>checked disabled<% } %>>
+                        <label class="form-check-label onboarding-branding-skip-label"
+                            for="onboarding-branding-skip"></label>
+                    </div>
+                    <button class="btn btn-primary onboarding-branding-save" type="submit"></button>
+                </div>
+            </form>
+        </div>
+    </main>
+</body>
+</html>

@@ -12,8 +12,10 @@
     <script type="text/javascript" src="/logout-script"></script>
 </head>
 <body>
-    <%- include('partials/header'); %>
+    <%- include('partials/header', { branding: typeof onboardingStatus !== 'undefined' && onboardingStatus && onboardingStatus.branding }); %>
     <% const dashboardCollaboratorWelcome = typeof collaboratorWelcome !== 'undefined' && collaboratorWelcome; %>
+    <% const dashboardOnboardingSuccess = typeof onboardingSuccess !== 'undefined' && onboardingSuccess; %>
+    <% const dashboardOnboarding = typeof onboardingStatus !== 'undefined' && onboardingStatus && onboardingStatus.isAdministrator && (onboardingStatus.completed < 4 || dashboardOnboardingSuccess) ? onboardingStatus : null; %>
     <input type="hidden" id="LanguageContext" value="<%= user.LanguageContext %>">
     <main class="container-fluid p-3 dashboard-layout">
         <% if (dashboardCollaboratorWelcome) { %>
@@ -29,7 +31,28 @@
             </div>
         <% } %>
         <div class="alert alert-danger dashboard-error d-none" role="alert"></div>
-        <section class="dashboard-process-page">
+        <% if (dashboardOnboarding) { %>
+            <section class="admin-onboarding-shell" aria-label="Configurazione iniziale"
+                data-success="<%= dashboardOnboardingSuccess ? '1' : '0' %>"
+                data-organization-completed="<%= dashboardOnboarding.steps.organization ? '1' : '0' %>"
+                data-team-completed="<%= dashboardOnboarding.steps.team ? '1' : '0' %>"
+                data-process-completed="<%= dashboardOnboarding.steps.process ? '1' : '0' %>"
+                data-branding-completed="<%= dashboardOnboarding.steps.branding ? '1' : '0' %>">
+                <div class="card admin-onboarding-card" id="admin-onboarding">
+                    <div class="admin-onboarding-intro<% if (dashboardOnboardingSuccess) { %> d-none<% } %>">
+                        <h1 class="admin-onboarding-title"></h1>
+                        <p class="admin-onboarding-subtitle"></p>
+                        <div class="admin-onboarding-progress-copy" aria-live="polite"></div>
+                        <div class="progress admin-onboarding-progress" role="progressbar" aria-valuemin="0" aria-valuemax="4">
+                            <div class="progress-bar admin-onboarding-progress-bar"></div>
+                        </div>
+                    </div>
+                    <div class="admin-onboarding-steps<% if (dashboardOnboardingSuccess) { %> d-none<% } %>"></div>
+                    <div class="admin-onboarding-success<% if (!dashboardOnboardingSuccess) { %> d-none<% } %>" role="status" aria-live="assertive"><% if (dashboardOnboardingSuccess) { %><%= user.LanguageContext == 'IT' ? 'Configurazione completata! Il tuo spazio di lavoro è pronto' : user.LanguageContext == 'ES' ? '¡Configuración completada! Tu espacio de trabajo está listo' : user.LanguageContext == 'CN' ? '配置已完成！您的工作区已准备就绪' : 'Setup complete! Your workspace is ready' %><% } %></div>
+                </div>
+            </section>
+        <% } %>
+        <section class="dashboard-process-page<% if (dashboardOnboarding) { %> d-none<% } %>">
             <header class="dashboard-page-heading dashboard-process-heading d-none">
                 <div class="forms-heading dashboard-list-breadcrumb">
                     <span class="bi bi-compass dynamic-process-compass" aria-hidden="true"></span>
