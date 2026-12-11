@@ -1,15 +1,23 @@
 ﻿
 $('#confirm-delete').on('show.bs.modal', function (e) {
-	$(this).find('.btn-ok-delete').click({
-		param1: $(e.relatedTarget).data('callback'),
+	var callback = $(e.relatedTarget).data('callback');
+	if (typeof callback !== 'string' || !callback) {
+		return;
+	}
+
+	$(this).find('.btn-ok-delete').off('click.confirmDelete').on('click.confirmDelete', {
+		param1: callback,
 		param2: $(e.relatedTarget).data('args')
-	}, ConfirmCallback)
+	}, ConfirmCallback);
 	function ConfirmCallback(args) {
-		window[args.data.param1](args.data.param2);
+		var callback = window[args.data.param1];
+		if (typeof callback === 'function') {
+			callback(args.data.param2);
+		}
 	}
 });
 $('#confirm-delete').on('hide.bs.modal', function (e) {
-	$(this).find('.btn-ok-delete').off("click");
+	$(this).find('.btn-ok-delete').off('click.confirmDelete');
 });
 RedirectToLogin = function () {
     document.location.href = "/login";

@@ -61,24 +61,65 @@ $(function () {
         });
     }
 
-    DeleteGruppoOperativo = function (IdGruppoOperativo) {
+    function showDeleteGruppoOperativoError(error, fallbackMessage) {
+        if (typeof error === "string") {
+            try {
+                error = JSON.parse(error);
+            } catch (parseError) {
+                error = { message: error };
+            }
+        }
+
+        ShowError(
+            error && error.message ? error.message : fallbackMessage,
+            error && error.sender ? error.sender : "DeleteGruppoOperativo"
+        );
+    }
+
+    window.DeleteGruppoOperativo = function (IdGruppoOperativo) {
         $.ajax({
-            url: "/gruppo-operativo/" + IdGruppoOperativo,
+            url: "/teams/" + IdGruppoOperativo,
             type: "DELETE",
         }).done(function (response) {
             if (response.status == "ERR") {
-                ShowError(
-                    response.error.message,
-                    response.error.sender
+                showDeleteGruppoOperativoError(
+                    response.error,
+                    "Impossibile eliminare il team."
                 );
             } else if (response.status == "OK") {
                 document.location.href = '/teams/' + $('#idgruppooperativoparent').val();
+            } else {
+                showDeleteGruppoOperativoError(
+                    null,
+                    "Risposta inattesa durante l'eliminazione del team."
+                );
             }
         }).fail(function (xhr, status, errorThrown) {
-        }).always(function (xhr, status) {
-            
+            var responseError = xhr.responseJSON && xhr.responseJSON.error;
+            showDeleteGruppoOperativoError(
+                responseError || errorThrown || status,
+                "Impossibile completare l'eliminazione del team."
+            );
         });
     }
+
+    var pendingDeleteGruppoOperativoId = null;
+    $('.gruppi-operativi-delete').on('click', function () {
+        pendingDeleteGruppoOperativoId = $(this).data('args');
+    });
+
+    $('#confirm-delete .btn-ok-delete').on('click', function () {
+        if (pendingDeleteGruppoOperativoId == null) {
+            showDeleteGruppoOperativoError(
+                null,
+                "Seleziona un team da eliminare."
+            );
+            return;
+        }
+
+        window.DeleteGruppoOperativo(pendingDeleteGruppoOperativoId);
+    });
+
     DeleteProfiloUtente = function (IdProfiloUtente) {
 
         $.ajax({

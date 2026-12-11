@@ -182,7 +182,7 @@ gruppiOperativi.post('/gruppo-operativo', function (req, res) {
         });
     }
 });
-gruppiOperativi.delete('/gruppo-operativo/:idgruppooperativo', function (req, res) {
+function deleteGruppoOperativo(req, res) {
     if (sessionUtil.verifyUser(req, res)) {
         res.set('Access-Control-Allow-Origin', '*');
         var myRequest = new request(
@@ -204,7 +204,9 @@ gruppiOperativi.delete('/gruppo-operativo/:idgruppooperativo', function (req, re
 
         });
     }
-});
+}
+gruppiOperativi.delete('/gruppo-operativo/:idgruppooperativo', deleteGruppoOperativo);
+gruppiOperativi.delete('/teams/:idgruppooperativo', deleteGruppoOperativo);
 gruppiOperativi.get('/teams', (req, res) => renderTeamsPage(req, res, null));
 gruppiOperativi.get('/teams/:idgruppooperativo', (req, res) => {
     renderTeamsPage(req, res, req.params.idgruppooperativo);
