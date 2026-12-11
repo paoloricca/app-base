@@ -5,95 +5,65 @@
             IT: {
                 back: 'Torna alla guida introduttiva',
                 title: 'Configura i tuoi processi e workflow',
-                subtitle: 'Scegli se partire da un foglio bianco oppure usa un modello già presente nella tua organizzazione.',
+                subtitle: 'Scegli se partire da un foglio bianco oppure installa un modello preconfigurato completo di form, workflow e matrice RACI.',
                 zero: 'Parti da zero',
-                zeroDescription: 'Crea un nuovo processo e configura form e workflow secondo le esigenze della tua azienda.',
+                zeroDescription: 'Crea manualmente il tuo processo, disegna i form dinamici e costruisci la macchina a stati su misura per la tua azienda.',
                 zeroAction: 'Crea da zero',
-                load: 'Caricamento dei modelli disponibili…',
-                empty: 'Non ci sono ancora modelli con un form pronto. Puoi creare un processo da zero e configurarlo.',
-                modelDescription: 'Usa questo modello di form per configurare il tuo processo.',
-                modelTag: 'Modello disponibile',
-                workflow: 'Workflow da associare',
-                noWorkflow: 'Nessun workflow disponibile',
-                use: 'Usa il modello',
-                createWorkflowHint: 'Non hai ancora un workflow da associare?',
-                createWorkflow: 'Crea un workflow',
-                error: 'Non è stato possibile caricare i modelli. Riprova più tardi.'
+                nonConformity: 'Non Conformità (ISO 9001)',
+                quality: 'Qualità & Audit',
+                nonConformityDescription: 'Gestisci segnalazioni, analisi delle cause, azioni correttive (CAPA) e verifica efficacia con matrice RACI pronta per gli ispettori.',
+                procureToPay: 'Procure-to-Pay (PR → PO)',
+                purchasing: 'Acquisti',
+                procureToPayDescription: 'Digitalizza l’intero ciclo di acquisto con 5 workflow modulari (PR, RFI, RFP, RFQ, PO), approvazioni budget e separazione ruoli.',
+                activate: 'Attiva modello'
             },
             GB: {
                 back: 'Back to the welcome guide',
                 title: 'Configure processes and workflows',
-                subtitle: 'Start from a blank page or use a model already available in your organization.',
+                subtitle: 'Choose to start from a blank page or install a preconfigured model complete with forms, workflows and a RACI matrix.',
                 zero: 'Start from scratch',
-                zeroDescription: 'Create a process and configure its form and workflow for your organization.',
+                zeroDescription: 'Create your process manually, design dynamic forms and build a state machine tailored to your organization.',
                 zeroAction: 'Create from scratch',
-                load: 'Loading available models…',
-                empty: 'There are no form-ready models yet. You can create a process from scratch and configure it.',
-                modelDescription: 'Use this form model to configure your process.',
-                modelTag: 'Available model',
-                workflow: 'Workflow to use',
-                noWorkflow: 'No workflows available',
-                use: 'Use model',
-                createWorkflowHint: 'Do you need a workflow?',
-                createWorkflow: 'Create a workflow',
-                error: 'The available models could not be loaded. Please try again later.'
+                nonConformity: 'Non-Conformity (ISO 9001)',
+                quality: 'Quality & Audit',
+                nonConformityDescription: 'Manage reports, root-cause analysis, corrective actions (CAPA), and effectiveness reviews with a RACI matrix ready for auditors.',
+                procureToPay: 'Procure-to-Pay (PR → PO)',
+                purchasing: 'Purchasing',
+                procureToPayDescription: 'Digitize the entire purchasing cycle with 5 modular workflows (PR, RFI, RFP, RFQ, PO), budget approvals, and role separation.',
+                activate: 'Activate model'
             },
             ES: {
                 back: 'Volver a la guía de bienvenida',
                 title: 'Configura tus procesos y flujos de trabajo',
-                subtitle: 'Empieza desde una página en blanco o usa un modelo disponible en tu organización.',
+                subtitle: 'Elige entre empezar desde una página en blanco o instalar un modelo preconfigurado con formularios, flujos de trabajo y matriz RACI.',
                 zero: 'Empieza desde cero',
-                zeroDescription: 'Crea un proceso y configura el formulario y el flujo de trabajo para tu organización.',
+                zeroDescription: 'Crea tu proceso manualmente, diseña formularios dinámicos y construye una máquina de estados a medida para tu organización.',
                 zeroAction: 'Crear desde cero',
-                load: 'Cargando modelos disponibles…',
-                empty: 'Todavía no hay modelos con formularios. Puedes crear un proceso desde cero y configurarlo.',
-                modelDescription: 'Usa este modelo de formulario para configurar tu proceso.',
-                modelTag: 'Modelo disponible',
-                workflow: 'Flujo de trabajo asociado',
-                noWorkflow: 'No hay flujos de trabajo',
-                use: 'Usar modelo',
-                createWorkflowHint: '¿Necesitas un flujo de trabajo?',
-                createWorkflow: 'Crear un flujo de trabajo',
-                error: 'No se pudieron cargar los modelos. Inténtalo más tarde.'
+                nonConformity: 'No Conformidad (ISO 9001)',
+                quality: 'Calidad y Auditoría',
+                nonConformityDescription: 'Gestiona notificaciones, análisis de causas, acciones correctivas (CAPA) y revisiones de eficacia con una matriz RACI lista para los auditores.',
+                procureToPay: 'Procure-to-Pay (PR → PO)',
+                purchasing: 'Compras',
+                procureToPayDescription: 'Digitaliza todo el ciclo de compras con 5 flujos modulares (PR, RFI, RFP, RFQ, PO), aprobaciones presupuestarias y separación de funciones.',
+                activate: 'Activar modelo'
             },
             CN: {
                 back: '返回欢迎指南',
                 title: '配置流程和工作流',
-                subtitle: '从空白页开始，或使用组织中已有的模板。',
+                subtitle: '选择从空白页开始，或安装包含表单、工作流和 RACI 矩阵的预配置模板。',
                 zero: '从头开始',
-                zeroDescription: '创建流程，并根据组织需求配置表单和工作流。',
+                zeroDescription: '手动创建流程，设计动态表单，并构建适合组织需求的状态机。',
                 zeroAction: '从头创建',
-                load: '正在加载可用模板…',
-                empty: '目前没有可用表单模板。您可以从头创建并配置流程。',
-                modelDescription: '使用此表单模板配置流程。',
-                modelTag: '可用模板',
-                workflow: '关联工作流',
-                noWorkflow: '没有可用工作流',
-                use: '使用模板',
-                createWorkflowHint: '还没有可关联的工作流？',
-                createWorkflow: '创建工作流',
-                error: '无法加载可用模板，请稍后重试。'
+                nonConformity: '不符合项 (ISO 9001)',
+                quality: '质量与审计',
+                nonConformityDescription: '管理问题报告、原因分析、纠正措施 (CAPA) 和有效性审核，并提供便于审核人员使用的 RACI 矩阵。',
+                procureToPay: '采购到付款 (PR → PO)',
+                purchasing: '采购',
+                procureToPayDescription: '通过 5 个模块化工作流 (PR、RFI、RFP、RFQ、PO)、预算审批和职责分离，实现采购全流程数字化。',
+                activate: '启用模板'
             }
-        }[language] || null;
-
-        var labels = text || {
-            back: 'Back to the welcome guide',
-            title: 'Configure processes and workflows',
-            subtitle: 'Start from a blank page or use a model already available in your organization.',
-            zero: 'Start from scratch',
-            zeroDescription: 'Create a process and configure its form and workflow for your organization.',
-            zeroAction: 'Create from scratch',
-            load: 'Loading available models…',
-            empty: 'There are no form-ready models yet. You can create a process from scratch and configure it.',
-            modelDescription: 'Use this form model to configure your process.',
-            modelTag: 'Available model',
-            workflow: 'Workflow to use',
-            noWorkflow: 'No workflows available',
-            use: 'Use model',
-            createWorkflowHint: 'Do you need a workflow?',
-            createWorkflow: 'Create a workflow',
-            error: 'The available models could not be loaded. Please try again later.'
         };
+        var labels = text[language] || text.IT;
 
         $('.onboarding-back-text').text(labels.back);
         $('.onboarding-process-title').text(labels.title);
@@ -101,154 +71,36 @@
         $('.onboarding-start-title').text(labels.zero);
         $('.onboarding-start-description').text(labels.zeroDescription);
         $('.onboarding-start-action').text(labels.zeroAction);
-        $('.onboarding-loading-text').text(labels.load);
 
-        function unwrap(response) {
-            if (!response || response.status !== 'OK' || !Array.isArray(response.data)) {
-                var message = response && response.error
-                    ? (response.error.message || response.error)
-                    : labels.error;
-                throw new Error(typeof message === 'string' ? message : JSON.stringify(message));
-            }
-            return response.data;
-        }
-
-        function getJson(url) {
-            return $.getJSON(url).then(unwrap);
-        }
-
-        function latestFormVersion(modelId) {
-            return getJson('/processi-gestione/modelli/' + encodeURIComponent(modelId) + '/versioni')
-                .then(function (versions) {
-                    return versions.find(function (version) {
-                        return version.DataIstanza != null;
-                    }) || null;
-                });
-        }
-
-        function latestWorkflowVersion(workflowId) {
-            return getJson('/processi-gestione/workflow/' + encodeURIComponent(workflowId) + '/versioni')
-                .then(function (versions) {
-                    return versions[0] || null;
-                });
-        }
-
-        function processEditorUrl(model, version, workflowOptions) {
-            var params = new URLSearchParams({
-                onboardingCreate: '1',
-                modelId: String(model.IDModello),
-                modelVersionId: String(version.IDVersione)
-            });
-            if (workflowOptions.length) {
-                var selectedWorkflow = workflowOptions[0];
-                params.set('workflowId', String(selectedWorkflow.IDWorkflow));
-                params.set('workflowVersionId', String(selectedWorkflow.IDVersioneWorkflow));
-            }
-            return '/processi-gestione?' + params.toString();
-        }
-
-        function renderModel(model, version, workflows) {
+        function renderModel(icon, title, category, description) {
             var $card = $('<article>', { class: 'onboarding-template-card' });
             $('<span>', { class: 'onboarding-template-icon', 'aria-hidden': 'true' })
-                .append($('<i>', { class: 'bi bi-shield-check' }))
+                .append($('<i>', { class: 'bi ' + icon }))
                 .appendTo($card);
-            $('<h2>', { text: model.Description || ('Modello ' + model.IDModello) }).appendTo($card);
-            $('<span>', { class: 'onboarding-template-tag', text: labels.modelTag }).appendTo($card);
-            $('<p>', { text: labels.modelDescription }).appendTo($card);
-
-            var workflowOptions = workflows.filter(function (workflow) {
-                return workflow.IDVersioneWorkflow != null;
-            });
-            var $workflowSelect = null;
-            if (workflowOptions.length) {
-                $('<label>', {
-                    class: 'form-label small text-secondary w-100 text-start',
-                    text: labels.workflow
-                }).appendTo($card);
-                $workflowSelect = $('<select>', {
-                    class: 'form-select form-select-sm onboarding-template-workflow'
-                }).appendTo($card);
-                workflowOptions.forEach(function (workflow) {
-                    $('<option>', {
-                        value: workflow.IDWorkflow + ':' + workflow.IDVersioneWorkflow,
-                        text: workflow.Description || ('Workflow ' + workflow.IDWorkflow)
-                    }).appendTo($workflowSelect);
-                });
-            }
-
-            var $useButton = $('<a>', {
-                class: 'btn btn-primary onboarding-model-use',
-                text: labels.use
+            $('<h2>', { text: title }).appendTo($card);
+            $('<span>', { class: 'onboarding-template-tag', text: category }).appendTo($card);
+            $('<p>', { text: description }).appendTo($card);
+            $('<button>', {
+                type: 'button',
+                class: 'btn btn-primary',
+                text: labels.activate
             }).append($('<i>', { class: 'bi bi-arrow-right ms-2', 'aria-hidden': 'true' }))
                 .appendTo($card);
-
-            function updateLink() {
-                var selectedWorkflows = workflowOptions;
-                if ($workflowSelect && $workflowSelect.val()) {
-                    var ids = $workflowSelect.val().split(':');
-                    selectedWorkflows = [{
-                        IDWorkflow: Number(ids[0]),
-                        IDVersioneWorkflow: Number(ids[1])
-                    }];
-                }
-                $useButton.attr('href', processEditorUrl(model, version, selectedWorkflows));
-            }
-
-            if ($workflowSelect) {
-                $workflowSelect.on('change', updateLink);
-            }
-            updateLink();
             return $card;
         }
 
-        function showError(message) {
-            $('.onboarding-process-error').text(message || labels.error).removeClass('d-none');
-            $('.onboarding-template-loading').addClass('d-none');
-        }
-
-        Promise.all([
-            getJson('/processi-gestione/modelli'),
-            getJson('/processi-gestione/workflow')
-        ]).then(function (results) {
-            var models = results[0];
-            var workflows = results[1];
-            return Promise.all([
-                Promise.all(models.map(function (model) {
-                    return latestFormVersion(model.IDModello).then(function (version) {
-                        return version ? { model: model, version: version } : null;
-                    });
-                })),
-                Promise.all(workflows.map(function (workflow) {
-                    return latestWorkflowVersion(workflow.IDWorkflow).then(function (version) {
-                        return version ? {
-                            IDWorkflow: workflow.IDWorkflow,
-                            IDVersioneWorkflow: version.IDVersioneWorkflow,
-                            Description: workflow.Description
-                        } : null;
-                    });
-                }))
-            ]);
-        }).then(function (results) {
-            var models = results[0].filter(Boolean);
-            var workflows = results[1].filter(Boolean);
-            $('.onboarding-template-loading').addClass('d-none');
-            if (!models.length) {
-                $('.onboarding-template-empty')
-                    .text(labels.empty)
-                    .removeClass('d-none');
-            }
-            models.forEach(function (item) {
-                $('.onboarding-template-cards').append(
-                    renderModel(item.model, item.version, workflows)
-                );
-            });
-            if (!workflows.length) {
-                $('.onboarding-workflow-hint-text').text(labels.createWorkflowHint + ' ');
-                $('.onboarding-workflow-link').text(labels.createWorkflow);
-                $('.onboarding-workflow-hint').removeClass('d-none');
-            }
-        }).catch(function (error) {
-            showError(error.message);
-        });
+        var $templates = $('.onboarding-template-cards');
+        $templates.append(renderModel(
+            'bi-shield-check',
+            labels.nonConformity,
+            labels.quality,
+            labels.nonConformityDescription
+        ));
+        $templates.append(renderModel(
+            'bi-cart',
+            labels.procureToPay,
+            labels.purchasing,
+            labels.procureToPayDescription
+        ));
     });
 }(jQuery));

@@ -2848,6 +2848,11 @@ a, btn {
     font-size: 1.55rem;
 }
 
+.onboarding-template-card-start .onboarding-template-icon {
+    background: #f1f5f9;
+    color: #475569;
+}
+
 .onboarding-template-card h2 {
     color: #172033;
     font-size: 1.15rem;
