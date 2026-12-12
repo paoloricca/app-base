@@ -1,6 +1,7 @@
 const express = require('express');
 var exception = require('../../model/exception');
-const sql = require('mssql/msnodesqlv8');
+const sql = require('mssql');
+const withSqlTransaction = require('../sql-transaction');
 const config = require('../../utils/config')
 var connection = require('../../config.db');
 const business = require('../../crud/business');
@@ -84,208 +85,76 @@ function GetRichiesteAssistenza(myRequest) {
     return customPromise
 }
 function DeleteRichiestaAssistenza(myRequest) {
-
     const sender = arguments.callee.name;
-
-    var myIdAttore = myRequest.IdAttore;
-    var myIdAccount = myRequest.IdAccount;
-    var myIDModelloIstanza = myRequest.IDModelloIstanza;
-    var myIDProcesso = myRequest.IDProcesso;
-    var myIDRecord = myRequest.IDRecord;
-    var myLanguageContext = myRequest.LanguageContext;
-
-    const customPromise = new Promise((resolve, reject) => {
-        try {
-            /*
-                TODO: invio delle notifiche
-            */
-
-            sql.connect(connection, function (err, conn) {
-                if (err) {
-                    reject(JSON.stringify(new exception(sender, err.message, err.name, err.stack)));
-                }
-                // Inizio transazione
-                conn.query("BEGIN TRAN", (err) => {
-                    if (err) {
-                        reject(JSON.stringify(new exception(sender, err.message, err.name, err.stack)));
-                    } else {
-
-                        business.DeleteIdModelloIstanza(myIDModelloIstanza, myIdAccount, sql).then(listOf => {
-
-                            console.log('DeleteIdModelloIstanza: ' + listOf);
-
-                        }).catch(err => {
-
-                            RollBack(conn); reject(JSON.stringify(new exception(sender, err.message, err.name, err.stack)));
-
-                        }).then(response => {
-
-                            business.DeleteProcessRecord(myIDProcesso, myIDRecord, myIdAccount, sql).then(listOf => {
-
-                                console.log("DeleteProcessRecord: " + listOf);
-
-                            }).catch(err => {
-
-                                RollBack(conn); reject(JSON.stringify(new exception(sender, err.message, err.name, err.stack)));
-
-                            }).then(StrGetEditors => {
-
-                                conn.query("COMMIT", (err) => {
-                                    if (err) {
-                                        reject(JSON.stringify(new exception(sender, err.message, err.name, err.stack)));
-                                    }
-                                });
-
-                                resolve(JSON.stringify("OK"));
-                            });
-                        })
-
-                    }
-                });
-            });
-        }
-        catch (err) {
-            reject(JSON.stringify(new exception(sender, err.message, err.name, err.stack)));
-        }
+    return withSqlTransaction(sql, connection, async transaction => {
+        await business.DeleteIdModelloIstanza(
+            myRequest.IDModelloIstanza,
+            myRequest.IdAccount,
+            sql,
+            transaction
+        );
+        await business.DeleteProcessRecord(
+            myRequest.IDProcesso,
+            myRequest.IDRecord,
+            myRequest.IdAccount,
+            sql,
+            transaction
+        );
+        return JSON.stringify("OK");
+    }).catch(err => {
+        throw JSON.stringify(new exception(sender, err.message || String(err), err.name, err.stack));
     });
-    return customPromise
 }
 function PostRichiestaAssistenza(myRequest) {
-
     const sender = arguments.callee.name;
+    return withSqlTransaction(sql, connection, async transaction => {
+        const check = await new sql.Request(transaction)
+            .input('IDModelloIstanza', sql.Int, myRequest.IDModelloIstanza)
+            .query(
+                'SELECT COUNT(*) AS CheckRichiestaAssistenza FROM dbo.TRichiesteAssistenza ' +
+                'WHERE IDModelloIstanza = @IDModelloIstanza'
+            );
 
-    var myIdAttore = myRequest.IdAttore;
-    var myIdAccount = myRequest.IdAccount;
-    var myIDModelloIstanza = myRequest.IDModelloIstanza;
-    var myIDProcesso = myRequest.IDProcesso;
-    var myLanguageContext = myRequest.LanguageContext;
-    var myOffsetRows = myRequest.OffsetRows;
-    var myNextRows = myRequest.NextRows;
-
-    var StrGetOwner = "";
-    var StrGetEditors = "";
-
-    //console.log(myRequest);
-
-    const customPromise = new Promise((resolve, reject) => {
-        try {
-            sql.connect(connection, function (err, conn) {
-                if (err) {
-                    reject(JSON.stringify(new exception(sender, err.message, err.name, err.stack)));
-                }
-                // Inizio transazione
-                conn.query("BEGIN TRAN", (err) => {
-                    if (err) {
-                        reject(JSON.stringify(new exception(sender, err.message, err.name, err.stack)));
-                    } else {
-
-                        const requestCheckArtworkOrdine = new sql.Request();
-                        requestCheckArtworkOrdine.query("SELECT COUNT(*) AS CheckRichiestaAssistenza FROM dbo.TRichiesteAssistenza WHERE IDModelloIstanza = " + myIDModelloIstanza, (err, response) => {
-                            if (err) {
-                                RollBack(conn); reject(JSON.stringify(new exception(sender, err.message, err.name, err.stack)));
-                            } else {
-
-                                var CheckRichiestaAssistenza = response.recordset[0].CheckRichiestaAssistenza;
-
-                                if (CheckRichiestaAssistenza == 0) {
-                                    /* 1. Registrazione nuova richiesta in tabella dbo.TRichiesteAssistenza */
-                                    const requestPostRichiestaAssistenza = new sql.Request();
-                                    requestPostRichiestaAssistenza.input('IDModelloIstanza', sql.Int, myIDModelloIstanza);
-                                    requestPostRichiestaAssistenza.input('IdAccount', sql.Int, myIdAccount);
-                                    requestPostRichiestaAssistenza.query("INSERT INTO TRichiesteAssistenza (IDModelloIstanza, IDIstanziatore) OUTPUT INSERTED.IDRichiestaAssistenza VALUES (@IDModelloIstanza, @IdAccount)", (err, response) => {
-
-                                        if (err) {
-                                            RollBack(conn); reject(JSON.stringify(new exception(sender, err.message, err.name, err.stack)));
-                                        } else {
-
-                                            var IDRecord = response.recordset[0].IDRichiestaAssistenza;
-                                            console.log('IDRecord: ' + IDRecord);
-
-                                            /* 2. Recupera il nodo di partenza del workflow */
-                                            business.GetStartNode(myIDProcesso, myIdAttore, myLanguageContext, sql).then(listOf => {
-                                                return listOf;
-                                            }).catch(err => {
-
-                                                RollBack(conn); reject(JSON.stringify(new exception(sender, err.message, err.name, err.stack)));
-
-                                            }).then(IDNode => {
-
-                                                console.log('GetStartNode: ' + IDNode);
-
-                                                /* 3) Valorizzazione Owner e Editors del Processo (GetOwner, GetEditors) */
-                                                business.GetOwner(IDNode, IDRecord, myIdAccount, sql).then(listOf => {
-
-                                                    StrGetOwner = listOf;
-
-                                                    console.log('StrGetOwner: ' + listOf);
-                                                    return listOf;
-
-                                                }).catch(err => {
-
-                                                    RollBack(conn); reject(JSON.stringify(new exception(sender, err.message, err.name, err.stack)));
-
-                                                }).then(StrGetOwner => {
-
-                                                    business.GetEditors(myIDProcesso, IDNode, myIdAccount, sql).then(listOf => {
-
-                                                        StrGetEditors = listOf;
-                                                        console.log('StrGetEditors: ' + listOf);
-                                                        return listOf;
-
-                                                    }).catch(err => {
-
-                                                        RollBack(conn); reject(JSON.stringify(new exception(sender, err.message, err.name, err.stack)));
-
-                                                    }).then(StrGetEditors => {
-
-                                                        business.PutFlowAccess(IDRecord, IDNode, StrGetOwner, StrGetEditors, myIdAccount, null, sql).then(listOf => {
-
-                                                            console.log("PutFlowAccess: " + listOf);
-
-                                                        }).catch(err => {
-
-                                                            console.log("PutFlowAccess err: " + err.message);
-
-                                                            RollBack(conn); reject(JSON.stringify(new exception(sender, err.message, err.name, err.stack)));
-
-                                                        }).then(StrGetEditors => {
-
-                                                            conn.query("COMMIT", (err) => {
-                                                                if (err) {
-                                                                    reject(JSON.stringify(new exception(sender, err.message, err.name, err.stack)));
-                                                                }
-                                                            });
-
-                                                            resolve(JSON.stringify("OK"));
-                                                        });
-                                                    })
-                                                });
-                                            });
-                                        }
-                                    });
-                                } else {
-                                    conn.query("COMMIT", (err) => {
-                                        if (err) {
-                                            reject(JSON.stringify(new exception(sender, err.message, err.name, err.stack)));
-                                        }
-                                    });
-
-                                    resolve(JSON.stringify("OK"));
-                                }
-                            }
-                        });
-                    }
-                });
-            });
+        if (check.recordset[0].CheckRichiestaAssistenza === 0) {
+            const insert = await new sql.Request(transaction)
+                .input('IDModelloIstanza', sql.Int, myRequest.IDModelloIstanza)
+                .input('IdAccount', sql.Int, myRequest.IdAccount)
+                .query(
+                    'INSERT INTO TRichiesteAssistenza (IDModelloIstanza, IDIstanziatore) ' +
+                    'OUTPUT INSERTED.IDRichiestaAssistenza VALUES (@IDModelloIstanza, @IdAccount)'
+                );
+            const idRecord = insert.recordset[0].IDRichiestaAssistenza;
+            const idNode = await business.GetStartNode(
+                myRequest.IDProcesso,
+                myRequest.IdAttore,
+                myRequest.LanguageContext,
+                sql,
+                transaction
+            );
+            const owner = await business.GetOwner(idNode, idRecord, myRequest.IdAccount, sql, transaction);
+            const editors = await business.GetEditors(
+                myRequest.IDProcesso,
+                idNode,
+                myRequest.IdAccount,
+                sql,
+                transaction
+            );
+            await business.PutFlowAccess(
+                idRecord,
+                idNode,
+                owner,
+                editors,
+                myRequest.IdAccount,
+                null,
+                sql,
+                transaction
+            );
         }
-        catch (err) {
-            reject(JSON.stringify(new exception(sender, err.message, err.name, err.stack)));
-        }
+
+        return JSON.stringify("OK");
+    }).catch(err => {
+        throw JSON.stringify(new exception(sender, err.message || String(err), err.name, err.stack));
     });
-    return customPromise
-}
-function RollBack(conn) {
-    conn.query("ROLLBACK", () => conn.close());
 }
 
 module.exports = {

@@ -1,7 +1,6 @@
 
 const express = require('express');
 var exception = require('../model/exception');
-//const { Xml } = require('msnodesqlv8');
 const config = require('../utils/config')
 const soap = require('soap');
 

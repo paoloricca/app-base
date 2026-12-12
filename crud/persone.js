@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 const bcrypt = require('bcrypt');
-const sql = require('mssql/msnodesqlv8');
+const sql = require('mssql');
 const connection = require('../config.db');
 
 function createError(code) {

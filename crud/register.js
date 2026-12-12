@@ -1,5 +1,5 @@
 const bcrypt = require('bcrypt');
-const sql = require('mssql/msnodesqlv8');
+const sql = require('mssql');
 const connection = require('../config.db');
 
 const TEAM_DIMENSIONS = [10, 50, 200, 201];

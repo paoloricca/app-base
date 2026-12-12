@@ -2,14 +2,14 @@ const express = require('express');
 
 var exception = require('../model/exception');
 
-function DeleteProcessRecord(IDProcesso, IDRecord, IDAccount, sql) {
+function DeleteProcessRecord(IDProcesso, IDRecord, IDAccount, sql, transaction) {
 
     const sender = arguments.callee.name;
 
     const customPromiseDeleteProcessRecord = new Promise((resolve, reject) => {
         try {
 
-            var request = new sql.Request();
+            var request = transaction ? new sql.Request(transaction) : new sql.Request();
 
             request.input('IDAccount', sql.Int, parseInt(IDAccount));
             request.input('IDProcesso', sql.Int, parseInt(IDProcesso));
@@ -38,14 +38,14 @@ function DeleteProcessRecord(IDProcesso, IDRecord, IDAccount, sql) {
     });
     return customPromiseDeleteProcessRecord
 }
-function DeleteIdModelloIstanza(IDModelloIstanza, IDAccount, sql) {
+function DeleteIdModelloIstanza(IDModelloIstanza, IDAccount, sql, transaction) {
 
     const sender = arguments.callee.name;
 
     const customPromiseDeleteIdModelloIstanza = new Promise((resolve, reject) => {
         try {
 
-            var request = new sql.Request();
+            var request = transaction ? new sql.Request(transaction) : new sql.Request();
 
             request.input('IDAccount', sql.Int, parseInt(IDAccount));
             request.input('IDModelloIstanza', sql.Int, parseInt(IDModelloIstanza));
@@ -74,13 +74,13 @@ function DeleteIdModelloIstanza(IDModelloIstanza, IDAccount, sql) {
     return customPromiseDeleteIdModelloIstanza
 
 }
-function GetStartNode(IDProcesso, IDAttore, LanguageContext, sql) {
+function GetStartNode(IDProcesso, IDAttore, LanguageContext, sql, transaction) {
     const sender = arguments.callee.name;
 
     const customPromiseGetEditors = new Promise((resolve, reject) => {
         try {
 
-            var request = new sql.Request();
+            var request = transaction ? new sql.Request(transaction) : new sql.Request();
 
             request.input('IDAttore', sql.Int, parseInt(IDAttore));
             request.input('IDProcesso', sql.Int, parseInt(IDProcesso));
@@ -147,14 +147,14 @@ function GetNodeEndFromTransition(IDEventoDirezione, sql) {
 
     return customPromiseGetNodeEndFromTransition
 }
-function GetOwner(IDNode, IDRecord, IDAccount, sql) {
+function GetOwner(IDNode, IDRecord, IDAccount, sql, transaction) {
 
     const sender = arguments.callee.name;
 
     const customPromiseGetOwner = new Promise((resolve, reject) => {
         try {
 
-            var request = new sql.Request();
+            var request = transaction ? new sql.Request(transaction) : new sql.Request();
 
             request.input('IDAccount', sql.Int, parseInt(IDAccount));
             request.input('IDNode', sql.Int, parseInt(IDNode));
@@ -333,14 +333,14 @@ function GetOwner(IDNode, IDRecord, IDAccount, sql) {
         });
     return customPromiseGetOwner
 }
-function GetEditors(IDProcesso, IDNode, IDAccount, sql) {
+function GetEditors(IDProcesso, IDNode, IDAccount, sql, transaction) {
 
     const sender = arguments.callee.name;
 
     const customPromiseGetEditors = new Promise((resolve, reject) => {
         try {
 
-            var request = new sql.Request();
+            var request = transaction ? new sql.Request(transaction) : new sql.Request();
 
             request.input('IDAccount', sql.Int, parseInt(IDAccount));
             request.input('IDNode', sql.Int, parseInt(IDNode));
@@ -371,14 +371,14 @@ function GetEditors(IDProcesso, IDNode, IDAccount, sql) {
     
     return customPromiseGetEditors
 }
-function PutFlowAccess(IDRecord, IDNode, Owner, Editors, IdAccount, Note, sql) {
+function PutFlowAccess(IDRecord, IDNode, Owner, Editors, IdAccount, Note, sql, transaction) {
 
     const sender = arguments.callee.name;
 
     const customPromisePutFlowAccess = new Promise((resolve, reject) => {
         try {
 
-            var request = new sql.Request();
+            var request = transaction ? new sql.Request(transaction) : new sql.Request();
 
             request.input('IDRecord', sql.Int, parseInt(IDRecord));
             request.input('IDNode', sql.Int, parseInt(IDNode));

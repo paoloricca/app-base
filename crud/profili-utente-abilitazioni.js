@@ -1,6 +1,6 @@
 const express = require('express');
 var exception = require('../model/exception');
-const sql = require('mssql/msnodesqlv8');
+const sql = require('mssql');
 const config = require('../utils/config')
 var connection = require('../config.db');
 function PostProfiliUtenteAbilitazioni(myRequest) {

@@ -1,4 +1,4 @@
-const sql = require('mssql/msnodesqlv8');
+const sql = require('mssql');
 const exception = require('../model/exception');
 const connection = require('../config.db');
 const calculatedSummary = require('./forms/calculated-summary');

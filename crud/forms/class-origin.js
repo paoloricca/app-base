@@ -1,4 +1,4 @@
-const sql = require('mssql/msnodesqlv8');
+const sql = require('mssql');
 const tedious = require('tedious');
 const connection = require('../../config.db');
 
@@ -129,27 +129,6 @@ function customPoolConfig(connectionString) {
         throw new Error('Server o porta SQL Server non validi.');
     }
 
-    const trustedConnection = connectionBoolean(
-        values.trustedconnection || values.integratedsecurity,
-        false
-    );
-    if (trustedConnection) {
-        if (!values.driver) {
-            throw new Error(
-                'La connessione Windows integrata richiede il parametro Driver ODBC installato sul server.'
-            );
-        }
-        return {
-            driver: 'msnodesqlv8',
-            config: {
-                connectionString: connectionString.trim(),
-                connectionTimeout: 10000,
-                requestTimeout: 15000,
-                pool: { min: 0, max: 1, idleTimeoutMillis: 10000 }
-            }
-        };
-    }
-
     const user = values.uid || values.userid || values.user || values.username;
     const password = values.pwd == null ? values.password : values.pwd;
     if (!user || password == null) {
@@ -171,7 +150,6 @@ function customPoolConfig(connectionString) {
     }
 
     return {
-        driver: 'tedious',
         config: {
             server: server,
             port: port || 1433,

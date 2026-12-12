@@ -9,10 +9,8 @@ var connection = {
     password: process.env.DB_PASSWORD,
 
     options: {
-        encrypt: process.env.DB_ENCRYPT !== 'false'
-    },
-    beforeConnect: (config) => {
-        config.conn_str += ";TrustServerCertificate=Yes;MultipleActiveResultSets=True";
+        encrypt: process.env.DB_ENCRYPT !== 'false',
+        trustServerCertificate: process.env.DB_TRUST_SERVER_CERTIFICATE !== 'false'
     }
 };
 

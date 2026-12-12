@@ -1,4 +1,4 @@
-const sql = require('mssql/msnodesqlv8');
+const sql = require('mssql');
 const connection = require('../config.db');
 
 async function execute(node, actor, profile, group, language, operation, enabled, direction) {
