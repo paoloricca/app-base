@@ -28,7 +28,7 @@ app.set('trust proxy', 1);
 const sessionMiddleware = session({
     store: redisStore,
     secret: config.SecretKey,
-	name: 'dcgroup.sid',
+	name: 'app-base.sid',
     resave: false,
     saveUninitialized: false,
     cookie: {

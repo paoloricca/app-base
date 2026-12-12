@@ -23,7 +23,6 @@ function readNumber(name, fallback) {
 const fileRedis = fileConfig.Redis || {};
 const config = {
     Port: readNumber('PORT', fileConfig.Port) || 3000,
-    SapWebServiceURL: process.env.SAP_WEB_SERVICE_URL || fileConfig.SapWebServiceURL,
     SecretKey: process.env.SESSION_SECRET || fileConfig.SecretKey,
     GmailUser: process.env.GMAIL_USER,
     GmailAppPassword: process.env.GMAIL_APP_PASSWORD,
