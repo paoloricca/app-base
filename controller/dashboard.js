@@ -77,72 +77,72 @@
         var text = labels[language] || labels.IT;
         var onboardingText = {
             IT: {
-                title: '👋 Benvenuto nella tua piattaforma!',
-                subtitle: 'Primi passi per configurare la tua organizzazione',
+                title: 'Benvenuto nella tua piattaforma!',
+                subtitle: 'Completa questi passi per iniziare a lavorare',
                 progress: function (count) { return count + ' di 4 completati (' + (count * 25) + '%)'; },
                 completed: 'Completato',
                 go: 'Vai',
                 success: 'Configurazione completata! Il tuo spazio di lavoro è pronto',
                 steps: [
                     ['Crea la tua organizzazione', 'La tua organizzazione è pronta.'],
-                    ['Invita i tuoi primi collaboratori', 'Aggiungi i membri del team e assegna i profili operativi.'],
-                    ['Configura i tuoi processi e workflow', 'Parti da zero oppure attiva un modello pronto.'],
+                    ['Invita i tuoi collaboratori', 'Aggiungi i membri del team e assegna i profili operativi.'],
+                    ['Crea il tuo ambiente di lavoro', 'Parti da zero oppure attiva un modello pronto.'],
                     ['Personalizza logo e colori aziendali', 'Configura l’identità visiva della tua organizzazione.']
                 ]
             },
             GB: {
-                title: '👋 Welcome to your platform!',
-                subtitle: 'First steps to set up your organization',
+                title: 'Welcome to your platform!',
+                subtitle: 'Complete these steps to get started',
                 progress: function (count) { return count + ' of 4 completed (' + (count * 25) + '%)'; },
                 completed: 'Completed',
                 go: 'Go',
                 success: 'Setup complete! Your workspace is ready',
                 steps: [
                     ['Create your organization', 'Your organization is ready.'],
-                    ['Invite your first collaborators', 'Add team members and assign their operating profiles.'],
-                    ['Configure processes and workflows', 'Start from scratch or activate an existing model.'],
+                    ['Invite your collaborators', 'Add team members and assign their operating profiles.'],
+                    ['Create your work environment', 'Start from scratch or activate an existing model.'],
                     ['Customize your company logo and colors', 'Set your organization’s visual identity.']
                 ]
             },
             ES: {
-                title: '👋 ¡Te damos la bienvenida a tu plataforma!',
-                subtitle: 'Primeros pasos para configurar tu organización',
+                title: '¡Te damos la bienvenida a tu plataforma!',
+                subtitle: 'Completa estos pasos para empezar a trabajar',
                 progress: function (count) { return count + ' de 4 completados (' + (count * 25) + '%)'; },
                 completed: 'Completado',
                 go: 'Ir',
                 success: '¡Configuración completada! Tu espacio de trabajo está listo',
                 steps: [
                     ['Crea tu organización', 'Tu organización está lista.'],
-                    ['Invita a tus primeros colaboradores', 'Añade miembros al equipo y asigna perfiles operativos.'],
-                    ['Configura tus procesos y flujos de trabajo', 'Empieza desde cero o activa un modelo existente.'],
+                    ['Invita a tus colaboradores', 'Añade miembros al equipo y asigna perfiles operativos.'],
+                    ['Crea tu entorno de trabajo', 'Empieza desde cero o activa un modelo existente.'],
                     ['Personaliza el logo y los colores de la empresa', 'Configura la identidad visual de tu organización.']
                 ]
             },
             CN: {
-                title: '👋 欢迎使用您的平台！',
-                subtitle: '设置组织的第一步',
+                title: '欢迎使用您的平台！',
+                subtitle: '完成以下步骤即可开始工作',
                 progress: function (count) { return '已完成 ' + count + ' 项，共 4 项（' + (count * 25) + '%）'; },
                 completed: '已完成',
                 go: '前往',
                 success: '配置已完成！您的工作区已准备就绪',
                 steps: [
                     ['创建组织', '您的组织已准备就绪。'],
-                    ['邀请首批协作者', '添加团队成员并分配操作配置。'],
-                    ['配置流程和工作流', '从头开始，或启用现有模板。'],
+                    ['邀请你的协作者', '添加团队成员并分配操作配置。'],
+                    ['创建你的工作环境', '从头开始，或启用现有模板。'],
                     ['自定义公司徽标和颜色', '设置组织的视觉标识。']
                 ]
             }
         }[language] || {
-            title: '👋 Benvenuto nella tua piattaforma!',
-            subtitle: 'Primi passi per configurare la tua organizzazione',
+            title: 'Benvenuto nella tua piattaforma!',
+            subtitle: 'Completa questi passi per iniziare a lavorare',
             progress: function (count) { return count + ' di 4 completati (' + (count * 25) + '%)'; },
             completed: 'Completato',
             go: 'Vai',
             success: 'Configurazione completata! Il tuo spazio di lavoro è pronto',
             steps: [
                 ['Crea la tua organizzazione', 'La tua organizzazione è pronta.'],
-                ['Invita i tuoi primi collaboratori', 'Aggiungi i membri del team e assegna i profili operativi.'],
-                ['Configura i tuoi processi e workflow', 'Parti da zero oppure attiva un modello pronto.'],
+                ['Invita i tuoi collaboratori', 'Aggiungi i membri del team e assegna i profili operativi.'],
+                ['Crea il tuo ambiente di lavoro', 'Parti da zero oppure attiva un modello pronto.'],
                 ['Personalizza logo e colori aziendali', 'Configura l’identità visiva della tua organizzazione.']
             ]
         };
