@@ -23,6 +23,19 @@ processi.get('/control-culture-textbox-script', (req, res) => {
     const filePath = path.resolve(__dirname, '../controls/ux/control.ux.culture.textbox.js');
     res.sendFile(filePath);
 });
+processi.get('/processi-create-from-scratch-script', (req, res) => {
+    const filePath = path.resolve(__dirname, '../controller/processi-create-from-scratch.js');
+    res.sendFile(filePath);
+});
+processi.get('/processi-create-from-scratch', function (req, res) {
+    if (!sessionUtil.verifyUser(req, res)) {
+        return;
+    }
+
+    res.status(200).render('processi-create-from-scratch', {
+        user: req.session.user
+    });
+});
 processi.get('/processi-gestione', async function (req, res) {
     if (!sessionUtil.verifyUser(req, res)) {
         return;

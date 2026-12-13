@@ -400,11 +400,7 @@ login.post('/login', (req, res) => {
                         cookies.set('storeduser', {expires: Date.now()});
                     */
 
-                    res.render('dashboard', {
-                        user: req.session.user,
-                        LanguageContext: req.body.LanguageContext,
-                        error: null
-                    });
+                    res.redirect('/dashboard');
                 }
             });
         }).catch(err => {
