@@ -229,6 +229,107 @@ function DeleteForms(myRequest) {
         throw JSON.stringify(new exception(sender, err.message || String(err), err.name, err.stack));
     });
 }
+function DeleteForm(myRequest) {
+    const modelId = Number(myRequest.IDModello);
+    const actorId = Number(myRequest.IdAttore);
+    if (!Number.isSafeInteger(modelId) || modelId <= 0 ||
+        !Number.isSafeInteger(actorId) || actorId <= 0) {
+        const error = new Error('Invalid form or actor ID.');
+        error.code = 'INVALID_FORM_ID';
+        return Promise.reject(error);
+    }
+
+    return withSqlTransaction(sql, connection, async transaction => {
+        const model = await new sql.Request(transaction)
+            .input('IDModello', sql.Int, modelId)
+            .input('IDAttore', sql.Int, actorId)
+            .query(
+                `SELECT IDModello
+                 FROM dbo.TModelli WITH (UPDLOCK, HOLDLOCK)
+                 WHERE IDModello = @IDModello
+                   AND IDAttore = @IDAttore
+                   AND IsVisible = 1`
+            );
+        if (!model.recordset.length) {
+            const error = new Error('The form does not exist or is not owned by this organization.');
+            error.code = 'FORM_NOT_FOUND';
+            throw error;
+        }
+
+        const references = await new sql.Request(transaction)
+            .input('IDModello', sql.Int, modelId)
+            .query(
+                `IF EXISTS (
+                     SELECT 1
+                     FROM dbo.TProcessi WITH (UPDLOCK, HOLDLOCK)
+                     WHERE IDModello = @IDModello
+                        OR IDVersione IN (
+                            SELECT IDVersione
+                            FROM dbo.TModelliVersioni
+                            WHERE IDModello = @IDModello
+                        )
+                 )
+                 OR EXISTS (
+                     SELECT 1
+                     FROM dbo.TModelliIstanze AS Instance WITH (UPDLOCK, HOLDLOCK)
+                     INNER JOIN dbo.TModelliVersioni AS Version
+                         ON Version.IDVersione = Instance.IDVersione
+                     WHERE Version.IDModello = @IDModello
+                 )
+                 OR EXISTS (
+                     SELECT 1
+                     FROM dbo.TModelliProdottiClassi AS ProductClass WITH (UPDLOCK, HOLDLOCK)
+                     WHERE ProductClass.IDVersione IN (
+                         SELECT IDVersione
+                         FROM dbo.TModelliVersioni
+                         WHERE IDModello = @IDModello
+                     )
+                        OR ProductClass.IDVersioneValutazione IN (
+                            SELECT IDVersione
+                            FROM dbo.TModelliVersioni
+                            WHERE IDModello = @IDModello
+                        )
+                 )
+                     SELECT 1 AS IsInUse;
+                 ELSE
+                     SELECT 0 AS IsInUse;`
+            );
+        if (references.recordset[0].IsInUse) {
+            const error = new Error('The form is used by processes or instances.');
+            error.code = 'FORM_IN_USE';
+            throw error;
+        }
+
+        const versions = await new sql.Request(transaction)
+            .input('IDModello', sql.Int, modelId)
+            .query(
+                `SELECT IDVersione
+                 FROM dbo.TModelliVersioni WITH (UPDLOCK, HOLDLOCK)
+                 WHERE IDModello = @IDModello
+                 ORDER BY IDVersione`
+            );
+        for (const version of versions.recordset) {
+            await new sql.Request(transaction)
+                .input('IDVersione', sql.Int, version.IDVersione)
+                .execute('dbo.SP_DELETE_FORMS_VERSION');
+        }
+
+        const deletedModel = await new sql.Request(transaction)
+            .input('IDModello', sql.Int, modelId)
+            .input('IDAttore', sql.Int, actorId)
+            .query(
+                `DELETE FROM dbo.TModelli
+                 WHERE IDModello = @IDModello
+                   AND IDAttore = @IDAttore
+                   AND IsVisible = 1`
+            );
+        if (deletedModel.rowsAffected[0] !== 1) {
+            const error = new Error('The form could not be deleted.');
+            error.code = 'FORM_NOT_FOUND';
+            throw error;
+        }
+    });
+}
 function PostForms(myRequest) {
     const sender = arguments.callee.name;
     return withSqlTransaction(sql, connection, async transaction => {
@@ -341,6 +442,7 @@ module.exports = {
     GetFormsVersion,
     CreateFormsVersion,
     DeleteFormsVersion,
+    DeleteForm,
     DeleteForms,
     PostForms,
     PostModel,

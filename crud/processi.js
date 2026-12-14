@@ -159,6 +159,9 @@ function GetProcessiManagement(myRequest) {
                                (@IdProcessoParent IS NULL AND P.IDProcessoParent IS NULL)
                                OR P.IDProcessoParent = @IdProcessoParent
                            )
+                       AND COALESCE(NULLIF(C.[${descriptionColumn}], N''),
+                                    NULLIF(C.Text_IT, N''), NULLIF(C.Text_GB, N''),
+                                    P.Descrizione) <> N'Configurazione'
                      ORDER BY P.Ordine, P.IDProcesso`,
                     function (queryError, result) {
                         if (queryError) {

@@ -162,6 +162,50 @@ forms.delete('/forms-version/:IDVersione', function (req, res) {
         });
     }
 });
+forms.delete('/forms/:IDModello', function (req, res) {
+    if (sessionUtil.verifyUser(req, res)) {
+        res.set('Access-Control-Allow-Origin', '*');
+
+        const IDModello = Number(req.params.IDModello);
+        if (!Number.isSafeInteger(IDModello) || IDModello <= 0) {
+            return res.status(200).json(new response('ERR', null, {
+                code: 'INVALID_FORM_ID',
+                message: 'IDModello non valido'
+            }));
+        }
+
+        crud.DeleteForm({
+            IDModello,
+            IdAttore: req.session.user.IdAttore
+        }).then(() => {
+            res.status(200).json(new response('OK', null, null));
+        }).catch(error => {
+            const messages = {
+                FORM_NOT_FOUND: {
+                    IT: 'Il form non esiste o non appartiene alla tua organizzazione.',
+                    GB: 'The form does not exist or does not belong to your organization.',
+                    ES: 'El formulario no existe o no pertenece a su organización.',
+                    CN: '表单不存在或不属于您的组织。'
+                },
+                FORM_IN_USE: {
+                    IT: 'Impossibile eliminare il form: è utilizzato da processi o istanze.',
+                    GB: 'The form cannot be deleted because it is used by processes or instances.',
+                    ES: 'No se puede eliminar el formulario porque está siendo utilizado por procesos o instancias.',
+                    CN: '无法删除表单：它正被流程或实例使用。'
+                }
+            };
+            const code = error && error.code;
+            const language = req.session.user.LanguageContext;
+            const message = messages[code]
+                ? (messages[code][language] || messages[code].IT)
+                : (error && error.message ? error.message : 'Eliminazione del form non riuscita.');
+            if (!messages[code]) {
+                console.error('[Forms Delete Error]', error);
+            }
+            res.status(200).json(new response('ERR', null, { code, message }));
+        });
+    }
+});
 forms.get('/forms', function (req, res) {
     var internetAvailable = require("internet-available");
     res.set('Access-Control-Allow-Origin', '*');

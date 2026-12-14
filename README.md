@@ -27,6 +27,12 @@ continues to require a default profile; invitation acceptance creates a
 temporary authenticated session for the welcome dashboard without assigning
 any profile or permissions.
 
+After installing the onboarding procedure, apply
+[self-onboarding-forms-permission.sql](sql/self-onboarding-forms-permission.sql)
+to grant newly registered administrator profiles the primary `Inserimento`
+action on the Forms page. Reapply it after deploying a new version of
+`SP_SELF_ONBOARDING`.
+
 ## Guida introduttiva amministratore
 
 La dashboard mostra agli account associati al gruppo e al profilo

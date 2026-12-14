@@ -64,6 +64,13 @@ $(function () {
         var option = JSON.parse(CtlDeleteVersion.attr('data-options'));
         deleteFormsVersion(option.args.IDVersione);
     });
+    var CtlDeleteForm = $('#container-confirm-delete-form').appendTo('body');
+    CtlDeleteForm.confirmDelete({
+        LanguageContext: $('#LanguageContext').val(),
+    });
+    CtlDeleteForm.bind('onconfirm', function () {
+        deleteForm(CtlDeleteForm.data('pendingDeleteId'));
+    });
 
 
     $('.btn-filter-close').click(function () {
@@ -466,6 +473,26 @@ $(function () {
             showDeleteVersionError(xhr.responseText || xhr.statusText, fnName);
         });
     }
+    deleteForm = function (IDModello) {
+        let fnName = getFnName();
+
+        $.ajax({
+            url: '/forms/' + encodeURIComponent(IDModello),
+            type: 'DELETE',
+        }).done(function (response) {
+            if (response.status === 'OK') {
+                var options = JSON.parse($('.forms-pager').attr('data-options'));
+                loadForms(options.pageSize, 1, lastFormsFilter);
+            } else {
+                var message = response.error && response.error.message
+                    ? response.error.message
+                    : 'Eliminazione del form non riuscita.';
+                ShowError(message, fnName);
+            }
+        }).fail(function (xhr) {
+            ShowError(xhr.responseText || xhr.statusText, fnName);
+        });
+    }
     var lastFormsFilter = '';
     loadForms = function (pageSize, pageIndex, filter) {
 
@@ -538,6 +565,10 @@ $(function () {
 
                                     $('.container-form-edit-' + row.IDModello).find('.btn-model-edit').click(function () {
                                         editForm(row);
+                                    });
+                                    $('.container-form-edit-' + row.IDModello).find('.btn-model-del').click(function () {
+                                        CtlDeleteForm.data('pendingDeleteId', Number(row.IDModello));
+                                        CtlDeleteForm.confirmDelete.show(CtlDeleteForm);
                                     });
 
                                 });
@@ -806,7 +837,7 @@ $(function () {
         type: "POST",
         data: {
             IdProfiloUtente: user.IDProfiloUtenteDefault,
-            IdProcesso: 19,
+            IdProcesso: 17,
             ActionName: 'Inserimento',
             LanguageContext: $('#LanguageContext').val()
         },
