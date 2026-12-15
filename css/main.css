@@ -2931,3 +2931,76 @@ a, btn {
         padding: 1.25rem 1rem 1rem;
     }
 }
+
+/* Stato vuoto processo - pagina /processi-gestione */
+.processi-empty-panel {
+    padding: 3rem 1rem;
+    text-align: center;
+    width: 100%;
+}
+.processi-empty-illustration {
+    font-size: 4rem;
+    color: #8aa0b8;
+    margin-bottom: 1.5rem;
+    opacity: 0.85;
+}
+.processi-empty-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #212529;
+    margin-bottom: 1rem;
+}
+.processi-empty-description {
+    font-size: 0.95rem;
+    color: #6c757d;
+    max-width: 480px;
+    margin: 0 auto 1.75rem;
+    line-height: 1.55;
+}
+.processi-empty-actions {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 1.75rem;
+}
+.processi-empty-actions .btn {
+    padding: 0.5rem 1.25rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    min-width: 150px;
+}
+.processi-empty-help {
+    color: #4c87b8;
+    font-size: 0.9rem;
+}
+.processi-empty-help-link {
+    color: #4c87b8;
+    text-decoration: none;
+    font-weight: 600;
+}
+.processi-empty-help-link:hover {
+    text-decoration: underline;
+}
+
+/* Quando non ci sono processi allarga la card per dare respiro allo stato vuoto */
+#processi-container.processi-empty-mode + .processi-empty-panel,
+#processi-container.processi-empty-mode {
+    max-height: none;
+    overflow-y: visible;
+}
+
+/* Responsive: su schermi piccoli impila i bottoni */
+@media (max-width: 575.98px) {
+    .processi-empty-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .processi-empty-actions .btn {
+        min-width: auto;
+        width: 100%;
+    }
+    .processi-empty-illustration {
+        font-size: 3rem;
+    }
+}

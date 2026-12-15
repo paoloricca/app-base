@@ -18,11 +18,14 @@
             var options = JSON.parse(plugin.attr('data-options'));
 
         };
-        $.fn.processi.load = function (IDProcesso, target) {
+        $.fn.processi.load = function (IDProcesso, target, onLoadComplete) {
             var control = target ? $(target) : plugin;
             var options = JSON.parse(control.attr('data-options'));
             if (!control.find('.processi-list').length) {
-                control.data('processi-pending-load', { IDProcesso: IDProcesso });
+                control.data('processi-pending-load', {
+                    IDProcesso: IDProcesso,
+                    onLoadComplete: onLoadComplete
+                });
                 return;
             }
 
@@ -37,6 +40,9 @@
             }).done(function (response) {
                 if (response.status == "ERR") {
                     ShowError(response.error.message, response.error.sender);
+                    if (IDProcesso == null && typeof onLoadComplete === 'function') {
+                        onLoadComplete(response.data || []);
+                    }
                 } else if (response.status == "OK") {
                     $.get("/controls/ui/control.ui.processo.ejs?" + Date.now()).done(function (templateString) {
                         $.each(response.data, function (key, processo) {
@@ -83,12 +89,22 @@
                                 }
                             });
                         });
+                        /* notifica il completamento del caricamento radice (es. stato vuoto) */
+                        if (IDProcesso == null && typeof onLoadComplete === 'function') {
+                            onLoadComplete(response.data || []);
+                        }
                     }).fail(function (xhr, status, errorThrown) {
                         ShowError(errorThrown || status, 'processi.row-template');
+                        if (IDProcesso == null && typeof onLoadComplete === 'function') {
+                            onLoadComplete(response.data || []);
+                        }
                     });
                 }
             }).fail(function (xhr, status, errorThrown) {
                 ShowError(errorThrown || status, 'processi.load');
+                if (IDProcesso == null && typeof onLoadComplete === 'function') {
+                    onLoadComplete([]);
+                }
             });
         }
 
@@ -118,7 +134,11 @@
                 var pendingLoad = plugin.data('processi-pending-load');
                 if (pendingLoad) {
                     plugin.removeData('processi-pending-load');
-                    plugin.processi.load(pendingLoad.IDProcesso, plugin);
+                    plugin.processi.load(
+                        pendingLoad.IDProcesso,
+                        plugin,
+                        pendingLoad.onLoadComplete
+                    );
                 }
 
                 /* raise plugin event */

@@ -63,6 +63,41 @@ $(function () {
         }
     };
 
+    var emptyStateTexts = {
+        IT: {
+            title: 'Nessun processo ancora configurato',
+            description: 'I processi sono i contenitori principali della tua organizzazione: creane uno per collegare i form dinamici, disegnare il workflow e generare la matrice RACI.',
+            create: 'Crea il tuo primo processo',
+            template: 'Attiva un modello predefinito',
+            help: 'Non sai da dove iniziare? Scopri come funziona in 3 passaggi →',
+            helpUrl: '/processi-create-from-scratch'
+        },
+        GB: {
+            title: 'No process configured yet',
+            description: 'Processes are the main containers of your organization: create one to connect dynamic forms, design the workflow and generate the RACI matrix.',
+            create: 'Create your first process',
+            template: 'Activate a predefined model',
+            help: "Don't know where to start? Discover how it works in 3 steps →",
+            helpUrl: '/processi-create-from-scratch'
+        },
+        ES: {
+            title: 'Ningún proceso configurado aún',
+            description: 'Los procesos son los contenedores principales de tu organización: crea uno para conectar formularios dinámicos, diseñar el flujo de trabajo y generar la matriz RACI.',
+            create: 'Crea tu primer proceso',
+            template: 'Activar un modelo predefinido',
+            help: '¿No sabes por dónde empezar? Descubre cómo funciona en 3 pasos →',
+            helpUrl: '/processi-create-from-scratch'
+        },
+        CN: {
+            title: '尚未配置任何流程',
+            description: '流程是组织的主要容器：创建一个以关联动态表单、设计工作流并生成 RACI 矩阵。',
+            create: '创建你的首个流程',
+            template: '启用预配置模板',
+            help: '不知道从哪里开始？了解如何在 3 步内运作 →',
+            helpUrl: '/processi-create-from-scratch'
+        }
+    }[languageContext];
+
     if (!contextMenus[languageContext]) {
         ShowError('Unsupported language context', 'processi-gestione');
         return;
@@ -75,6 +110,16 @@ $(function () {
         selectionEnabled: false,
         contextMenu: contextMenus[languageContext]
     });
+
+    var $processiEmptyState = $('#processi-empty-state');
+
+    /* imposta i testi dello stato vuoto */
+    $processiEmptyState.find('.processi-empty-title').text(emptyStateTexts.title);
+    $processiEmptyState.find('.processi-empty-description').text(emptyStateTexts.description);
+    $processiEmptyState.find('.processi-empty-create span').text(emptyStateTexts.create);
+    $processiEmptyState.find('.processi-empty-template span').text(emptyStateTexts.template);
+    $processiEmptyState.find('.processi-empty-help-link').text(emptyStateTexts.help)
+        .attr('href', emptyStateTexts.helpUrl);
 
     var $processEditModal = $('#processi-edit-modal');
     var $processEditForm = $processEditModal.find('#processi-edit-form');
@@ -534,6 +579,18 @@ $(function () {
         }
     }
 
+    /* Mostra/nasconde il pannello di stato vuoto quando non ci sono processi */
+    function updateEmptyState(processiData) {
+        var isEmpty = !processiData || processiData.length === 0;
+        if (isEmpty) {
+            ControlProcessi.addClass('processi-empty-mode');
+            $processiEmptyState.removeClass('d-none').show();
+        } else {
+            ControlProcessi.removeClass('processi-empty-mode');
+            $processiEmptyState.hide();
+        }
+    }
+
     function loadCustomActions(processId) {
         $customActionsList.empty();
         $customActionsLoading.show();
@@ -623,7 +680,7 @@ $(function () {
 
             bootstrap.Modal.getOrCreateInstance($processDeleteModal[0]).hide();
             ControlProcessi.find('.processi-list').empty();
-            ControlProcessi.processi.load(null, ControlProcessi);
+            ControlProcessi.processi.load(null, ControlProcessi, updateEmptyState);
         }).fail(function (xhr, status, errorThrown) {
             showProcessDeleteError(errorThrown || status, 'processi-gestione.deleteProcess');
         }).always(function () {
@@ -794,6 +851,14 @@ $(function () {
         createProcessForParent(null, null, null);
     });
 
+    /* Azioni del pannello di stato vuoto */
+    $processiEmptyState.on('click', '.processi-empty-create', function () {
+        createProcessForParent(null, null, null);
+    });
+    $processiEmptyState.on('click', '.processi-empty-template', function () {
+        window.location.href = '/onboarding/processes';
+    });
+
     $(document).on('click.processi-new', '#processi-container .processi-new', function (event) {
         event.preventDefault();
         event.stopPropagation();
@@ -920,14 +985,16 @@ $(function () {
                     : ControlProcessi.find('.processo-' + parentId + '-container');
                 if (parentId != null && $parentContainer.length) {
                     $parentContainer.children('[class^="processo-"][class$="-container"]').remove();
-                    ControlProcessi.processi.load(parentId, ControlProcessi);
+                    ControlProcessi.processi.load(parentId, ControlProcessi, function () {
+                        /* children were just rendered at root level check not needed */
+                    });
                 } else {
                     ControlProcessi.find('.processi-list').empty();
-                    ControlProcessi.processi.load(null, ControlProcessi);
+                    ControlProcessi.processi.load(null, ControlProcessi, updateEmptyState);
                 }
             } else {
                 ControlProcessi.find('.processi-list').empty();
-                ControlProcessi.processi.load(null, ControlProcessi);
+                ControlProcessi.processi.load(null, ControlProcessi, updateEmptyState);
             }
         }).fail(function (xhr, status, errorThrown) {
             showCustomActionError(errorThrown || status, 'processi-gestione.saveProcess');
@@ -1053,5 +1120,5 @@ $(function () {
         }
     }
 
-    ControlProcessi.processi.load(null, ControlProcessi);
+    ControlProcessi.processi.load(null, ControlProcessi, updateEmptyState);
 });

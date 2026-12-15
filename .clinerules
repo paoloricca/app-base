@@ -1,0 +1,46 @@
+# Lingua di Comunicazione
+- Rispondi, ragiona e fornisci sempre tutte le spiegazioni, i piani di lavoro e i commenti in chat in **italiano**, mantenendo in inglese solo i nomi tecnici del codice e i messaggi di commit se richiesti.
+
+# Architettura e Struttura del Progetto
+
+## Organizzazione delle Cartelle
+Il progetto segue un pattern architetturale suddiviso nelle seguenti cartelle principali. Ogni nuovo file deve essere posizionato esclusivamente nella cartella di competenza:
+- `/view`: contiene esclusivamente i file di presentazione, template e interfaccia utente.
+- `/controls`: contiene ui e ux di componenti riutilizzabili.
+- `/route`: contiene la definizione degli endpoint, degli URL e il routing verso i controller.
+- `/controller`: contiene la logica di gestione delle richieste HTTP, validazione input e coordinamento tra View, Model e CRUD. Non deve contenere query SQL dirette.
+- `/model`: contiene le classi delle entità dati.
+- `/crud`: contiene il livello di accesso ai dati (chiamate a stored procedure e operazioni di lettura/scrittura verso il database).
+- ** query hardcoded:** non scrivere query SQL (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) direttamente nel codice di eventuali file `/crud` che generi.
+  - **Solo Stored Procedure:** Ogni operazione sul database deve invocare esclusivamente una stored procedure. Prima di crearne una nuova, verifica tramite il server MCP `sqlserver` se esiste già una stored procedure simile che può essere aggiornata o riutilizzata senza creare regressioni; in caso contrario, creane una nuova preparando il relativo script `.sql` secondo le regole del database.
+
+## Regole di Creazione e Coerenza
+- **Analisi preventiva:** Prima di creare un nuovo file in una di queste cartelle, leggi almeno 1 o 2 file già esistenti nella stessa cartella per replicarne fedelmente stile, naming convention, importazioni, gestione errori e struttura del codice.
+- **Separazione delle responsabilità:** Quando implementi una nuova funzionalità end-to-end, suddividi sempre il codice nei rispettivi livelli (`model` -> `crud` -> `controller` -> `route` -> `view`) invece di concentrare tutta la logica in un unico file e, se possibile, verifica la presenza o crea oggetti ui/ux riutilizzabili nella cartella `controls`.
+- **Nessuna cartella arbitraria:** Non creare nuove cartelle nella root del progetto senza esplicita autorizzazione; utilizza sempre la struttura esistente.
+
+# Regole Database e SQL Server
+
+## Analisi e Sicurezza
+- Prima di creare o modificare qualsiasi query o stored procedure, interroga sempre il server MCP `sqlserver` per verificare i nomi esatti di tabelle, colonne, tipi di dato e il codice delle procedure già esistenti.
+- Non tentare mai di eseguire comandi di scrittura o modifica direttamente sul database: prepara sempre e solo file `.sql` su disco per l'esecuzione manuale da parte mia.
+## Convenzioni di Salvataggio
+- Salva tutti i nuovi script e le modifiche nella cartella `/sql` (già esistente).
+- Se crei nuove stored procedure, usa il nome esatto dell'oggetto come nome del file (es. `SP_NomeProcedura.sql`).
+## Standard di Scrittura T-SQL
+- Usa sempre `CREATE OR ALTER PROCEDURE` per rendere gli script idempotenti e rieseguibili in sicurezza.
+- Inserisci sempre `SET NOCOUNT ON;` all'inizio di ogni stored procedure.
+- Per le procedure che eseguono operazioni di scrittura (`INSERT`, `UPDATE`, `DELETE`), includi la gestione degli errori con `BEGIN TRY ... END TRY` e `BEGIN CATCH ... END CATCH` con transazione esplicita (`BEGIN TRAN` / `COMMIT` / `ROLLBACK`).
+- Specifica sempre lo schema degli oggetti (es. `dbo.NomeTabella`).
+- Evita `SELECT *` ed elenca esplicitamente solo tutte le colonne realmente necessarie.
+
+# Internazionalizzazione e Lingue (i18n)
+
+## Lingue Supportate
+Per ora, il sistema supporta le seguenti 4 lingue:
+- **IT** (Italiano)
+- **GB** (Inglese)
+- **CN** (Cinese)
+- **ES** (Spagnolo)
+
+

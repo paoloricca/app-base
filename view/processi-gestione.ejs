@@ -35,7 +35,7 @@
         </div>
     </div>
     <div class="container-fluid p-0 px-4">
-        <div class="col-12 col-xl-6 p-0">
+        <div class="col-12 p-0">
             <div class="card">
                 <div class="card-header p-3 f-roboto d-flex justify-content-between align-items-center">
                     <b>
@@ -54,6 +54,24 @@
                 </div>
                 <div class="card-body p-2 f-roboto">
                     <div id="processi-container" style="overflow-y:auto; max-height:75vh;"></div>
+                    <div id="processi-empty-state" class="processi-empty-panel" style="display:none;">
+                        <div class="processi-empty-illustration">
+                            <img src="/images/empty-state-processi.svg" alt="" style="width: 340px; height: auto; margin-bottom: 1.5rem;" />
+                        </div>
+                        <h3 class="processi-empty-title"></h3>
+                        <p class="processi-empty-description"></p>
+                        <div class="processi-empty-actions">
+                            <button type="button" class="btn btn-primary processi-empty-create">
+                                <i class="bi bi-plus-lg me-2" aria-hidden="true"></i><span></span>
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary processi-empty-template">
+                                <span></span>
+                            </button>
+                        </div>
+                        <div class="processi-empty-help mt-3">
+                            <a class="processi-empty-help-link" href="#" role="link"></a>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
