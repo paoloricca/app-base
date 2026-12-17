@@ -82,6 +82,9 @@ processi.post('/processi-gestione', function (req, res) {
     if (sessionUtil.verifyUser(req, res)) {
         res.set('Access-Control-Allow-Origin', '*');
         crud.CreateProcessiManagement({
+            IdAttore: req.session.user.IdAttore,
+            IdGruppoOperativo: req.session.user.IdGruppoOperativoDefault,
+            IdProfiloUtente: req.session.user.IDProfiloUtenteDefault,
             Process: req.body.Process
         }).then(process => {
             res.status(200).json(

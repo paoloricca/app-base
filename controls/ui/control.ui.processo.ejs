@@ -1,4 +1,4 @@
-<div class="processo-<%= processo.IDProc %>-container">
+<div class="processo-<%= processo.IDProc %>-container"<% if (processo.IsSystemConfiguration === true || processo.IsSystemConfiguration === 1 || processo.IsSystemConfiguration === '1') { %> data-is-system-configuration="true"<% } %>>
     <div class="w-100 p-0 process-bg">
         <div class="d-flex align-items-center w-100 p-1 text-start btn btn-processo-<%= processo.IDProc %>">
             <a class="flex-grow-1 text-start btn p-0 text-secondary f-roboto" style="min-width:0; overflow-wrap:anywhere;" data-idprocesso="<%= processo.IDProc %>">
@@ -16,16 +16,20 @@
                             <div class="app-context-menu-heading"><b><%= processo.Description %></b></div>
                         </li>
                         <li><hr class="dropdown-divider"></li>
-                        <li><button type="button" class="dropdown-item p-2 processi-new"
+<% var isSystemConfiguration = processo.IsSystemConfiguration === true || processo.IsSystemConfiguration === 1 || processo.IsSystemConfiguration === '1'; %>
+<% var isMenuOnly = (processo.IsMenu === true || processo.IsMenu === 1 || processo.IsMenu === '1') && !(processo.IsProcess === true || processo.IsProcess === 1 || processo.IsProcess === '1'); %>
+<% if (!isMenuOnly) { %>
+                        <li><button type="button" class="dropdown-item p-2 processi-custom-actions"<% if (isSystemConfiguration) { %> disabled<% } %>
+                            data-idprocesso="<%= processo.IDProc %>"
+                            data-process-description="<%= processo.Description %>"><i class="bi bi-lightning"></i>&nbsp;&nbsp;<%= contextMenu.customActions %></button></li>
+<% } %>
+                        <li><button type="button" class="dropdown-item p-2 processi-new"<% if (isSystemConfiguration) { %> disabled<% } %>
                             data-idprocesso="<%= processo.IDProc %>"
                             data-process-description="<%= processo.Description %>"
                             data-parent-description="<%= processo.ParentDescription || '' %>"><i class="bi bi-plus-lg"></i>&nbsp;&nbsp;<%= contextMenu.new %></button></li>
-                        <li><button type="button" class="dropdown-item p-2 processi-edit"
+                        <li><button type="button" class="dropdown-item p-2 processi-edit"<% if (isSystemConfiguration) { %> disabled<% } %>
                             data-idprocesso="<%= processo.IDProc %>"><i class="bi bi-pencil"></i>&nbsp;&nbsp;<%= contextMenu.edit %></button></li>
-                        <li><button type="button" class="dropdown-item p-2 processi-custom-actions"
-                            data-idprocesso="<%= processo.IDProc %>"
-                            data-process-description="<%= processo.Description %>"><i class="bi bi-lightning"></i>&nbsp;&nbsp;<%= contextMenu.customActions %></button></li>
-                        <li><button type="button" class="dropdown-item p-2 processi-delete"
+                        <li><button type="button" class="dropdown-item p-2 processi-delete"<% if (isSystemConfiguration) { %> disabled<% } %>
                             data-idprocesso="<%= processo.IDProc %>"
                             data-process-description="<%= processo.Description %>"><i class="bi bi-trash"></i>&nbsp;&nbsp;<%= contextMenu.delete %></button></li>
                         <li><button type="button" class="dropdown-item p-2"><i class="bi bi-x-lg"></i>&nbsp;&nbsp;<%= contextMenu.cancel %></button></li>

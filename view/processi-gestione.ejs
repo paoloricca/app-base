@@ -52,8 +52,117 @@
                         <% if (user.LanguageContext == "CN") { %>新建<% } %>
                     </button>
                 </div>
-                <div class="card-body p-2 f-roboto">
-                    <div id="processi-container" style="overflow-y:auto; max-height:75vh;"></div>
+                <div class="card-body p-0 f-roboto">
+                    <div id="processi-management-layout" class="processi-management-layout d-none">
+                        <section id="processi-tree-panel" class="processi-tree-panel">
+                            <div class="processi-panel-heading">
+                                <div>
+                                    <h2 class="processi-panel-title">
+                                        <% if (user.LanguageContext == "IT") { %>Il mio menu operativo<% } %>
+                                        <% if (user.LanguageContext == "GB") { %>My operational menu<% } %>
+                                        <% if (user.LanguageContext == "ES") { %>Mi menú operativo<% } %>
+                                        <% if (user.LanguageContext == "CN") { %>我的操作菜单<% } %>
+                                    </h2>
+                                    <p class="processi-panel-subtitle">
+                                        <% if (user.LanguageContext == "IT") { %>Organizza voci e moduli che compongono il menu della tua organizzazione.<% } %>
+                                        <% if (user.LanguageContext == "GB") { %>Organize the items and forms that make up your organization's menu.<% } %>
+                                        <% if (user.LanguageContext == "ES") { %>Organiza los elementos y formularios que componen el menú de su organización.<% } %>
+                                        <% if (user.LanguageContext == "CN") { %>整理构成组织菜单的项目和表单。<% } %>
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="processi-panel-body">
+                                <div id="processi-container" style="overflow-y:auto; max-height:75vh;"></div>
+                            </div>
+                        </section>
+                        <aside id="processi-help-panel" class="processi-help-panel">
+                            <div class="processi-help-heading">
+                                <span class="processi-help-icon" aria-hidden="true"><i class="bi bi-compass"></i></span>
+                                <div>
+                                    <h2 class="processi-help-title">
+                                        <% if (user.LanguageContext == "IT") { %>Come gestire il menu operativo<% } %>
+                                        <% if (user.LanguageContext == "GB") { %>How to manage the operational menu<% } %>
+                                        <% if (user.LanguageContext == "ES") { %>Cómo gestionar el menú operativo<% } %>
+                                        <% if (user.LanguageContext == "CN") { %>如何管理操作菜单<% } %>
+                                    </h2>
+                                    <p class="processi-help-subtitle">
+                                        <% if (user.LanguageContext == "IT") { %>Tre passaggi per trasformare un'idea in una voce utilizzabile nel menu.<% } %>
+                                        <% if (user.LanguageContext == "GB") { %>Three steps to turn an idea into a usable menu item.<% } %>
+                                        <% if (user.LanguageContext == "ES") { %>Tres pasos para convertir una idea en un elemento utilizable del menú.<% } %>
+                                        <% if (user.LanguageContext == "CN") { %>将想法转化为可用的菜单项的三个步骤。<% } %>
+                                    </p>
+                                </div>
+                            </div>
+                            <ol class="processi-help-steps">
+                                <li>
+                                    <div class="processi-help-step">
+                                        <span class="processi-help-step-number">1</span>
+                                        <div>
+                                            <h3>
+                                                <% if (user.LanguageContext == "IT") { %>Crea una voce di menu<% } %>
+                                                <% if (user.LanguageContext == "GB") { %>Create a menu item<% } %>
+                                                <% if (user.LanguageContext == "ES") { %>Cree un elemento de menú<% } %>
+                                                <% if (user.LanguageContext == "CN") { %>创建菜单项<% } %>
+                                            </h3>
+                                            <p>
+                                                <% if (user.LanguageContext == "IT") { %>Usa <strong>Nuovo</strong> e mantieni attiva l'opzione <strong>Voce di menu</strong> per raggruppare processi correlati.<% } %>
+                                                <% if (user.LanguageContext == "GB") { %>Use <strong>New</strong> and keep <strong>Menu item</strong> enabled to group related processes.<% } %>
+                                                <% if (user.LanguageContext == "ES") { %>Use <strong>Nuevo</strong> y mantenga activa la opción <strong>Elemento de menú</strong> para agrupar procesos relacionados.<% } %>
+                                                <% if (user.LanguageContext == "CN") { %>使用<strong>新建</strong>并保持<strong>菜单项</strong>开启，以对相关流程进行分组。<% } %>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="processi-help-step">
+                                        <span class="processi-help-step-number">2</span>
+                                        <div>
+                                            <h3>
+                                                <% if (user.LanguageContext == "IT") { %>Aggiungi un modulo da compilare<% } %>
+                                                <% if (user.LanguageContext == "GB") { %>Add a form to complete<% } %>
+                                                <% if (user.LanguageContext == "ES") { %>Añada un formulario<% } %>
+                                                <% if (user.LanguageContext == "CN") { %>添加要填写的表单<% } %>
+                                            </h3>
+                                            <p>
+                                                <% if (user.LanguageContext == "IT") { %>Dal menu a tre puntini scegli <strong>Nuovo</strong>, attiva <strong>Modulo da compilare</strong> e collega Form e versione.<% } %>
+                                                <% if (user.LanguageContext == "GB") { %>From the three-dot menu choose <strong>New</strong>, enable <strong>Form to complete</strong> and link the Form and version.<% } %>
+                                                <% if (user.LanguageContext == "ES") { %>En el menú de tres puntos elija <strong>Nuevo</strong>, active <strong>Formulario</strong> y vincule el formulario y su versión.<% } %>
+                                                <% if (user.LanguageContext == "CN") { %>从三点菜单中选择<strong>新建</strong>，启用<strong>要填写的表单</strong>，并关联表单及其版本。<% } %>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="processi-help-step">
+                                        <span class="processi-help-step-number">3</span>
+                                        <div>
+                                            <h3>
+                                                <% if (user.LanguageContext == "IT") { %>Collega il Workflow, se necessario<% } %>
+                                                <% if (user.LanguageContext == "GB") { %>Link the Workflow, if needed<% } %>
+                                                <% if (user.LanguageContext == "ES") { %>Vincule el Workflow, si es necesario<% } %>
+                                                <% if (user.LanguageContext == "CN") { %>如有需要，关联工作流<% } %>
+                                            </h3>
+                                            <p>
+                                                <% if (user.LanguageContext == "IT") { %>Attiva <strong>Workflow</strong> e seleziona il workflow collegato e la relativa versione.<% } %>
+                                                <% if (user.LanguageContext == "GB") { %>Enable <strong>Workflow</strong> and select the linked workflow and its version.<% } %>
+                                                <% if (user.LanguageContext == "ES") { %>Active <strong>Workflow</strong> y seleccione el workflow vinculado y su versión.<% } %>
+                                                <% if (user.LanguageContext == "CN") { %>启用<strong>工作流</strong>，然后选择关联的工作流及其版本。<% } %>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </li>
+                            </ol>
+                            <div class="processi-help-tip">
+                                <i class="bi bi-lightbulb" aria-hidden="true"></i>
+                                <span>
+                                    <% if (user.LanguageContext == "IT") { %>Per modificare una voce esistente usa <strong>Modifica</strong> dal menu a tre puntini sulla voce.<% } %>
+                                    <% if (user.LanguageContext == "GB") { %>To modify an existing item, use <strong>Edit</strong> from the three-dot menu on the item.<% } %>
+                                    <% if (user.LanguageContext == "ES") { %>Para modificar un elemento existente, use <strong>Editar</strong> desde el menú de tres puntos.<% } %>
+                                    <% if (user.LanguageContext == "CN") { %>要修改现有项目，请使用该项目三点菜单中的<strong>修改</strong>。<% } %>
+                                </span>
+                            </div>
+                        </aside>
+                    </div>
                     <div id="processi-empty-state" class="processi-empty-panel" style="display:none;">
                         <div class="processi-empty-illustration">
                             <img src="/images/empty-state-processi.svg" alt="" style="width: 340px; height: auto; margin-bottom: 1.5rem;" />
@@ -149,11 +258,11 @@
         </div>
     </div>
     <div class="modal fade" id="processi-edit-modal" tabindex="-1" aria-labelledby="processi-edit-title" aria-hidden="true" data-bs-focus="false">
-        <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-dialog modal-dialog-centered modal-lg processi-edit-dialog">
             <div class="modal-content">
                 <form id="processi-edit-form" novalidate>
                 <div class="modal-header">
-                    <h5 class="modal-title f-roboto b" id="processi-edit-title">
+                    <h5 class="modal-title f-roboto b processi-edit-title-main" id="processi-edit-title">
                         <span class="processi-edit-title-label">
                             <% if (user.LanguageContext == "IT") { %>Modifica processo<% } %>
                             <% if (user.LanguageContext == "GB") { %>Edit process<% } %>
@@ -168,245 +277,110 @@
                     <div class="text-center processi-edit-loading" style="display:none;">
                         <span class="spinner-border text-info" role="status"></span>
                     </div>
-                    <div class="row g-3 processi-edit-fields">
-                        <div class="col-lg-8 processi-edit-details">
-                            <div class="row g-3">
-                        <div class="col-md-6">
-                            <label for="processi-edit-parent" class="form-label processi-edit-parent-label">
-                                <% if (user.LanguageContext == "IT") { %>ID processo padre<% } %>
-                                <% if (user.LanguageContext == "GB") { %>Parent process ID<% } %>
-                                <% if (user.LanguageContext == "ES") { %>ID del proceso padre<% } %>
-                                <% if (user.LanguageContext == "CN") { %>父流程 ID<% } %>
-                            </label>
-                            <select class="form-select" id="processi-edit-parent">
-                                <option value="">
-                                    <% if (user.LanguageContext == "IT") { %>Nessun processo padre<% } %>
-                                    <% if (user.LanguageContext == "GB") { %>No parent process<% } %>
-                                    <% if (user.LanguageContext == "ES") { %>Sin proceso padre<% } %>
-                                    <% if (user.LanguageContext == "CN") { %>无父流程<% } %>
-                                </option>
-                            </select>
-                            <div class="invalid-feedback processi-edit-parent-feedback">
-                                <% if (user.LanguageContext == "IT") { %>Seleziona il processo padre.<% } %>
-                                <% if (user.LanguageContext == "GB") { %>Select the parent process.<% } %>
-                                <% if (user.LanguageContext == "ES") { %>Seleccione el proceso padre.<% } %>
-                                <% if (user.LanguageContext == "CN") { %>请选择父流程。<% } %>
+                    <div class="processi-edit-fields">
+                        <div class="processi-edit-info-banner">
+                            <i class="bi bi-info-circle" aria-hidden="true"></i>
+                            <span>
+                                <% if (user.LanguageContext == "IT") { %>Definisci il processo con il nome già usato all'interno della tua organizzazione e stabilisci se usarlo come una voce di menu o un modulo da compilare.<% } %>
+                                <% if (user.LanguageContext == "GB") { %>Define the process with the name already used in your organization and decide whether to use it as a menu item or a form to complete.<% } %>
+                                <% if (user.LanguageContext == "ES") { %>Defina el proceso con el nombre que ya se usa en su organización y decida si utilizarlo como elemento de menú o como formulario.<% } %>
+                                <% if (user.LanguageContext == "CN") { %>使用组织中已使用的名称定义流程，并决定将其用作菜单项还是要填写的表单。<% } %>
+                            </span>
+                        </div>
+                        <div class="processi-edit-area">
+                            <i class="bi bi-diagram-3" aria-hidden="true"></i>
+                            <span>
+                                <% if (user.LanguageContext == "IT") { %>Area di appartenenza:<% } %>
+                                <% if (user.LanguageContext == "GB") { %>Belonging area:<% } %>
+                                <% if (user.LanguageContext == "ES") { %>Área de pertenencia:<% } %>
+                                <% if (user.LanguageContext == "CN") { %>所属区域：<% } %>
+                                <strong class="processi-edit-area-value"></strong>
+                            </span>
+                        </div>
+                        <select class="d-none" id="processi-edit-parent" aria-hidden="true">
+                            <option value=""></option>
+                        </select>
+                        <div class="processi-edit-description-control"></div>
+                        <div class="processi-edit-section-title mt-3">STRUTTURA E COLLEGAMENTI</div>
+                        <div class="processi-structure-card">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <label class="form-label mb-0 processi-structure-title" for="processi-edit-IsMenu"><% if (user.LanguageContext == "IT") { %>Voce di menu<% } %><% if (user.LanguageContext == "GB") { %>Menu item<% } %><% if (user.LanguageContext == "ES") { %>Elemento de menú<% } %><% if (user.LanguageContext == "CN") { %>菜单项<% } %></label>
+                                <div class="form-check form-switch mb-0"><input class="form-check-input processi-edit-bit" type="checkbox" id="processi-edit-IsMenu" data-field="IsMenu"></div>
                             </div>
+                            <div class="processi-edit-card-banner"><i class="bi bi-info-circle" aria-hidden="true"></i><span><% if (user.LanguageContext == "IT") { %>Raggruppa processi correlati sotto una voce principale per mantenere ordinato il menu operativo<% } %><% if (user.LanguageContext == "GB") { %>Groups related processes under a main item to keep the operational menu organized<% } %><% if (user.LanguageContext == "ES") { %>Agrupe procesos relacionados bajo un elemento principal para mantener organizado el menú<% } %><% if (user.LanguageContext == "CN") { %>将相关流程分组到主项下，以保持操作菜单整洁<% } %></span></div>
                         </div>
-                        <div class="col-md-6 processi-edit-description-control">
-                        </div>
-                        <div class="col-md-6">
-                            <label for="processi-edit-page-url" class="form-label">
-                                <% if (user.LanguageContext == "IT") { %>URL pagina<% } %>
-                                <% if (user.LanguageContext == "GB") { %>Page URL<% } %>
-                                <% if (user.LanguageContext == "ES") { %>URL de la página<% } %>
-                                <% if (user.LanguageContext == "CN") { %>页面 URL<% } %>
-                            </label>
-                            <input type="text" maxlength="50" class="form-control" id="processi-edit-page-url">
-                        </div>
-                        <div class="col-md-6 d-none">
-                            <label for="processi-edit-page-url-vendor" class="form-label">
-                                <% if (user.LanguageContext == "IT") { %>URL pagina fornitore<% } %>
-                                <% if (user.LanguageContext == "GB") { %>Vendor page URL<% } %>
-                                <% if (user.LanguageContext == "ES") { %>URL de la página del proveedor<% } %>
-                                <% if (user.LanguageContext == "CN") { %>供应商页面 URL<% } %>
-                            </label>
-                            <input type="text" maxlength="50" class="form-control" id="processi-edit-page-url-vendor">
-                        </div>
-                        <div class="col-md-6">
-                            <label for="processi-edit-parameters" class="form-label">
-                                <% if (user.LanguageContext == "IT") { %>Parametri<% } %>
-                                <% if (user.LanguageContext == "GB") { %>Parameters<% } %>
-                                <% if (user.LanguageContext == "ES") { %>Parámetros<% } %>
-                                <% if (user.LanguageContext == "CN") { %>参数<% } %>
-                            </label>
-                            <textarea maxlength="255" class="form-control" rows="2" id="processi-edit-parameters"></textarea>
-                        </div>
-                        <div class="col-md-6">
-                            <label for="processi-edit-image-url" class="form-label">
-                                <% if (user.LanguageContext == "IT") { %>URL immagine<% } %>
-                                <% if (user.LanguageContext == "GB") { %>Image URL<% } %>
-                                <% if (user.LanguageContext == "ES") { %>URL de imagen<% } %>
-                                <% if (user.LanguageContext == "CN") { %>图片 URL<% } %>
-                            </label>
-                            <textarea class="form-control" rows="2" id="processi-edit-image-url"></textarea>
-                        </div>
-                        <div class="col-md-6">
-                            <label for="processi-edit-order" class="form-label">
-                                <% if (user.LanguageContext == "IT") { %>Ordine<% } %>
-                                <% if (user.LanguageContext == "GB") { %>Order<% } %>
-                                <% if (user.LanguageContext == "ES") { %>Orden<% } %>
-                                <% if (user.LanguageContext == "CN") { %>顺序<% } %>
-                            </label>
-                            <input type="number" step="1" class="form-control" id="processi-edit-order">
-                        </div>
-                        <div class="col-md-6">
-                            <label for="processi-edit-linked-object" class="form-label">
-                                <% if (user.LanguageContext == "IT") { %>Oggetto collegato<% } %>
-                                <% if (user.LanguageContext == "GB") { %>Linked object<% } %>
-                                <% if (user.LanguageContext == "ES") { %>Objeto vinculado<% } %>
-                                <% if (user.LanguageContext == "CN") { %>关联对象<% } %>
-                            </label>
-                            <input type="text" class="form-control" id="processi-edit-linked-object">
-                        </div>
-                        <div class="col-md-6">
-                            <label for="processi-edit-object-name" class="form-label">
-                                <% if (user.LanguageContext == "IT") { %>Nome oggetto<% } %>
-                                <% if (user.LanguageContext == "GB") { %>Object name<% } %>
-                                <% if (user.LanguageContext == "ES") { %>Nombre del objeto<% } %>
-                                <% if (user.LanguageContext == "CN") { %>对象名称<% } %>
-                            </label>
-                            <input type="text" class="form-control" id="processi-edit-object-name">
-                        </div>
-                        <div class="col-md-6">
-                            <label for="processi-edit-object-pk" class="form-label">
-                                <% if (user.LanguageContext == "IT") { %>Chiave primaria oggetto<% } %>
-                                <% if (user.LanguageContext == "GB") { %>Object primary key<% } %>
-                                <% if (user.LanguageContext == "ES") { %>Clave primaria del objeto<% } %>
-                                <% if (user.LanguageContext == "CN") { %>对象主键<% } %>
-                            </label>
-                            <input type="text" class="form-control" id="processi-edit-object-pk">
-                        </div>
-                        <div class="col-md-6">
-                            <label for="processi-edit-object-fk" class="form-label">
-                                <% if (user.LanguageContext == "IT") { %>Chiave esterna oggetto<% } %>
-                                <% if (user.LanguageContext == "GB") { %>Object foreign key<% } %>
-                                <% if (user.LanguageContext == "ES") { %>Clave externa del objeto<% } %>
-                                <% if (user.LanguageContext == "CN") { %>对象外键<% } %>
-                            </label>
-                            <input type="text" class="form-control" id="processi-edit-object-fk">
-                        </div>
+                        <div class="processi-structure-card">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <label class="form-label mb-0 processi-structure-title" for="processi-edit-IsProcess"><% if (user.LanguageContext == "IT") { %>Modulo da compilare<% } %><% if (user.LanguageContext == "GB") { %>Form to complete<% } %><% if (user.LanguageContext == "ES") { %>Formulario<% } %><% if (user.LanguageContext == "CN") { %>要填写的表单<% } %></label>
+                                <div class="form-check form-switch mb-0"><input class="form-check-input processi-edit-bit" type="checkbox" id="processi-edit-IsProcess" data-field="IsProcess"></div>
                             </div>
-                        </div>
-                        <div class="col-lg-4 processi-edit-taps">
-                            <div class="row g-2">
-                                <div class="col-12">
-                                    <label class="form-label" for="processi-edit-IsPublic">
-                                        <% if (user.LanguageContext == "IT") { %>Pubblico<% } %>
-                                        <% if (user.LanguageContext == "GB") { %>Public<% } %>
-                                        <% if (user.LanguageContext == "ES") { %>Público<% } %>
-                                        <% if (user.LanguageContext == "CN") { %>公开<% } %>
-                                    </label>
-                                    <div class="form-check form-switch d-flex align-items-center gap-2"><input class="form-check-input processi-edit-bit" type="checkbox" id="processi-edit-IsPublic" data-field="IsPublic"></div>
-                                </div>
-                                <div class="col-12">
-                                    <label class="form-label" for="processi-edit-IsMenu">
-                                        <% if (user.LanguageContext == "IT") { %>Voce di menu<% } %>
-                                        <% if (user.LanguageContext == "GB") { %>Menu item<% } %>
-                                        <% if (user.LanguageContext == "ES") { %>Elemento de menú<% } %>
-                                        <% if (user.LanguageContext == "CN") { %>菜单项<% } %>
-                                    </label>
-                                    <div class="form-check form-switch d-flex align-items-center gap-2"><input class="form-check-input processi-edit-bit" type="checkbox" id="processi-edit-IsMenu" data-field="IsMenu"></div>
-                                </div>
-                                <div class="col-12">
-                                    <label class="form-label" for="processi-edit-IsProcess">
-                                        <% if (user.LanguageContext == "IT") { %>Processo<% } %>
-                                        <% if (user.LanguageContext == "GB") { %>Process<% } %>
-                                        <% if (user.LanguageContext == "ES") { %>Proceso<% } %>
-                                        <% if (user.LanguageContext == "CN") { %>流程<% } %>
-                                    </label>
-                                    <div class="form-check form-switch d-flex align-items-center gap-2"><input class="form-check-input processi-edit-bit" type="checkbox" id="processi-edit-IsProcess" data-field="IsProcess"></div>
+                            <div class="processi-edit-card-banner"><i class="bi bi-info-circle" aria-hidden="true"></i><span><% if (user.LanguageContext == "IT") { %>Contenitore a cui collegare le informazioni da compilare (Form) e il flusso operativo di avanzamento (Workflow).<% } %><% if (user.LanguageContext == "GB") { %>Container to link the information to complete (Form) and the operational workflow.<% } %><% if (user.LanguageContext == "ES") { %>Contenedor para vincular la información (Formulario) y el flujo operativo (Workflow).<% } %><% if (user.LanguageContext == "CN") { %>用于关联要填写的信息（表单）和操作工作流的容器。<% } %></span></div>
+                            <div class="processi-module-fields" style="display:none;">
+                                <div class="processi-edit-subpanel">
+                                    <div class="processi-edit-subpanel-title"><i class="bi bi-menu-button-wide me-1" aria-hidden="true"></i>Form</div>
                                     <div class="processi-edit-model-fields mt-2" style="display:none;">
-                                        <div class="mb-2">
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
                                             <label class="form-label" for="processi-edit-model">
-                                                <% if (user.LanguageContext == "IT") { %>Form<% } %>
-                                                <% if (user.LanguageContext == "GB") { %>Form<% } %>
-                                                <% if (user.LanguageContext == "ES") { %>Formulario<% } %>
-                                                <% if (user.LanguageContext == "CN") { %>表单<% } %>
+                                                <% if (user.LanguageContext == "IT") { %>Form collegato<% } %>
+                                                <% if (user.LanguageContext == "GB") { %>Linked form<% } %>
+                                                <% if (user.LanguageContext == "ES") { %>Formulario vinculado<% } %>
+                                                <% if (user.LanguageContext == "CN") { %>关联表单<% } %>
                                             </label>
                                             <select class="form-select" id="processi-edit-model">
-                                                <option value="">
-                                                    <% if (user.LanguageContext == "IT") { %>Seleziona un form<% } %>
-                                                    <% if (user.LanguageContext == "GB") { %>Select a form<% } %>
-                                                    <% if (user.LanguageContext == "ES") { %>Seleccione un formulario<% } %>
-                                                    <% if (user.LanguageContext == "CN") { %>选择表单<% } %>
-                                                </option>
+                                                <option value="">...</option>
                                             </select>
-                                        </div>
-                                        <div>
+                                            </div>
+                                            <div class="col-md-6">
                                             <label class="form-label" for="processi-edit-version">
-                                                <% if (user.LanguageContext == "IT") { %>Versioni<% } %>
-                                                <% if (user.LanguageContext == "GB") { %>Versions<% } %>
-                                                <% if (user.LanguageContext == "ES") { %>Versiones<% } %>
-                                                <% if (user.LanguageContext == "CN") { %>版本<% } %>
+                                                <% if (user.LanguageContext == "IT") { %>Versione Form<% } %>
+                                                <% if (user.LanguageContext == "GB") { %>Form version<% } %>
+                                                <% if (user.LanguageContext == "ES") { %>Versión del formulario<% } %>
+                                                <% if (user.LanguageContext == "CN") { %>表单版本<% } %>
                                             </label>
                                             <select class="form-select" id="processi-edit-version" disabled>
-                                                <option value="">
-                                                    <% if (user.LanguageContext == "IT") { %>Seleziona una versione<% } %>
-                                                    <% if (user.LanguageContext == "GB") { %>Select a version<% } %>
-                                                    <% if (user.LanguageContext == "ES") { %>Seleccione una versión<% } %>
-                                                    <% if (user.LanguageContext == "CN") { %>选择版本<% } %>
-                                                </option>
+                                                <option value="">...</option>
                                             </select>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-12">
-                                    <label class="form-label" for="processi-edit-HasWorkflow">
-                                        <% if (user.LanguageContext == "IT") { %>Ha workflow<% } %>
-                                        <% if (user.LanguageContext == "GB") { %>Has workflow<% } %>
-                                        <% if (user.LanguageContext == "ES") { %>Tiene workflow<% } %>
-                                        <% if (user.LanguageContext == "CN") { %>启用工作流<% } %>
-                                    </label>
-                                    <div class="form-check form-switch d-flex align-items-center gap-2"><input class="form-check-input processi-edit-bit" type="checkbox" id="processi-edit-HasWorkflow" data-field="HasWorkflow"></div>
+                                <div class="processi-edit-subpanel">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <label class="form-label mb-0 processi-structure-title" for="processi-edit-HasWorkflow"><i class="bi bi-diagram-2 me-1" aria-hidden="true"></i>Workflow</label>
+                                        <div class="form-check form-switch mb-0"><input class="form-check-input processi-edit-bit" type="checkbox" id="processi-edit-HasWorkflow" data-field="HasWorkflow"></div>
+                                    </div>
                                     <div class="processi-edit-workflow-fields mt-2" style="display:none;">
-                                        <div class="mb-2">
-                                            <label class="form-label" for="processi-edit-workflow">Workflow</label>
-                                            <select class="form-select" id="processi-edit-workflow">
-                                                <option value="">
-                                                    <% if (user.LanguageContext == "IT") { %>Seleziona un workflow<% } %>
-                                                    <% if (user.LanguageContext == "GB") { %>Select a workflow<% } %>
-                                                    <% if (user.LanguageContext == "ES") { %>Seleccione un workflow<% } %>
-                                                    <% if (user.LanguageContext == "CN") { %>选择工作流<% } %>
-                                                </option>
-                                            </select>
-                                        </div>
-                                        <div>
-                                            <label class="form-label" for="processi-edit-workflow-version">
-                                                <% if (user.LanguageContext == "IT") { %>Versioni<% } %>
-                                                <% if (user.LanguageContext == "GB") { %>Versions<% } %>
-                                                <% if (user.LanguageContext == "ES") { %>Versiones<% } %>
-                                                <% if (user.LanguageContext == "CN") { %>版本<% } %>
-                                            </label>
-                                            <select class="form-select" id="processi-edit-workflow-version" disabled>
-                                                <option value="">
-                                                    <% if (user.LanguageContext == "IT") { %>Seleziona una versione<% } %>
-                                                    <% if (user.LanguageContext == "GB") { %>Select a version<% } %>
-                                                    <% if (user.LanguageContext == "ES") { %>Seleccione una versión<% } %>
-                                                    <% if (user.LanguageContext == "CN") { %>选择版本<% } %>
-                                                </option>
-                                            </select>
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="processi-edit-workflow"><% if (user.LanguageContext == "IT") { %>Workflow collegato<% } %><% if (user.LanguageContext == "GB") { %>Linked workflow<% } %><% if (user.LanguageContext == "ES") { %>Workflow vinculado<% } %><% if (user.LanguageContext == "CN") { %>关联工作流<% } %></label>
+                                                <select class="form-select" id="processi-edit-workflow"><option value="">...</option></select>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="processi-edit-workflow-version"><% if (user.LanguageContext == "IT") { %>Versione Workflow<% } %><% if (user.LanguageContext == "GB") { %>Workflow version<% } %><% if (user.LanguageContext == "ES") { %>Versión del workflow<% } %><% if (user.LanguageContext == "CN") { %>工作流版本<% } %></label>
+                                                <select class="form-select" id="processi-edit-workflow-version" disabled><option value="">...</option></select>
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
-                                <div class="col-12">
-                                    <label class="form-label" for="processi-edit-IsSystemConfiguration">
-                                        <% if (user.LanguageContext == "IT") { %>Configurazione di sistema<% } %>
-                                        <% if (user.LanguageContext == "GB") { %>System configuration<% } %>
-                                        <% if (user.LanguageContext == "ES") { %>Configuración del sistema<% } %>
-                                        <% if (user.LanguageContext == "CN") { %>系统配置<% } %>
-                                    </label>
-                                    <div class="form-check form-switch d-flex align-items-center gap-2"><input class="form-check-input processi-edit-bit" type="checkbox" id="processi-edit-IsSystemConfiguration" data-field="IsSystemConfiguration"></div>
-                                </div>
-                                <div class="col-12">
-                                    <label class="form-label" for="processi-edit-IsChannel">
-                                        <% if (user.LanguageContext == "IT") { %>Canale<% } %>
-                                        <% if (user.LanguageContext == "GB") { %>Channel<% } %>
-                                        <% if (user.LanguageContext == "ES") { %>Canal<% } %>
-                                        <% if (user.LanguageContext == "CN") { %>渠道<% } %>
-                                    </label>
-                                    <div class="form-check form-switch d-flex align-items-center gap-2"><input class="form-check-input processi-edit-bit" type="checkbox" id="processi-edit-IsChannel" data-field="IsChannel"></div>
-                                </div>
-                                <div class="col-12 d-none">
-                                    <label class="form-label" for="processi-edit-IsVendor">
-                                        <% if (user.LanguageContext == "IT") { %>Fornitore<% } %>
-                                        <% if (user.LanguageContext == "GB") { %>Vendor<% } %>
-                                        <% if (user.LanguageContext == "ES") { %>Proveedor<% } %>
-                                        <% if (user.LanguageContext == "CN") { %>供应商<% } %>
-                                    </label>
-                                    <div class="form-check form-switch d-flex align-items-center gap-2"><input class="form-check-input processi-edit-bit" type="checkbox" id="processi-edit-IsVendor" data-field="IsVendor"></div>
                                 </div>
                             </div>
+                        </div>
+                        <div class="processi-edit-section-title mt-3">VISIBILITÀ</div>
+                        <div class="processi-structure-card">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <label class="form-label mb-0 processi-structure-title" for="processi-edit-IsPublic"><% if (user.LanguageContext == "IT") { %>Pubblico<% } %><% if (user.LanguageContext == "GB") { %>Public<% } %><% if (user.LanguageContext == "ES") { %>Público<% } %><% if (user.LanguageContext == "CN") { %>公开<% } %></label>
+                                <div class="form-check form-switch mb-0"><input class="form-check-input processi-edit-bit" type="checkbox" id="processi-edit-IsPublic" data-field="IsPublic"></div>
+                            </div>
+                            <div class="processi-edit-card-banner"><i class="bi bi-info-circle" aria-hidden="true"></i><span><% if (user.LanguageContext == "IT") { %>Rende questo processo visibile a tutti gli utenti<% } %><% if (user.LanguageContext == "GB") { %>Makes this process visible to all users<% } %><% if (user.LanguageContext == "ES") { %>Hace que este proceso sea visible para todos los usuarios<% } %><% if (user.LanguageContext == "CN") { %>使此过程对所有用户可见<% } %></span></div>
+                            <div class="mt-3">
+                                <label class="form-label" for="processi-edit-order"><% if (user.LanguageContext == "IT") { %>Ordine di visualizzazione<% } %><% if (user.LanguageContext == "GB") { %>Display order<% } %><% if (user.LanguageContext == "ES") { %>Orden de visualización<% } %><% if (user.LanguageContext == "CN") { %>显示顺序<% } %></label>
+                                <input class="form-control" type="number" id="processi-edit-order" step="1">
+                            </div>
+                        </div>
+                        <div class="d-none" aria-hidden="true">
+                            <input class="processi-edit-bit" type="checkbox" id="processi-edit-IsSystemConfiguration" data-field="IsSystemConfiguration">
+                            <input class="processi-edit-bit" type="checkbox" id="processi-edit-IsChannel" data-field="IsChannel">
+                            <input class="processi-edit-bit" type="checkbox" id="processi-edit-IsVendor" data-field="IsVendor">
                         </div>
                     </div>
                 </div>

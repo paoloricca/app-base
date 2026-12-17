@@ -2990,6 +2990,152 @@ a, btn {
     overflow-y: visible;
 }
 
+/* Layout pagina Processi: due panel distinti (menu operativo + guida)
+   all'interno del panel principale, con margine e separazione propri */
+.processi-management-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 1rem;
+    align-items: stretch;
+    padding: 1rem;
+}
+.processi-management-layout.d-none {
+    display: none !important;
+}
+.processi-tree-panel {
+    min-width: 0;
+    border: 1px solid #e2e8f0;
+    border-radius: .75rem;
+    background: #fff;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+.processi-panel-heading {
+    padding: 1rem 1.25rem .75rem;
+    border-bottom: 1px solid #e2e8f0;
+    background: #f8fafc;
+}
+.processi-panel-title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.3;
+}
+.processi-panel-subtitle {
+    margin: .35rem 0 0;
+    font-size: .85rem;
+    line-height: 1.4;
+    color: #64748b;
+}
+.processi-panel-body {
+    padding: .5rem .75rem .75rem;
+}
+.processi-help-panel {
+    min-width: 0;
+    border: 1px solid #e2e8f0;
+    border-radius: .75rem;
+    background: #f8fafc;
+    padding: 1.25rem;
+}
+.processi-help-heading {
+    display: flex;
+    gap: .85rem;
+    align-items: flex-start;
+}
+.processi-help-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: #e8f1fa;
+    border: 1px solid #bfdbfe;
+    color: #135896;
+    font-size: 1.1rem;
+}
+.processi-help-title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.3;
+}
+.processi-help-subtitle {
+    margin: .35rem 0 0;
+    font-size: .85rem;
+    line-height: 1.45;
+    color: #64748b;
+}
+.processi-help-steps {
+    list-style: none;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: .85rem;
+}
+.processi-help-step {
+    display: flex;
+    gap: .85rem;
+    align-items: flex-start;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: .75rem;
+    padding: .9rem 1rem;
+}
+.processi-help-step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: #135896;
+    color: #fff;
+    font-size: .9rem;
+    font-weight: 700;
+}
+.processi-help-step h3 {
+    margin: 0 0 .3rem;
+    font-size: .95rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.35;
+}
+.processi-help-step p {
+    margin: 0;
+    font-size: .85rem;
+    line-height: 1.5;
+    color: #475569;
+}
+.processi-help-tip {
+    display: flex;
+    gap: .6rem;
+    align-items: flex-start;
+    margin-top: 1rem;
+    background: #e8f1fa;
+    border: 1px solid #bfdbfe;
+    border-radius: .65rem;
+    padding: .7rem .85rem;
+    color: #1e3a5f;
+    font-size: .85rem;
+    line-height: 1.45;
+}
+@media (max-width: 991.98px) {
+    .processi-management-layout {
+        grid-template-columns: minmax(0, 1fr);
+        padding: .75rem;
+    }
+    .processi-help-panel {
+        padding: 1rem;
+    }
+}
+
 /* Responsive: su schermi piccoli impila i bottoni */
 @media (max-width: 575.98px) {
     .processi-empty-actions {
@@ -3003,4 +3149,39 @@ a, btn {
     .processi-empty-illustration {
         font-size: 3rem;
     }
+}
+.processi-edit-dialog .modal-content { border-radius: 1rem; overflow: hidden; }
+.processi-edit-title-main { color: #135896; }
+.processi-edit-info-banner, .processi-edit-card-banner { display: flex; gap: .5rem; align-items: flex-start; background: #e8f1fa; border: 1px solid #bfdbfe; border-radius: .5rem; padding: .6rem .75rem; color: #1e3a5f; font-size: .85rem; line-height: 1.35; }
+.processi-edit-info-banner { margin-bottom: .75rem; }
+.processi-edit-area { display: flex; align-items: center; gap: .5rem; margin-bottom: .75rem; color: #334155; }
+.processi-edit-area-value { display: inline-block; background: #e8f1fa; border: 1px solid #bfdbfe; border-radius: 999px; padding: .1rem .6rem; color: #135896; font-weight: 600; }
+.processi-edit-section-title { font-size: .72rem; font-weight: 700; letter-spacing: .06em; color: #64748b; margin-bottom: .5rem; }
+.processi-structure-card { border: 1px solid #e2e8f0; border-radius: .75rem; padding: .85rem; margin-bottom: .75rem; background: #fff; }
+.processi-structure-title { font-weight: 600; color: #0f172a; }
+.processi-edit-card-banner { margin-top: .6rem; }
+.processi-edit-subpanel { border: 1px solid #e2e8f0; border-radius: .65rem; padding: .75rem; margin-top: .75rem; background: #f8fafc; }
+.processi-edit-subpanel-title { font-weight: 600; color: #135896; margin-bottom: .25rem; }
+.processi-edit-save { background-color: #135896 !important; border-color: #135896 !important; }
+.processi-edit-save:hover, .processi-edit-save:focus { background-color: #0f4a7d !important; border-color: #0f4a7d !important; }
+
+/* Allineamento verticale pulsante ingranaggio e campo testo - controllo descrizione processo */
+.processi-edit-description-control .input-group {
+    display: flex;
+    align-items: stretch;
+}
+.processi-edit-description-control .input-group-text#btn-gear,
+.processi-edit-description-control .input-group > .form-control {
+    height: 2.3rem;
+    min-height: 2.3rem;
+    display: flex;
+    align-items: center;
+}
+.processi-edit-description-control .input-group-text#btn-gear {
+    justify-content: center;
+    padding: 0 0.5rem;
+}
+.processi-edit-description-control .input-group-text#btn-gear .bi-gear {
+    font-size: 1rem;
+    line-height: 1;
 }

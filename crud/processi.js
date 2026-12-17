@@ -144,7 +144,7 @@ function GetProcessiManagement(myRequest) {
                             COALESCE(NULLIF(PC.[${descriptionColumn}], N''),
                                      NULLIF(PC.Text_IT, N''), NULLIF(PC.Text_GB, N''),
                                      PP.Descrizione) AS ParentDescription,
-                            P.HasWorkflow
+                            P.HasWorkflow, P.IsMenu, P.IsProcess, P.IsSystemConfiguration
                      FROM dbo.TProcessi AS P
                      LEFT JOIN dbo.TProcessiCulture AS C ON C.IDProcesso = P.IDProcesso
                      LEFT JOIN dbo.TProcessi AS PP ON PP.IDProcesso = P.IDProcessoParent
@@ -299,6 +299,7 @@ function GetProcessiParentOptions(myRequest) {
                      WHERE NOT EXISTS (
                          SELECT 1 FROM Descendants AS D WHERE D.IDProcesso = P.IDProcesso
                      )
+                       AND ISNULL(P.IsSystemConfiguration, 0) = 0
                      ORDER BY P.IDProcesso
                      OPTION (MAXRECURSION 32767);`,
                     function (queryError, result) {
@@ -734,6 +735,7 @@ function UpdateProcessiManagement(myRequest) {
 }
 function CreateProcessiManagement(myRequest) {
     const sender = arguments.callee.name;
+    const actorId = Number(myRequest.IdAttore);
     const process = myRequest.Process;
     const bitFields = [
         'IsPublic', 'IsMenu', 'IsSystemConfiguration', 'IsChannel',
@@ -772,6 +774,11 @@ function CreateProcessiManagement(myRequest) {
         (order !== null && !Number.isInteger(order))) {
         return Promise.reject(JSON.stringify(
             new exception(sender, 'Parent process, model, version, and order must be valid when provided', 'ValidationError', '')
+        ));
+    }
+    if (!Number.isInteger(actorId) || actorId <= 0) {
+        return Promise.reject(JSON.stringify(
+            new exception(sender, 'A valid actor is required to create a process', 'ValidationError', '')
         ));
     }
     const workflowIds = parseWorkflowIds(process);
@@ -841,7 +848,13 @@ function CreateProcessiManagement(myRequest) {
                     return;
                 }
 
+                const groupId = Number(myRequest.IdGruppoOperativo);
+                const profileId = Number(myRequest.IdProfiloUtente);
+
                 const request = new sql.Request();
+                request.input('IdAttore', sql.Int, actorId);
+                request.input('IdGruppoOperativo', sql.Int, Number.isInteger(groupId) && groupId > 0 ? groupId : null);
+                request.input('IdProfiloUtente', sql.Int, Number.isInteger(profileId) && profileId > 0 ? profileId : null);
                 request.input('IdWorkflow', sql.Int, workflowIds.workflowId);
                 request.input('IdVersioneWorkflow', sql.Int, workflowIds.versionId);
                 request.input('IdProcessoParent', sql.Int, parentId);
@@ -904,8 +917,32 @@ function CreateProcessiManagement(myRequest) {
                      );
 
                      DECLARE @IdProcesso INT = SCOPE_IDENTITY();
+
+                     INSERT INTO dbo.TAttoriAbilitazioni (IDAttore, IDProcesso, IDProcessoAzione)
+                     VALUES (@IdAttore, @IdProcesso, 1), (@IdAttore, @IdProcesso, 2),
+                            (@IdAttore, @IdProcesso, 3), (@IdAttore, @IdProcesso, 4);
+
+                     INSERT INTO dbo.TProcessiAzioniCustom (IDProcesso, IDProcessoAzione, Text_IT, Text_GB, Text_ES, Text_CN)
+                     VALUES (@IdProcesso, 1, N'Visualizza', N'View', N'Ver', N'查看');
+
                      INSERT INTO dbo.TProcessiCulture (IDProcesso, Text_IT, Text_GB, Text_ES, Text_CN)
                      VALUES (@IdProcesso, @Text_IT, @Text_GB, @Text_ES, @Text_CN);
+
+                     IF @IdGruppoOperativo IS NOT NULL AND @IdGruppoOperativo > 0 AND @IdProfiloUtente IS NOT NULL AND @IdProfiloUtente > 0
+                     BEGIN
+                         IF NOT EXISTS (
+                             SELECT 1 FROM dbo.TProfiliUtenteAbilitazioni WITH (UPDLOCK, HOLDLOCK)
+                             WHERE IDOwner = @IdAttore
+                               AND IDGruppoOperativo = @IdGruppoOperativo
+                               AND IDProfiloUtente = @IdProfiloUtente
+                               AND IDProcesso = @IdProcesso
+                               AND IDProcessoAzione = 1
+                         )
+                         BEGIN
+                             INSERT INTO dbo.TProfiliUtenteAbilitazioni (IDOwner, IDGruppoOperativo, IDProfiloUtente, IDProcesso, IDProcessoAzione)
+                             VALUES (@IdAttore, @IdGruppoOperativo, @IdProfiloUtente, @IdProcesso, 1);
+                         END;
+                     END;
 
                      COMMIT TRANSACTION;
                      SELECT @IdProcesso AS IDProcesso;`,
@@ -966,6 +1003,12 @@ function DeleteProcessiManagement(myRequest) {
                          DELETE FROM dbo.TProcessiCulture
                          WHERE IDProcesso = @IdProcesso;
                          DELETE FROM dbo.TProcessiHelp
+                         WHERE IDProcesso = @IdProcesso;
+                         DELETE FROM dbo.TAttoriAbilitazioni
+                         WHERE IDProcesso = @IdProcesso;
+                         DELETE FROM dbo.TProfiliUtenteAbilitazioni
+                         WHERE IDProcesso = @IdProcesso;
+                         DELETE FROM dbo.TRuoliAttoriAbilitazioni
                          WHERE IDProcesso = @IdProcesso;
                          DELETE FROM dbo.TProcessi
                          WHERE IDProcesso = @IdProcesso;

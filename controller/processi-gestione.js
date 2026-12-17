@@ -111,6 +111,65 @@ $(function () {
         contextMenu: contextMenus[languageContext]
     });
 
+    /* Il contenitore della lista ha overflow-y:auto: il menu contestuale,
+       posizionato in modo assoluto dentro la riga, verrebbe tagliato.
+       Come in controller/dynamic-forms.js, all'apertura il menu viene
+       spostato nel body e ripristinato al suo posto alla chiusura. */
+    function getProcessContextTrigger($button) {
+        var $menu = $button.closest('.processi-context-menu');
+        var trigger = $menu.length ? $menu.data('dropdownTrigger') : null;
+        if (trigger) {
+            return trigger;
+        }
+        return $button.closest('.processo-context-dropdown')
+            .find('[data-bs-toggle="dropdown"]')[0];
+    }
+
+    ControlProcessi.on('show.bs.dropdown.processi-context-menu', '.processo-context-dropdown', function (event) {
+        var $group = $(this);
+        var $menu = $group.children('.processi-context-menu');
+        if (!$menu.length || $menu.data('dropdownOriginalParent')) {
+            return;
+        }
+
+        $group.data('contextMenu', $menu);
+        $menu.data({
+            dropdownOriginalParent: $menu.parent(),
+            dropdownOriginalNextSibling: $menu.next()[0] || null,
+            dropdownTrigger: event.relatedTarget ||
+                $group.find('[data-bs-toggle="dropdown"]')[0]
+        });
+        $menu.appendTo(document.body);
+    });
+    ControlProcessi.on('hidden.bs.dropdown.processi-context-menu', '.processo-context-dropdown', function () {
+        var $group = $(this);
+        var $menu = $group.data('contextMenu');
+        if (!$menu || !$menu.length) {
+            return;
+        }
+
+        var originalParent = $menu.data('dropdownOriginalParent');
+        if (originalParent && originalParent.length) {
+            var nextSibling = $menu.data('dropdownOriginalNextSibling');
+            if (nextSibling && nextSibling.parentNode === originalParent[0]) {
+                $menu.insertBefore(nextSibling);
+            } else {
+                $menu.appendTo(originalParent);
+            }
+        }
+        $menu.removeData('dropdownOriginalParent dropdownOriginalNextSibling dropdownTrigger');
+        $group.removeData('contextMenu');
+    });
+    ControlProcessi.on('scroll.processi-context-menu', function () {
+        /* con il menu spostato nel body lo scroll del contenitore
+           lo scollegherebbe visivamente dal pulsante */
+        var dropdownButton = ControlProcessi
+            .find('.processi-context-trigger[aria-expanded="true"]')[0];
+        if (dropdownButton) {
+            bootstrap.Dropdown.getOrCreateInstance(dropdownButton).hide();
+        }
+    });
+
     var $processiEmptyState = $('#processi-empty-state');
 
     /* imposta i testi dello stato vuoto */
@@ -147,7 +206,8 @@ $(function () {
     $descriptionEditorModal.find('.lang-input:not([data-lang="IT"])').attr('maxlength', 50);
     $descriptionInput.attr('maxlength', descriptionMaxLength);
     $descriptionControl.find('.label-title-ProcessiDescription')
-        .addClass('processi-required-label');
+        .removeClass('text-primary f-roboto-b')
+        .addClass('form-label mb-0 processi-structure-title processi-required-label');
     function updateDescriptionValidity() {
         var currentDescription = $descriptionEditorModal
             .find('#text-ProcessiDescription_' + languageContext).val() || '';
@@ -172,6 +232,18 @@ $(function () {
             }
         }
     );
+    var $menuSwitch = $processEditModal.find('#processi-edit-IsMenu');
+    var $moduleFields = $processEditModal.find('.processi-module-fields');
+    var $areaValue = $processEditModal.find('.processi-edit-area-value');
+    var rootAreaTexts = {
+        IT: 'Livello principale',
+        GB: 'Main level',
+        ES: 'Nivel principal',
+        CN: '主级别'
+    };
+    function setAreaBadge(text) {
+        $areaValue.text(text || rootAreaTexts[languageContext]);
+    }
     var $processSwitch = $processEditModal.find('#processi-edit-IsProcess');
     var $modelFields = $processEditModal.find('.processi-edit-model-fields');
     var $modelSelect = $processEditModal.find('#processi-edit-model');
@@ -227,6 +299,34 @@ $(function () {
         return !isRequired || (hasModel && hasVersion);
     }
 
+    function parseVersionDate(value) {
+        if (!value) {
+            return null;
+        }
+        var text = String(value);
+        var naive = text.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?Z?$/);
+        if (naive) {
+            return new Date(
+                Number(naive[1]), Number(naive[2]) - 1, Number(naive[3]),
+                Number(naive[4]), Number(naive[5]), Number(naive[6] || 0)
+            );
+        }
+        var date = new Date(text);
+        return isNaN(date.getTime()) ? null : date;
+    }
+
+    function formatVersionDateLabel(value) {
+        var date = parseVersionDate(value);
+        if (!date) {
+            return ' (' + processSelectorText.emptyVersionDate + ')';
+        }
+        var locales = { IT: 'it-IT', GB: 'en-GB', ES: 'es-ES', CN: 'zh-CN' };
+        return ' (' + new Intl.DateTimeFormat(
+            locales[languageContext],
+            { dateStyle: 'short', timeStyle: 'short' }
+        ).format(date) + ')';
+    }
+
     function setVersionPlaceholder(text) {
         $versionSelect.empty().append($('<option>', {
             value: '',
@@ -265,25 +365,9 @@ $(function () {
                     response.data.length ? processSelectorText.selectVersion : processSelectorText.noVersions
                 );
                 response.data.forEach(function (version) {
-                    var dateLabel = processSelectorText.emptyVersionDate;
-                    var $option;
-                    if (version.DataVersione) {
-                        var date = new Date(version.DataVersione);
-                        if (!isNaN(date.getTime())) {
-                            var locales = { IT: 'it-IT', GB: 'en-GB', ES: 'es-ES', CN: 'zh-CN' };
-                            dateLabel = ' (' + new Intl.DateTimeFormat(
-                                locales[languageContext],
-                                { dateStyle: 'short', timeStyle: 'short' }
-                            ).format(date) + ')';
-                        } else {
-                            dateLabel = ' (' + processSelectorText.emptyVersionDate + ')';
-                        }
-                    } else {
-                        dateLabel = ' (' + processSelectorText.emptyVersionDate + ')';
-                    }
-                    $option = $('<option>', {
+                    var $option = $('<option>', {
                         value: version.IDVersione,
-                        text: version.Numero + dateLabel
+                        text: version.Numero + formatVersionDateLabel(version.DataVersione)
                     }).data('dataIstanza', version.DataIstanza);
                     $versionSelect.append($option);
                 });
@@ -357,11 +441,25 @@ $(function () {
             });
     }
 
+    $menuSwitch.on('change.processi-structure', function () {
+        if (this.checked) {
+            $processSwitch.prop('checked', false).trigger('change.processi-structure-off');
+            $moduleFields.hide();
+            $modelFields.hide();
+            $modelSelect.prop('required', false).removeClass('is-valid is-invalid');
+            $versionSelect.prop('required', false).removeClass('is-valid is-invalid');
+        }
+    });
     $processSwitch.on('change.processi-models', function () {
+        if (this.checked) {
+            $menuSwitch.prop('checked', false);
+        }
+        $moduleFields.toggle(this.checked);
         $modelFields.toggle(this.checked);
         updateProcessModelValidity();
         if (this.checked) {
             loadProcessModels();
+            $modelSelect.focus();
         } else {
             $modelSelect.prop('required', false).removeClass('is-valid is-invalid');
             $versionSelect.prop('required', false).removeClass('is-valid is-invalid');
@@ -409,15 +507,7 @@ $(function () {
     }
 
     function workflowVersionLabel(version) {
-        var date = version.DataVersione ? new Date(version.DataVersione) : null;
-        if (!date || isNaN(date.getTime())) {
-            return version.Numero + ' (' + processSelectorText.emptyVersionDate + ')';
-        }
-        var locales = { IT: 'it-IT', GB: 'en-GB', ES: 'es-ES', CN: 'zh-CN' };
-        return version.Numero + ' (' + new Intl.DateTimeFormat(
-            locales[languageContext],
-            { dateStyle: 'short', timeStyle: 'short' }
-        ).format(date) + ')';
+        return version.Numero + formatVersionDateLabel(version.DataVersione);
     }
 
     function loadWorkflowVersions(workflowId, selectedVersionId) {
@@ -579,17 +669,40 @@ $(function () {
         }
     }
 
-    /* Mostra/nasconde il pannello di stato vuoto quando non ci sono processi */
+    var $processiManagementLayout = $('#processi-management-layout');
+
+    function isSystemProcess(process) {
+        return !!process && (process.IsSystemConfiguration === true ||
+            process.IsSystemConfiguration === 1 ||
+            process.IsSystemConfiguration === '1');
+    }
+
+    /* Mostra/nasconde il pannello di stato vuoto quando non ci sono processi.
+       Il layout a due pannelli (menu operativo + guida) è visibile solo
+       quando esistono processi del cliente oltre a quelli di sistema. */
     function updateEmptyState(processiData) {
+        var hasClientProcesses = Array.isArray(processiData) &&
+            processiData.some(function (process) {
+                return !isSystemProcess(process);
+            });
         var isEmpty = !processiData || processiData.length === 0;
         if (isEmpty) {
             ControlProcessi.addClass('processi-empty-mode');
+            $processiManagementLayout.addClass('d-none');
             $processiEmptyState.removeClass('d-none').show();
         } else {
             ControlProcessi.removeClass('processi-empty-mode');
             $processiEmptyState.hide();
+            /* GetProcessiManagement esclude già i processi di sistema:
+               con dati non vuoti il cliente ha processi propri, quindi il
+               layout va sempre mostrato. $processiManagementLayout.toggleClass
+               resta come salvaguardia se in futuro i dati includessero
+               anche righe di sistema. */
+            $processiManagementLayout.toggleClass('d-none', !hasClientProcesses);
         }
     }
+
+
 
     function loadCustomActions(processId) {
         $customActionsList.empty();
@@ -631,7 +744,7 @@ $(function () {
             });
     }
 
-    ControlProcessi.on('click.processi-custom-actions', '.processi-custom-actions', function () {
+    $(document).on('click.processi-custom-actions', '.processi-context-menu .processi-custom-actions', function () {
         var processId = $(this).data('idprocesso');
         $customActionsModal.find('.processi-custom-actions-process-name').text(
             $(this).data('process-description')
@@ -641,12 +754,11 @@ $(function () {
         loadCustomActions(processId);
     });
 
-    ControlProcessi.on('click.processi-delete', '.processi-delete', function (event) {
+    $(document).on('click.processi-delete', '.processi-context-menu .processi-delete', function (event) {
         event.preventDefault();
         event.stopPropagation();
         var $deleteButton = $(this);
-        var dropdownButton = $deleteButton.closest('.processo-context-dropdown')
-            .find('[data-bs-toggle="dropdown"]')[0];
+        var dropdownButton = getProcessContextTrigger($deleteButton);
         if (dropdownButton) {
             bootstrap.Dropdown.getOrCreateInstance(dropdownButton).hide();
         }
@@ -732,20 +844,31 @@ $(function () {
                             (parent.ParentDescription ? ' (' + parent.ParentDescription + ')' : '')
                     }).appendTo($parentSelect);
                 });
+                var selectedParentOption = parentResponse.data.filter(function (parent) {
+                    return String(parent.IDProcesso) === String(process.IDProcessoParent);
+                })[0];
+                if (process.IDProcessoParent != null && !selectedParentOption) {
+                    selectedParentOption = {
+                        IDProcesso: process.IDProcessoParent,
+                        Description: String(process.IDProcessoParent)
+                    };
+                    $('<option>', {
+                        value: selectedParentOption.IDProcesso,
+                        text: selectedParentOption.IDProcesso + ' - ' + selectedParentOption.Description
+                    }).appendTo($parentSelect);
+                }
                 $parentSelect.val(process.IDProcessoParent == null ? '' : String(process.IDProcessoParent));
-                $processEditModal.find('#processi-edit-page-url').val(process.PageUrl || '');
-                $processEditModal.find('#processi-edit-page-url-vendor').val(process.PageUrlVendor || '');
-                $processEditModal.find('#processi-edit-parameters').val(process.Parameters || '');
-                $processEditModal.find('#processi-edit-image-url').val(process.ImageUrl || '');
+                setAreaBadge(process.IDProcessoParent == null ? null :
+                    (selectedParentOption ? selectedParentOption.Description : String(process.IDProcessoParent)));
                 $processEditModal.find('#processi-edit-order').val(process.Ordine == null ? '' : process.Ordine);
-                $processEditModal.find('#processi-edit-linked-object').val(process.LinkedObject || '');
-                $processEditModal.find('#processi-edit-object-name').val(process.ObjectName || '');
-                $processEditModal.find('#processi-edit-object-pk').val(process.ObjectPk || '');
-                $processEditModal.find('#processi-edit-object-fk').val(process.ObjectFk || '');
+                $processEditModal.find('#processi-edit-IsPublic').prop('disabled', false);
                 $processEditModal.find('.processi-edit-bit').each(function () {
                     var value = process[$(this).data('field')];
                     $(this).prop('checked', value === true || value === 1 || value === '1');
                 });
+                if ($processSwitch.prop('checked')) {
+                    $menuSwitch.prop('checked', false);
+                }
                 var processIsEnabled = process.IsProcess === true ||
                     process.IsProcess === 1 || process.IsProcess === '1';
                 processVersionRequestId++;
@@ -822,12 +945,12 @@ $(function () {
             CN: ''
         });
         updateDescriptionValidity();
-        $processEditModal.find(
-            '#processi-edit-page-url, #processi-edit-page-url-vendor, #processi-edit-parameters,' +
-            ' #processi-edit-image-url, #processi-edit-order, #processi-edit-linked-object,' +
-            ' #processi-edit-object-name, #processi-edit-object-pk, #processi-edit-object-fk'
-        ).val('');
+        setAreaBadge(hasParent ? parentDescription : null);
+        $processEditModal.find('#processi-edit-order').val('');
         $processEditModal.find('.processi-edit-bit').prop('checked', false);
+        $menuSwitch.prop('checked', true);
+        $processEditModal.find('#processi-edit-IsPublic').prop('checked', true).prop('disabled', true);
+        $moduleFields.hide();
         processVersionRequestId++;
         $modelSelect.removeData('selectedModel').val('');
         $versionSelect.removeData('selectedVersion');
@@ -859,12 +982,11 @@ $(function () {
         window.location.href = '/onboarding/processes';
     });
 
-    $(document).on('click.processi-new', '#processi-container .processi-new', function (event) {
+    $(document).on('click.processi-new', '.processi-context-menu .processi-new', function (event) {
         event.preventDefault();
         event.stopPropagation();
         var $newButton = $(this);
-        var dropdownButton = $newButton.closest('.processo-context-dropdown')
-            .find('[data-bs-toggle="dropdown"]')[0];
+        var dropdownButton = getProcessContextTrigger($newButton);
         if (dropdownButton) {
             bootstrap.Dropdown.getOrCreateInstance(dropdownButton).hide();
         }
@@ -875,12 +997,11 @@ $(function () {
         );
     });
 
-    $(document).on('click.processi-edit', '#processi-container .processi-edit', function (event) {
+    $(document).on('click.processi-edit', '.processi-context-menu .processi-edit', function (event) {
         event.preventDefault();
         event.stopPropagation();
         var $editButton = $(this);
-        var dropdownButton = $editButton.closest('.processo-context-dropdown')
-            .find('[data-bs-toggle="dropdown"]')[0];
+        var dropdownButton = getProcessContextTrigger($editButton);
         if (dropdownButton) {
             bootstrap.Dropdown.getOrCreateInstance(dropdownButton).hide();
         }
@@ -936,26 +1057,34 @@ $(function () {
             return;
         }
 
+        var isModule = $processSwitch.prop('checked');
         var process = {
             IDProcessoParent: $processEditModal.find('#processi-edit-parent').val() || null,
-            IDModello: $modelSelect.val() || null,
-            IDVersione: $versionSelect.val() || null,
-            IDWorkflow: $workflowSwitch.prop('checked') ? $workflowSelect.val() || null : null,
-            IDVersioneWorkflow: $workflowSwitch.prop('checked') ? $workflowVersionSelect.val() || null : null,
+            IDModello: isModule ? ($modelSelect.val() || null) : null,
+            IDVersione: isModule ? ($versionSelect.val() || null) : null,
+            IDWorkflow: isModule && $workflowSwitch.prop('checked') ? ($workflowSelect.val() || null) : null,
+            IDVersioneWorkflow: isModule && $workflowSwitch.prop('checked') ? ($workflowVersionSelect.val() || null) : null,
             Descriptions: descriptions,
-            PageUrl: $processEditModal.find('#processi-edit-page-url').val(),
-            PageUrlVendor: $processEditModal.find('#processi-edit-page-url-vendor').val(),
-            Parameters: $processEditModal.find('#processi-edit-parameters').val(),
-            ImageUrl: $processEditModal.find('#processi-edit-image-url').val(),
-            Ordine: $processEditModal.find('#processi-edit-order').val()
+            PageUrl: null,
+            PageUrlVendor: null,
+            Parameters: null,
+            ImageUrl: null,
+            Ordine: $processEditModal.find('#processi-edit-order').val(),
+            LinkedObject: null,
+            ObjectName: null,
+            ObjectPk: null,
+            ObjectFk: null
         };
         $processEditModal.find('.processi-edit-bit').each(function () {
             process[$(this).data('field')] = $(this).prop('checked');
         });
-        process.LinkedObject = $processEditModal.find('#processi-edit-linked-object').val();
-        process.ObjectName = $processEditModal.find('#processi-edit-object-name').val();
-        process.ObjectPk = $processEditModal.find('#processi-edit-object-pk').val();
-        process.ObjectFk = $processEditModal.find('#processi-edit-object-fk').val();
+        process.IsMenu = isModule ? true : process.IsMenu;
+        process.IsProcess = isModule;
+        if ($processEditModal.data('mode') === 'create') {
+            process.IsSystemConfiguration = false;
+            process.IsChannel = false;
+            process.IsVendor = false;
+        }
 
         if ($saveButton.prop('disabled')) {
             return;
