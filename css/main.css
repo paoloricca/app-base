@@ -3029,6 +3029,47 @@ a, btn {
     line-height: 1.4;
     color: #64748b;
 }
+.processi-node-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .55rem 1rem;
+    margin-top: .45rem;
+    font-size: .78rem;
+    color: #475569;
+}
+.processi-node-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: .28rem;
+    white-space: nowrap;
+}
+.processi-node-legend i,
+.processi-node-icon {
+    font-size: .95rem;
+}
+.processi-expand-indicator {
+    width: .75rem;
+    margin-right: .15rem;
+    color: #64748b;
+    text-align: center;
+}
+.processi-quick-new {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 1.55rem;
+    height: 1.55rem;
+    margin-right: .15rem;
+    padding: 0;
+    border: 1px solid #bfdbfe;
+    color: #135896;
+    background: #fff;
+    line-height: 1;
+}
+.btn-processo:hover .processi-quick-new,
+.processi-quick-new:focus {
+    display: inline-flex;
+}
 .processi-panel-body {
     padding: .5rem .75rem .75rem;
 }

@@ -63,7 +63,9 @@
                             control.find('.btn-processo-' + processo.IDProc).click(function (e) {
                                 var processOptions = JSON.parse(control.attr('data-options'));
 
-                                if (processOptions.contextMenu && $(e.target).closest('.processo-context-dropdown').length) {
+                                if (processOptions.contextMenu &&
+                                    ($(e.target).closest('.processo-context-dropdown, .processi-quick-new').length ||
+                                    $(e.target).closest('.processi-context-menu').length)) {
                                     return;
                                 }
 
@@ -82,9 +84,13 @@
                                     }
                                 }
 
-                                if ($(this).parent().parent().find('div[class*=-container]').length > 0) {
-                                    $(this).parent().parent().find('div[class*=-container]').remove();
+                                var $rowContainer = $(this).closest('.processo-' + processo.IDProc + '-container');
+                                var $indicator = $(this).find('.processi-expand-indicator');
+                                if ($rowContainer.find('div[class*=-container]').length > 0) {
+                                    $rowContainer.find('div[class*=-container]').remove();
+                                    $indicator.text('▸');
                                 } else {
+                                    $indicator.text('▾');
                                     control.processi.load(processo.IDProc, control);
                                 }
                             });

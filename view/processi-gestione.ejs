@@ -69,6 +69,11 @@
                                         <% if (user.LanguageContext == "ES") { %>Organiza los elementos y formularios que componen el menú de su organización.<% } %>
                                         <% if (user.LanguageContext == "CN") { %>整理构成组织菜单的项目和表单。<% } %>
                                     </p>
+                                    <div class="processi-node-legend" aria-label="Legenda tipi processo">
+                                        <span><i class="bi bi-folder-fill" style="color:#135896" title="Voce di menu (raggruppa sottoprocessi)" aria-hidden="true"></i> Voce di menu</span>
+                                        <span><i class="bi bi-file-earmark-text-fill" style="color:#475569" title="Modulo da compilare (Form)" aria-hidden="true"></i> Solo Modulo</span>
+                                        <span><i class="bi bi-diagram-3-fill" style="color:#10b981" title="Modulo da compilare con Workflow" aria-hidden="true"></i> Modulo + Workflow</span>
+                                    </div>
                                 </div>
                             </div>
                             <div class="processi-panel-body">
@@ -105,9 +110,9 @@
                                                 <% if (user.LanguageContext == "CN") { %>创建菜单项<% } %>
                                             </h3>
                                             <p>
-                                                <% if (user.LanguageContext == "IT") { %>Usa <strong>Nuovo</strong> e mantieni attiva l'opzione <strong>Voce di menu</strong> per raggruppare processi correlati.<% } %>
-                                                <% if (user.LanguageContext == "GB") { %>Use <strong>New</strong> and keep <strong>Menu item</strong> enabled to group related processes.<% } %>
-                                                <% if (user.LanguageContext == "ES") { %>Use <strong>Nuevo</strong> y mantenga activa la opción <strong>Elemento de menú</strong> para agrupar procesos relacionados.<% } %>
+                                                <% if (user.LanguageContext == "IT") { %>Usa <strong>+ Nuovo</strong> in alto e attiva <strong>Voce di menu</strong> per creare un contenitore che raggruppa processi correlati.<% } %>
+                                                <% if (user.LanguageContext == "GB") { %>Use <strong>+ New</strong> and keep <strong>Menu item</strong> enabled to group related processes.<% } %>
+                                                <% if (user.LanguageContext == "ES") { %>Use <strong>+ Nuevo</strong> y mantenga activa la opción <strong>Elemento de menú</strong> para agrupar procesos relacionados.<% } %>
                                                 <% if (user.LanguageContext == "CN") { %>使用<strong>新建</strong>并保持<strong>菜单项</strong>开启，以对相关流程进行分组。<% } %>
                                             </p>
                                         </div>
@@ -124,7 +129,7 @@
                                                 <% if (user.LanguageContext == "CN") { %>添加要填写的表单<% } %>
                                             </h3>
                                             <p>
-                                                <% if (user.LanguageContext == "IT") { %>Dal menu a tre puntini scegli <strong>Nuovo</strong>, attiva <strong>Modulo da compilare</strong> e collega Form e versione.<% } %>
+                                                <% if (user.LanguageContext == "IT") { %>Usa il tasto rapido + sulla voce (o ⋮ → Nuovo), attiva <strong>Modulo da compilare</strong> e collega <a href="/forms">Form <i class="bi bi-box-arrow-up-right"></i></a> e versione.<% } %>
                                                 <% if (user.LanguageContext == "GB") { %>From the three-dot menu choose <strong>New</strong>, enable <strong>Form to complete</strong> and link the Form and version.<% } %>
                                                 <% if (user.LanguageContext == "ES") { %>En el menú de tres puntos elija <strong>Nuevo</strong>, active <strong>Formulario</strong> y vincule el formulario y su versión.<% } %>
                                                 <% if (user.LanguageContext == "CN") { %>从三点菜单中选择<strong>新建</strong>，启用<strong>要填写的表单</strong>，并关联表单及其版本。<% } %>
@@ -137,13 +142,13 @@
                                         <span class="processi-help-step-number">3</span>
                                         <div>
                                             <h3>
-                                                <% if (user.LanguageContext == "IT") { %>Collega il Workflow, se necessario<% } %>
+                                                <% if (user.LanguageContext == "IT") { %>Attiva il Worflow<% } %>
                                                 <% if (user.LanguageContext == "GB") { %>Link the Workflow, if needed<% } %>
                                                 <% if (user.LanguageContext == "ES") { %>Vincule el Workflow, si es necesario<% } %>
                                                 <% if (user.LanguageContext == "CN") { %>如有需要，关联工作流<% } %>
                                             </h3>
                                             <p>
-                                                <% if (user.LanguageContext == "IT") { %>Attiva <strong>Workflow</strong> e seleziona il workflow collegato e la relativa versione.<% } %>
+                                                <% if (user.LanguageContext == "IT") { %>Nel modulo, collega <a href="/workflow">Workflow <i class="bi bi-box-arrow-up-right"></i></a> e versione per gestire il flusso operativo.<% } %>
                                                 <% if (user.LanguageContext == "GB") { %>Enable <strong>Workflow</strong> and select the linked workflow and its version.<% } %>
                                                 <% if (user.LanguageContext == "ES") { %>Active <strong>Workflow</strong> y seleccione el workflow vinculado y su versión.<% } %>
                                                 <% if (user.LanguageContext == "CN") { %>启用<strong>工作流</strong>，然后选择关联的工作流及其版本。<% } %>
@@ -155,7 +160,7 @@
                             <div class="processi-help-tip">
                                 <i class="bi bi-lightbulb" aria-hidden="true"></i>
                                 <span>
-                                    <% if (user.LanguageContext == "IT") { %>Per modificare una voce esistente usa <strong>Modifica</strong> dal menu a tre puntini sulla voce.<% } %>
+                                    <% if (user.LanguageContext == "IT") { %>Ricorda che un modulo non può contenere ulteriori voci di menu<% } %>
                                     <% if (user.LanguageContext == "GB") { %>To modify an existing item, use <strong>Edit</strong> from the three-dot menu on the item.<% } %>
                                     <% if (user.LanguageContext == "ES") { %>Para modificar un elemento existente, use <strong>Editar</strong> desde el menú de tres puntos.<% } %>
                                     <% if (user.LanguageContext == "CN") { %>要修改现有项目，请使用该项目三点菜单中的<strong>修改</strong>。<% } %>
@@ -192,12 +197,13 @@
                 <div class="modal-header">
                     <div>
                         <h5 class="modal-title f-roboto b" id="processi-custom-actions-title">
-                            <% if (user.LanguageContext == "IT") { %>Azioni custom<% } %>
-                            <% if (user.LanguageContext == "GB") { %>Custom actions<% } %>
-                            <% if (user.LanguageContext == "ES") { %>Acciones personalizadas<% } %>
-                            <% if (user.LanguageContext == "CN") { %>自定义操作<% } %>
+                            <i class="bi bi-lightning me-2" aria-hidden="true"></i>
+                            <% if (user.LanguageContext == "IT") { %>Azioni<% } %>
+                            <% if (user.LanguageContext == "GB") { %>Actions<% } %>
+                            <% if (user.LanguageContext == "ES") { %>Acciones<% } %>
+                            <% if (user.LanguageContext == "CN") { %>操作<% } %>
+                            - <span class="text-secondary processi-custom-actions-process-name"></span>
                         </h5>
-                        <span class="text-secondary processi-custom-actions-process-name"></span>
                     </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>

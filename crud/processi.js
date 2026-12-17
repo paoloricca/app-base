@@ -144,7 +144,12 @@ function GetProcessiManagement(myRequest) {
                             COALESCE(NULLIF(PC.[${descriptionColumn}], N''),
                                      NULLIF(PC.Text_IT, N''), NULLIF(PC.Text_GB, N''),
                                      PP.Descrizione) AS ParentDescription,
-                            P.HasWorkflow, P.IsMenu, P.IsProcess, P.IsSystemConfiguration
+                            P.HasWorkflow, P.IsMenu, P.IsProcess, P.IsSystemConfiguration,
+                            CASE WHEN EXISTS (
+                                SELECT 1 FROM dbo.TProcessi AS Child
+                                WHERE Child.IDProcessoParent = P.IDProcesso
+                                  AND ISNULL(Child.IsSystemConfiguration, 0) = 0
+                            ) THEN 1 ELSE 0 END AS HasChildren
                      FROM dbo.TProcessi AS P
                      LEFT JOIN dbo.TProcessiCulture AS C ON C.IDProcesso = P.IDProcesso
                      LEFT JOIN dbo.TProcessi AS PP ON PP.IDProcesso = P.IDProcessoParent
@@ -918,9 +923,34 @@ function CreateProcessiManagement(myRequest) {
 
                      DECLARE @IdProcesso INT = SCOPE_IDENTITY();
 
-                     INSERT INTO dbo.TAttoriAbilitazioni (IDAttore, IDProcesso, IDProcessoAzione)
-                     VALUES (@IdAttore, @IdProcesso, 1), (@IdAttore, @IdProcesso, 2),
-                            (@IdAttore, @IdProcesso, 3), (@IdAttore, @IdProcesso, 4);
+                     IF @IsProcess = 1
+                     BEGIN
+                         INSERT INTO dbo.TAttoriAbilitazioni (IDAttore, IDProcesso, IDProcessoAzione)
+                         SELECT @IdAttore, @IdProcesso, A.IDProcessoAzione
+                         FROM dbo.TProcessiAzioni AS A
+                         WHERE (
+                             A.Codice IN (
+                                 'Lettura', 'Inserimento', 'Modifica', 'Cancellazione',
+                                 'EsportaExcel', 'ExportExcel', 'Excel',
+                                 'AnteprimaPDF', 'VisualizzaStoria'
+                             )
+                             OR LOWER(LTRIM(RTRIM(A.Descrizione))) IN (
+                                 'visualizza', 'view', 'ver', '查看',
+                                 'inserimento', 'insert', 'create', 'crear', '新增',
+                                 'modifica', 'edit', 'editar', '编辑',
+                                 'cancellazione', 'elimina', 'delete', '删除',
+                                 'esporta excel', 'export excel', 'exportar excel', '导出 excel',
+                                 'esporta pdf', 'export pdf', 'exportar pdf', '导出 pdf',
+                                 'visualizza storia', 'view history', 'ver historial', '查看历史'
+                             )
+                         )
+                         AND NOT EXISTS (
+                             SELECT 1 FROM dbo.TAttoriAbilitazioni AS ExistingPermission
+                             WHERE ExistingPermission.IDAttore = @IdAttore
+                               AND ExistingPermission.IDProcesso = @IdProcesso
+                               AND ExistingPermission.IDProcessoAzione = A.IDProcessoAzione
+                         );
+                     END;
 
                      INSERT INTO dbo.TProcessiAzioniCustom (IDProcesso, IDProcessoAzione, Text_IT, Text_GB, Text_ES, Text_CN)
                      VALUES (@IdProcesso, 1, N'Visualizza', N'View', N'Ver', N'查看');
@@ -928,20 +958,43 @@ function CreateProcessiManagement(myRequest) {
                      INSERT INTO dbo.TProcessiCulture (IDProcesso, Text_IT, Text_GB, Text_ES, Text_CN)
                      VALUES (@IdProcesso, @Text_IT, @Text_GB, @Text_ES, @Text_CN);
 
-                     IF @IdGruppoOperativo IS NOT NULL AND @IdGruppoOperativo > 0 AND @IdProfiloUtente IS NOT NULL AND @IdProfiloUtente > 0
+                     IF @IsProcess = 1
                      BEGIN
-                         IF NOT EXISTS (
-                             SELECT 1 FROM dbo.TProfiliUtenteAbilitazioni WITH (UPDLOCK, HOLDLOCK)
-                             WHERE IDOwner = @IdAttore
-                               AND IDGruppoOperativo = @IdGruppoOperativo
-                               AND IDProfiloUtente = @IdProfiloUtente
-                               AND IDProcesso = @IdProcesso
-                               AND IDProcessoAzione = 1
-                         )
-                         BEGIN
-                             INSERT INTO dbo.TProfiliUtenteAbilitazioni (IDOwner, IDGruppoOperativo, IDProfiloUtente, IDProcesso, IDProcessoAzione)
-                             VALUES (@IdAttore, @IdGruppoOperativo, @IdProfiloUtente, @IdProcesso, 1);
-                         END;
+                         INSERT INTO dbo.TProfiliUtenteAbilitazioni (IDOwner, IDGruppoOperativo, IDProfiloUtente, IDProcesso, IDProcessoAzione)
+                         SELECT DISTINCT Profile.IDOwner, Profile.IDGruppoOperativo, Profile.IDProfiloUtente,
+                                @IdProcesso, Action.IDProcessoAzione
+                         FROM dbo.TProfiliUtente AS Profile
+                         INNER JOIN dbo.TProfiliUtenteRisorse AS Resource
+                           ON Resource.IDOwner = Profile.IDOwner
+                          AND Resource.IDGruppoOperativo = Profile.IDGruppoOperativo
+                          AND Resource.IDProfiloUtente = Profile.IDProfiloUtente
+                         CROSS JOIN dbo.TProcessiAzioni AS Action
+                         WHERE Profile.IDOwner = @IdAttore
+                           AND UPPER(LTRIM(RTRIM(Profile.Descrizione))) IN ('AMMINISTRATORE', 'ADMINISTRATOR', 'ADMIN')
+                           AND (
+                               Action.Codice IN (
+                                   'Lettura', 'Inserimento', 'Modifica', 'Cancellazione',
+                                   'EsportaExcel', 'ExportExcel', 'Excel',
+                                   'AnteprimaPDF', 'VisualizzaStoria'
+                               )
+                               OR LOWER(LTRIM(RTRIM(Action.Descrizione))) IN (
+                                   'visualizza', 'view', 'ver', '查看',
+                                   'inserimento', 'insert', 'create', 'crear', '新增',
+                                   'modifica', 'edit', 'editar', '编辑',
+                                   'cancellazione', 'elimina', 'delete', '删除',
+                                   'esporta excel', 'export excel', 'exportar excel', '导出 excel',
+                                   'esporta pdf', 'export pdf', 'exportar pdf', '导出 pdf',
+                                   'visualizza storia', 'view history', 'ver historial', '查看历史'
+                               )
+                           )
+                           AND NOT EXISTS (
+                               SELECT 1 FROM dbo.TProfiliUtenteAbilitazioni AS ExistingPermission
+                               WHERE ExistingPermission.IDOwner = Profile.IDOwner
+                                 AND ExistingPermission.IDGruppoOperativo = Profile.IDGruppoOperativo
+                                 AND ExistingPermission.IDProfiloUtente = Profile.IDProfiloUtente
+                                 AND ExistingPermission.IDProcesso = @IdProcesso
+                                 AND ExistingPermission.IDProcessoAzione = Action.IDProcessoAzione
+                           );
                      END;
 
                      COMMIT TRANSACTION;

@@ -9,7 +9,7 @@ $(function () {
             noParent: 'Nessun processo padre',
             edit: 'Modifica',
             editProcess: 'Modifica processo',
-            customActions: 'Azioni custom',
+            customActions: 'Azioni',
             noCustomActions: 'Non sono disponibili azioni.',
             delete: 'Elimina',
             deleteReferenceWarning: 'Non è possibile eliminare il processo perché è collegato a uno o più elementi presenti nel sistema.',
@@ -24,7 +24,7 @@ $(function () {
             noParent: 'No parent process',
             edit: 'Edit',
             editProcess: 'Edit process',
-            customActions: 'Custom actions',
+            customActions: 'Actions',
             noCustomActions: 'No actions are available.',
             delete: 'Delete',
             deleteReferenceWarning: 'The process cannot be deleted because it is linked to one or more items in the system.',
@@ -39,7 +39,7 @@ $(function () {
             noParent: 'Sin proceso padre',
             edit: 'Editar',
             editProcess: 'Editar proceso',
-            customActions: 'Acciones personalizadas',
+            customActions: 'Acciones',
             noCustomActions: 'No hay acciones disponibles.',
             delete: 'Eliminar',
             deleteReferenceWarning: 'No se puede eliminar el proceso porque está vinculado a uno o más elementos del sistema.',
@@ -54,7 +54,7 @@ $(function () {
             noParent: '无父流程',
             edit: '修改',
             editProcess: '编辑流程',
-            customActions: '自定義操作',
+            customActions: '操作',
             noCustomActions: '没有可用操作。',
             delete: '刪除',
             deleteReferenceWarning: '无法删除此流程，因为它与系统中的一个或多个项目相关联。',
@@ -994,6 +994,17 @@ $(function () {
             $newButton.data('idprocesso'),
             $newButton.data('process-description'),
             $newButton.data('parent-description')
+        );
+    });
+
+    $(document).on('click.processi-quick-new', '.processi-quick-new', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        var $quickNewButton = $(this);
+        createProcessForParent(
+            $quickNewButton.data('idprocesso'),
+            $quickNewButton.data('process-description'),
+            $quickNewButton.data('parent-description')
         );
     });
 

@@ -1,13 +1,32 @@
+<% var isMenu = processo.IsMenu === true || processo.IsMenu === 1 || processo.IsMenu === '1'; %>
+<% var isProcess = processo.IsProcess === true || processo.IsProcess === 1 || processo.IsProcess === '1'; %>
+<% var isMenuOnly = !isProcess; %>
+<% var hasWorkflow = processo.HasWorkflow === true || processo.HasWorkflow === 1 || processo.HasWorkflow === '1'; %>
+<% var hasChildren = processo.HasChildren === true || processo.HasChildren === 1 || processo.HasChildren === '1'; %>
 <div class="processo-<%= processo.IDProc %>-container"<% if (processo.IsSystemConfiguration === true || processo.IsSystemConfiguration === 1 || processo.IsSystemConfiguration === '1') { %> data-is-system-configuration="true"<% } %>>
     <div class="w-100 p-0 process-bg">
         <div class="d-flex align-items-center w-100 p-1 text-start btn btn-processo-<%= processo.IDProc %>">
+            <% if (isMenuOnly && hasChildren) { %>
+                <span class="processi-expand-indicator flex-shrink-0" aria-hidden="true">▸</span>
+            <% } %>
+            <% if (isMenuOnly) { %>
+                <i class="processi-node-icon bi bi-folder-fill flex-shrink-0 mx-1" style="color:#135896" title="Voce di menu (raggruppa sottoprocessi)" aria-label="Voce di menu (raggruppa sottoprocessi)"></i>
+            <% } else if (isProcess && !hasWorkflow) { %>
+                <i class="processi-node-icon bi bi-file-earmark-text-fill flex-shrink-0" style="color:#475569" title="Modulo da compilare (Form)" aria-label="Modulo da compilare (Form)"></i>
+            <% } else if (isProcess && hasWorkflow) { %>
+                <i class="processi-node-icon bi bi-diagram-3-fill flex-shrink-0" style="color:#10b981" title="Modulo da compilare con Workflow" aria-label="Modulo da compilare con Workflow"></i>
+            <% } %>
             <a class="flex-grow-1 text-start btn p-0 text-secondary f-roboto" style="min-width:0; overflow-wrap:anywhere;" data-idprocesso="<%= processo.IDProc %>">
                 <%= processo.Description %>
             </a>
-            <% if (processo.HasWorkflow === true || processo.HasWorkflow === 1 || processo.HasWorkflow === '1') { %>
-                <i class="bi bi-bezier2 flex-shrink-0 ms-2 me-1" aria-hidden="true"></i>
-            <% } %>
             <% if (contextMenu) { %>
+                <% if (isMenuOnly) { %>
+                    <button type="button" class="btn btn-sm processi-quick-new" title="<%= contextMenu.new %>"
+                        data-idprocesso="<%= processo.IDProc %>"
+                        data-process-description="<%= processo.Description %>"
+                        data-parent-description="<%= processo.ParentDescription || '' %>"
+                        aria-label="<%= contextMenu.new %>">+</button>
+                <% } %>
                 <div class="btn-group ms-auto flex-shrink-0 processo-context-dropdown">
                     <button type="button" class="btn btn-light bi bi-three-dots-vertical processi-context-trigger"
                         data-bs-toggle="dropdown" aria-expanded="false" aria-label="<%= contextMenu.actions %>"></button>
@@ -17,7 +36,6 @@
                         </li>
                         <li><hr class="dropdown-divider"></li>
 <% var isSystemConfiguration = processo.IsSystemConfiguration === true || processo.IsSystemConfiguration === 1 || processo.IsSystemConfiguration === '1'; %>
-<% var isMenuOnly = (processo.IsMenu === true || processo.IsMenu === 1 || processo.IsMenu === '1') && !(processo.IsProcess === true || processo.IsProcess === 1 || processo.IsProcess === '1'); %>
 <% if (!isMenuOnly) { %>
                         <li><button type="button" class="dropdown-item p-2 processi-custom-actions"<% if (isSystemConfiguration) { %> disabled<% } %>
                             data-idprocesso="<%= processo.IDProc %>"
