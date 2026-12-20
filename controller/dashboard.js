@@ -498,8 +498,13 @@
                 }
                 availableDirections.forEach(function (direction) {
                     var target = '/dynamic-forms/' + encodeURIComponent(selectedProcessId) +
-                        '?recordId=' + encodeURIComponent(record.IDModelloIstanza) +
-                        '&directionId=' + encodeURIComponent(direction.IDEventoDirezione);
+                        '?recordId=' + encodeURIComponent(record.IDModelloIstanza);
+                    if (/^[1-9]\d*$/.test(String(record.WorkflowRecordId)) &&
+                        Number(record.WorkflowRecordId) <= 2147483647) {
+                        target += '&workflowRecordId=' +
+                            encodeURIComponent(record.WorkflowRecordId);
+                    }
+                    target += '&directionId=' + encodeURIComponent(direction.IDEventoDirezione);
                     $('<a>', {
                         class: 'btn btn-outline-primary btn-sm text-nowrap me-1 mb-1',
                         href: target,

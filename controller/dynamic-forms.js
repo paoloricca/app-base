@@ -1708,10 +1708,53 @@ $(function () {
             renderActions();
             var url = new URL(window.location.href);
             var target = url.searchParams.get('chatRecord');
+            var requestedWorkflowRecordId = url.searchParams.get('workflowRecordId');
             var requestedRecordId = url.searchParams.get('recordId');
             var requestedDirectionId = url.searchParams.get('directionId');
             var requestedStateId = url.searchParams.get('stateId');
-            if (target !== null) {
+            if (requestedWorkflowRecordId !== null) {
+                if (!/^[1-9]\d*$/.test(requestedWorkflowRecordId) ||
+                    Number(requestedWorkflowRecordId) > 2147483647 ||
+                    (requestedRecordId !== null &&
+                        (!/^[1-9]\d*$/.test(requestedRecordId) ||
+                            Number(requestedRecordId) > 2147483647)) ||
+                    (requestedDirectionId !== null &&
+                        (!/^[1-9]\d*$/.test(requestedDirectionId) ||
+                            Number(requestedDirectionId) > 2147483647))) {
+                    throw new Error(text('invalidId'));
+                }
+                url.searchParams.delete('recordId');
+                url.searchParams.delete('workflowRecordId');
+                url.searchParams.delete('directionId');
+                window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+                if (requestedRecordId !== null) {
+                    $('.dynamic-filter-id').val(requestedRecordId);
+                    activeFilter = collectFilter();
+                    loadRecords().done(function (response) {
+                        try {
+                            var result = unwrap(response);
+                            var row = (result.rows || []).find(function (item) {
+                                return Number(item.IDModelloIstanza) === Number(requestedRecordId);
+                            });
+                            if (!row ||
+                                Number(row.WorkflowRecordId) !== Number(requestedWorkflowRecordId)) {
+                                throw new Error(text('recordUnavailable'));
+                            }
+                            openWorkflow(requestedWorkflowRecordId, $('<button>', {
+                                type: 'button',
+                                class: 'dynamic-form-workflow-action'
+                            }), requestedDirectionId);
+                        } catch (error) {
+                            ShowError(error.message, 'openAssignedWorkflow');
+                        }
+                    });
+                } else {
+                    openWorkflow(requestedWorkflowRecordId, $('<button>', {
+                        type: 'button',
+                        class: 'dynamic-form-workflow-action'
+                    }), requestedDirectionId);
+                }
+            } else if (target !== null) {
                 url.searchParams.delete('chatRecord');
                 window.history.replaceState(null, '', url.pathname + url.search + url.hash);
                 if (!/^[1-9]\d*$/.test(target) || Number(target) > 2147483647) {
