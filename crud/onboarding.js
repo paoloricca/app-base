@@ -280,9 +280,42 @@ async function skipBranding(IdAttore, IdAccount) {
     `, actorInputs(IdAttore, IdAccount));
 }
 
+async function installIso9001Template(IdAttore, IdAccount, createSample) {
+    const result = await execute(`
+        EXEC dbo.SP_INSTALL_TEMPLATE_ISO9001
+            @IDOwner = @IdAttore,
+            @IDAccountAdmin = @IdAccount;
+
+        IF @CreateSample = 1
+        BEGIN
+            EXEC dbo.SP_CREATE_SAMPLE_INSTANCE_ISO9001
+                @IDOwner = @IdAttore,
+                @IDAccountAdmin = @IdAccount;
+        END;
+    `, {
+        ...actorInputs(IdAttore, IdAccount),
+        CreateSample: { type: sql.Bit, value: createSample ? 1 : 0 }
+    });
+
+    const recordsets = result && Array.isArray(result.recordsets)
+        ? result.recordsets
+        : (result && result.recordset ? [result.recordset] : []);
+    for (const rows of recordsets) {
+        const processRow = (rows || []).find(row => row && row.IDProcessoModulo);
+        if (processRow) {
+            const processId = Number(processRow.IDProcessoModulo);
+            if (Number.isSafeInteger(processId) && processId > 0) {
+                return processId;
+            }
+        }
+    }
+    throw new Error('The installed ISO 9001 process ID was not returned.');
+}
+
 module.exports = {
     getLogo,
     getStatus,
+    installIso9001Template,
     skipBranding,
     updateBranding
 };

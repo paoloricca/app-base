@@ -2882,6 +2882,220 @@ a, btn {
     padding: .25rem .7rem;
 }
 
+.onboarding-modal-overlay {
+    position: fixed;
+    z-index: 1055;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 1.5rem;
+    background: rgba(15, 23, 42, .58);
+    opacity: 0;
+    transition: opacity .18s ease;
+}
+
+.onboarding-modal-overlay.is-open {
+    opacity: 1;
+}
+
+.onboarding-install-modal {
+    width: min(760px, 100%);
+    max-height: calc(100vh - 3rem);
+    overflow-y: auto;
+    border-radius: 1.1rem;
+    background: #fff;
+    box-shadow: 0 24px 70px rgba(15, 23, 42, .28);
+}
+
+.onboarding-install-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.5rem 1.75rem 1.1rem;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.onboarding-install-modal-eyebrow {
+    color: #1763a1;
+    font-size: .78rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.onboarding-install-modal-header h2 {
+    margin: .35rem 0 0;
+    color: #172033;
+    font-size: 1.35rem;
+    font-weight: 800;
+}
+
+.onboarding-install-modal-close {
+    border: 0;
+    background: transparent;
+    color: #64748b;
+    font-size: 1.2rem;
+}
+
+.onboarding-install-modal-intro {
+    margin: 1.35rem 1.75rem .9rem;
+    color: #475569;
+}
+
+.onboarding-install-modal-features {
+    margin: 0 1.75rem;
+    padding: .85rem 1.1rem;
+    border-radius: .55rem;
+    background: #f4f7fa;
+}
+
+.onboarding-install-modal-feature {
+    display: grid;
+    grid-template-columns: 1.25rem 1fr;
+    gap: .5rem;
+    padding: .38rem 0;
+    color: #334155;
+}
+
+.onboarding-install-modal-feature i {
+    color: #13b97d;
+    font-weight: 800;
+}
+
+.onboarding-install-modal-note {
+    display: grid;
+    grid-template-columns: 1.25rem 1fr;
+    gap: .55rem;
+    margin: 1.15rem 1.75rem;
+    padding: .85rem 1rem;
+    border: 1px solid #d9e2ec;
+    border-radius: .55rem;
+    color: #475569;
+}
+
+.onboarding-install-modal-note i {
+    color: #64748b;
+}
+
+.onboarding-install-modal-sample {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    margin: 0 1.75rem 1.25rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid #8bc1ff;
+    border-radius: .65rem;
+    background: #eff6ff;
+    cursor: pointer;
+}
+
+.onboarding-install-modal-sample-copy {
+    display: flex;
+    flex-direction: column;
+    color: #475569;
+}
+
+.onboarding-install-modal-sample-copy strong {
+    color: #172033;
+}
+
+.onboarding-install-modal-sample-copy small {
+    margin-top: .2rem;
+    color: #1763a1;
+    font-weight: 700;
+}
+
+.onboarding-install-modal-switch {
+    position: relative;
+    width: 3.15rem;
+    height: 1.7rem;
+    flex: 0 0 3.15rem;
+    border-radius: 999px;
+    background: #94a3b8;
+}
+
+.onboarding-install-modal-switch::after {
+    content: '';
+    position: absolute;
+    top: .19rem;
+    left: .2rem;
+    width: 1.32rem;
+    height: 1.32rem;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform .18s ease;
+}
+
+.onboarding-install-modal-switch:has(input:checked) {
+    background: #1769cc;
+}
+
+.onboarding-install-modal-switch:has(input:checked)::after {
+    transform: translateX(1.43rem);
+}
+
+.onboarding-install-modal-toggle {
+    position: absolute;
+    opacity: 0;
+}
+
+.onboarding-install-modal-feedback {
+    min-height: 0;
+    margin: 0 1.75rem;
+    color: #b91c1c;
+}
+
+.onboarding-install-modal-feedback.is-success {
+    color: #15803d;
+    font-weight: 700;
+}
+
+.onboarding-install-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: .75rem;
+    margin-top: 1.25rem;
+    padding: 1rem 1.75rem;
+    border-top: 1px solid #e2e8f0;
+}
+
+.onboarding-install-modal-cancel {
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    color: #334155;
+}
+
+.onboarding-install-modal-submit {
+    min-width: 10.5rem;
+}
+
+@media (max-width: 575.98px) {
+    .onboarding-modal-overlay {
+        align-items: end;
+        padding: 0;
+    }
+
+    .onboarding-install-modal {
+        max-height: 92vh;
+        border-radius: 1rem 1rem 0 0;
+    }
+
+    .onboarding-install-modal-header,
+    .onboarding-install-modal-footer {
+        padding-inline: 1.1rem;
+    }
+
+    .onboarding-install-modal-intro,
+    .onboarding-install-modal-features,
+    .onboarding-install-modal-note,
+    .onboarding-install-modal-sample,
+    .onboarding-install-modal-feedback {
+        margin-inline: 1.1rem;
+    }
+}
+
 .onboarding-branding-card {
     width: min(100%, 680px);
     margin: 0 auto;

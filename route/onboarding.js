@@ -115,6 +115,24 @@ router.get('/onboarding-processes-script', (req, res) => {
     res.sendFile(path.resolve(__dirname, '../controller/onboarding-processes.js'));
 });
 
+router.post('/onboarding/processes/iso9001/install', async (req, res) => {
+    if (!sessionUtil.verifyUser(req, res)) {
+        return;
+    }
+    try {
+        const access = await requireAdministrator(req, res);
+        if (!access) {
+            return;
+        }
+        const ids = actorIds(req);
+        const createSample = req.body && (req.body.createSample === true || req.body.createSample === 'true');
+        const processId = await onboarding.installIso9001Template(ids.IdAttore, ids.IdAccount, createSample);
+        res.status(200).json(new response('OK', { redirectUrl: '/dynamic-forms/' + processId }, null));
+    } catch (error) {
+        sendError(res, error, 500);
+    }
+});
+
 router.get('/onboarding-branding-script', (req, res) => {
     res.sendFile(path.resolve(__dirname, '../controller/onboarding-branding.js'));
 });
